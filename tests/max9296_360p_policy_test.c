@@ -33,7 +33,10 @@ static void test_high_fps_policy_uses_fixed8_values(void) {
   CHECK(max9296_preview_uses_high_fps(30U) == 0U);
   CHECK(max9296_preview_uses_high_fps(31U) == 1U);
   CHECK(max9296_preview_uses_high_fps(120U) == 1U);
-  CHECK(max9296_preview_uses_high_fps(121U) == 0U);
+  CHECK(max9296_preview_uses_high_fps(121U) == 1U);
+  CHECK(max9296_preview_uses_high_fps(MAX9296_FPS_HARD_MAX) == 1U);
+  CHECK(max9296_preview_uses_high_fps(MAX9296_FPS_HARD_MAX + 1U) == 0U);
+  CHECK(max9296_preview_uses_high_fps(0U) == 0U);
   CHECK(max9296_preview_max_fps_fixed8(31U) == 0x1f00U);
   CHECK(max9296_preview_max_fps_fixed8(60U) == 0x3c00U);
   CHECK(max9296_preview_max_fps_fixed8(120U) == 0x7800U);
@@ -53,38 +56,31 @@ static void test_programmed_max_fps_models_the_preview_ceiling(void) {
   CHECK(max9296_preview_programmed_max_fps(1280U, 720U, 60U) == 0U);
   CHECK(max9296_preview_programmed_max_fps(1920U, 1080U, 30U) == 0U);
 
-  /* At or below the window, and past the negotiation ceiling, the register is
+  /* At or below the window, and at or past the hard ceiling, the register is
    * left untouched. */
   CHECK(max9296_preview_programmed_max_fps(640U, 360U, 20U) == 0U);
   CHECK(max9296_preview_programmed_max_fps(640U, 360U, 30U) == 0U);
-  CHECK(max9296_preview_programmed_max_fps(640U, 360U, 121U) == 0U);
-
-  /* Inside the window the exact rate is encoded.  A build whose ceiling closes
-   * the window derives nothing at any rate, so every expectation below is taken
-   * from the ceiling rather than from a literal and holds in both the
-   * qualification and the restricted build. */
   CHECK(max9296_preview_programmed_max_fps(640U, 360U,
-                                           MAX9296_360P_EXPECTED_MAX_FPS) ==
-        (MAX9296_360P_EXPECTED_MAX_FPS >= 31U
-             ? max9296_preview_max_fps_fixed8(MAX9296_360P_EXPECTED_MAX_FPS)
-             : 0U));
+                                           MAX9296_FPS_HARD_MAX + 1U) == 0U);
+
+  /* Inside the window the exact rate is encoded.  The window is bounded by the
+   * hard ceiling, not by the mode table max_fps, so it holds in the
+   * qualification and the restricted build alike. */
+  CHECK(max9296_preview_programmed_max_fps(640U, 360U, 120U) ==
+        max9296_preview_max_fps_fixed8(120U));
+  CHECK(max9296_preview_programmed_max_fps(640U, 360U, 121U) ==
+        max9296_preview_max_fps_fixed8(121U));
+  CHECK(max9296_preview_programmed_max_fps(640U, 360U, MAX9296_FPS_HARD_MAX) ==
+        max9296_preview_max_fps_fixed8(MAX9296_FPS_HARD_MAX));
 
   /* Entering, leaving and moving within the window are each a different
-   * programmed hardware wherever the window is open.  The pair for the last
-   * case is derived from the ceiling so it stays inside that window. */
-  CHECK((max9296_preview_programmed_max_fps(640U, 360U,
-                                            MAX9296_360P_EXPECTED_MAX_FPS) !=
-         max9296_preview_programmed_max_fps(640U, 360U, 20U)) ==
-        (MAX9296_360P_EXPECTED_MAX_FPS >= 31U));
-  CHECK((max9296_preview_programmed_max_fps(640U, 360U, 20U) !=
-         max9296_preview_programmed_max_fps(
-             640U, 360U, MAX9296_360P_EXPECTED_MAX_FPS)) ==
-        (MAX9296_360P_EXPECTED_MAX_FPS >= 31U));
-  CHECK((max9296_preview_programmed_max_fps(640U, 360U,
-                                            MAX9296_360P_EXPECTED_MAX_FPS) !=
-         max9296_preview_programmed_max_fps(
-             640U, 360U, MAX9296_360P_EXPECTED_MAX_FPS - 1U)) ==
-        (MAX9296_360P_EXPECTED_MAX_FPS >= 32U));
+   * programmed hardware. */
+  CHECK(max9296_preview_programmed_max_fps(640U, 360U, 120U) !=
+        max9296_preview_programmed_max_fps(640U, 360U, 20U));
+  CHECK(max9296_preview_programmed_max_fps(640U, 360U, 20U) !=
+        max9296_preview_programmed_max_fps(640U, 360U, 120U));
+  CHECK(max9296_preview_programmed_max_fps(640U, 360U, 120U) !=
+        max9296_preview_programmed_max_fps(640U, 360U, 119U));
 
   /* What a raw stored width costs: the dual 640x360 mode stores the combined
    * 1280, and every rate then derives 0, which is what made two in-window rates
@@ -102,13 +98,9 @@ static void test_programmed_max_fps_models_the_preview_ceiling(void) {
    * what actually holds it (#84). */
   CHECK(max9296_preview_programmed_max_fps(1280U, 360U, 60U) == 0U);
   CHECK(max9296_preview_programmed_max_fps(1280U, 360U, 120U) == 0U);
-  CHECK(max9296_preview_programmed_max_fps(1280U, 360U,
-                                           MAX9296_360P_EXPECTED_MAX_FPS) == 0U);
-  CHECK((max9296_preview_programmed_max_fps(640U, 360U,
-                                            MAX9296_360P_EXPECTED_MAX_FPS) !=
-         max9296_preview_programmed_max_fps(
-             1280U, 360U, MAX9296_360P_EXPECTED_MAX_FPS)) ==
-        (MAX9296_360P_EXPECTED_MAX_FPS >= 31U));
+  CHECK(max9296_preview_programmed_max_fps(1280U, 360U, 200U) == 0U);
+  CHECK(max9296_preview_programmed_max_fps(640U, 360U, 120U) !=
+        max9296_preview_programmed_max_fps(1280U, 360U, 120U));
 }
 
 static void test_only_360p_exposes_the_high_fps_policy(void) {
@@ -136,17 +128,27 @@ static void test_only_360p_exposes_the_high_fps_policy(void) {
   CHECK(max9296_preview_output_uses_high_fps(1280U, 720U, 60U) == 0U);
   CHECK(max9296_preview_output_uses_high_fps(2560U, 720U, 60U) == 0U);
   CHECK(max9296_preview_output_uses_high_fps(640U, 360U, 30U) == 0U);
-  CHECK(max9296_preview_output_uses_high_fps(640U, 360U, 31U) ==
-        (MAX9296_360P_EXPECTED_MAX_FPS >= 31U));
-  CHECK(max9296_preview_output_uses_high_fps(640U, 360U, 120U) ==
-        (MAX9296_360P_EXPECTED_MAX_FPS >= 120U));
-  CHECK(max9296_preview_output_uses_high_fps(640U, 360U, 121U) == 0U);
+  CHECK(max9296_preview_output_uses_high_fps(640U, 360U, 31U) == 1U);
+  CHECK(max9296_preview_output_uses_high_fps(640U, 360U, 120U) == 1U);
+  CHECK(max9296_preview_output_uses_high_fps(640U, 360U, 121U) == 1U);
+  CHECK(max9296_preview_output_uses_high_fps(640U, 360U,
+                                             MAX9296_FPS_HARD_MAX) == 1U);
+  CHECK(max9296_preview_output_uses_high_fps(640U, 360U,
+                                             MAX9296_FPS_HARD_MAX + 1U) == 0U);
+  CHECK(max9296_preview_output_uses_high_fps(1280U, 360U, 60U) == 0U);
 }
 
 static void test_high_fps_manual_exposure_warns_without_rejection(void) {
   CHECK(max9296_exposure_policy_decision(0U, 120U, 30U) ==
         MAX9296_EXPOSURE_POLICY_INVALID);
   CHECK(max9296_exposure_policy_decision(121U, 120U, 30U) ==
+        MAX9296_EXPOSURE_POLICY_WARN);
+  CHECK(max9296_exposure_policy_decision(MAX9296_FPS_HARD_MAX, 120U, 30U) ==
+        MAX9296_EXPOSURE_POLICY_WARN);
+  CHECK(max9296_exposure_policy_decision(MAX9296_FPS_HARD_MAX + 1U, 120U,
+                                         30U) ==
+        MAX9296_EXPOSURE_POLICY_INVALID);
+  CHECK(max9296_exposure_policy_decision(30U, 0U, 30U) ==
         MAX9296_EXPOSURE_POLICY_INVALID);
   CHECK(max9296_exposure_policy_decision(30U, 120U, 0U) ==
         MAX9296_EXPOSURE_POLICY_INVALID);
@@ -157,6 +159,29 @@ static void test_high_fps_manual_exposure_warns_without_rejection(void) {
   CHECK(max9296_exposure_policy_decision(120U, 120U, 30U) ==
         MAX9296_EXPOSURE_POLICY_WARN);
   CHECK(max9296_exposure_frame_period_us(120U) == 8333U);
+}
+
+static void test_fps_request_policy_is_exhaustive(void) {
+  static const unsigned int mode_max[] = {30U, 60U, 120U};
+  unsigned int index;
+  unsigned int fps;
+
+  for (index = 0; index < sizeof(mode_max) / sizeof(mode_max[0]); index++) {
+    for (fps = 0U; fps <= 255U; fps++) {
+      enum max9296_fps_request_result expected;
+
+      if (!fps || fps > MAX9296_FPS_HARD_MAX)
+        expected = MAX9296_FPS_REQUEST_REJECT;
+      else if (fps > mode_max[index])
+        expected = MAX9296_FPS_REQUEST_WARN;
+      else
+        expected = MAX9296_FPS_REQUEST_ALLOW;
+      CHECK(max9296_fps_request_policy(fps, mode_max[index]) == expected);
+    }
+  }
+  CHECK(MAX9296_FPS_HARD_MAX == 254U);
+  CHECK(max9296_fps_request_policy(30U, 0U) == MAX9296_FPS_REQUEST_REJECT);
+  CHECK(max9296_fps_request_policy(0U, 0U) == MAX9296_FPS_REQUEST_REJECT);
 }
 
 static void test_full_fov_roi_is_normalized(void) {
@@ -177,7 +202,8 @@ static void test_full_fov_roi_is_normalized(void) {
  * true, so two fingerprints that compare equal always agree on the predicate
  * and the crossing is refused with -ESTALE before any register is touched.
  *
- * Exhaustive over every mode's output geometry and every rate it allows, so the
+ * Exhaustive over every mode's output geometry and every rate up to the hard
+ * ceiling (the window no longer follows the mode table max_fps), so the
  * claim is not an argument about where the boundaries happen to sit.
  */
 static void test_programmed_ceiling_carries_the_predicate(void) {
@@ -196,7 +222,7 @@ static void test_programmed_ceiling_carries_the_predicate(void) {
   for (index = 0; index < sizeof(outputs) / sizeof(outputs[0]); index++) {
     unsigned int fps;
 
-    for (fps = 1U; fps <= outputs[index].max_fps; fps++) {
+    for (fps = 1U; fps <= MAX9296_FPS_HARD_MAX; fps++) {
       unsigned int high = max9296_preview_output_uses_high_fps(
           outputs[index].width, outputs[index].height, fps);
       unsigned int programmed = max9296_preview_programmed_max_fps(
@@ -216,6 +242,7 @@ int main(void) {
   test_programmed_max_fps_models_the_preview_ceiling();
   test_only_360p_exposes_the_high_fps_policy();
   test_high_fps_manual_exposure_warns_without_rejection();
+  test_fps_request_policy_is_exhaustive();
   test_full_fov_roi_is_normalized();
 
   printf("max9296 360p policy: %u checks, %u failures -> %s\n", checks,
