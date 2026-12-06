@@ -225,10 +225,17 @@ def main() -> int:
         failures.append("frame-interval enumeration still uses a global FPS limit")
 
     set_interval = function(source, "max9296_s_frame_interval")
-    mode_limit = set_interval.find("fps > sensor->current_mode->max_fps")
+    mode_limit = set_interval.find("max9296_fps_request_policy(")
     fsync_write = set_interval.find("max9296_update_shared_fsync_locked")
     if mode_limit < 0 or fsync_write < 0 or mode_limit > fsync_write:
-        failures.append("s_frame_interval does not reject mode-invalid FPS before FSYNC")
+        failures.append("s_frame_interval does not judge the mode FPS limit before FSYNC")
+    elif "-EINVAL" in set_interval[mode_limit:fsync_write] or \
+            "goto out" in set_interval[mode_limit:fsync_write]:
+        failures.append("s_frame_interval still rejects an FPS above the mode max_fps")
+    if "fps > sensor->current_mode->max_fps" in set_interval:
+        failures.append("s_frame_interval still compares FPS against the mode max_fps")
+    if "fps > MAX9296_FPS_HARD_MAX" not in set_interval:
+        failures.append("s_frame_interval lost the hard FPS ceiling")
 
     set_format_decl = source.find("static int max9296_set_fmt(")
     set_format = (
@@ -236,12 +243,36 @@ def main() -> int:
         if set_format_decl >= 0
         else ""
     )
-    if "READ_ONCE(sensor->fps) > new_mode->max_fps" not in set_format:
-        failures.append("S_FMT can select a mode below the current FPS")
+    policy_pos = set_format.find("max9296_fps_request_policy(")
+    normalize_pos = set_format.find("max9296_normalize_fingerprint_locked(")
+    if policy_pos < 0 or normalize_pos < policy_pos:
+        failures.append("S_FMT does not judge the new mode against the current FPS")
+    elif "-EINVAL" in set_format[policy_pos:normalize_pos] or \
+            "goto out" in set_format[policy_pos:normalize_pos]:
+        failures.append("S_FMT still rejects a mode below the current FPS")
+    if "READ_ONCE(sensor->fps) > new_mode->max_fps" in set_format:
+        failures.append("S_FMT still compares the current FPS against the mode max_fps")
+
+    prepare_store = function(source, "sysfs_prepare_store")
+    store_policy = prepare_store.find("max9296_fps_request_policy(")
+    store_request = prepare_store.find("max9296_prepare_request(")
+    if store_policy < 0 or store_request < store_policy or \
+            "over mode max" not in prepare_store[store_policy:store_request]:
+        failures.append("prepare store does not warn about an FPS above the mode max_fps")
+
+    shared_fsync = function(source, "max9296_configure_shared_fsync_locked")
+    power_unlock = shared_fsync.find("mutex_unlock(&max9296_power_lock);")
+    peer_warning = shared_fsync.find("over mode ")
+    if "max9296_fps_request_policy(" not in shared_fsync or \
+            "READ_ONCE(peer->current_mode)" not in shared_fsync:
+        failures.append("peer FPS propagation does not judge one snapshot of the peer mode")
+    if power_unlock < 0 or peer_warning < power_unlock:
+        failures.append("peer over-max warning is not printed after the board power lock is released")
 
     normalize = function(source, "max9296_normalize_fingerprint_locked")
-    if "fps > mode->max_fps" not in normalize:
-        failures.append("hardware fingerprints accept a mode-invalid current FPS")
+    if "fps > MAX9296_FPS_HARD_MAX" not in normalize or \
+            "fps > mode->max_fps" in normalize:
+        failures.append("hardware fingerprints are not bounded by the hard FPS ceiling")
     if "fingerprint->crop_enable = sensor->ctrl_cache.crop_enable;" not in normalize:
         failures.append("runtime fingerprint does not capture crop_enable")
 
@@ -678,7 +709,7 @@ def main() -> int:
     preflight_prepare = function(source, "max9296_preflight_prepare_locked")
     for token in (
         "fingerprint->mode",
-        "fingerprint->fps > mode->max_fps",
+        "fingerprint->fps > MAX9296_FPS_HARD_MAX",
         "fingerprint->crop_enable",
         "sensor->ctrl_cache.dz",
         "sensor->ctrl_cache.ch0.dz_x",

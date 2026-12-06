@@ -5,9 +5,11 @@
 
 /* AR0234 is rated for 120 fps, so the normal 640x360 policy must not impose
  * a lower negotiation ceiling.  End-to-end qualification of the current
- * KEEP/FHD-readout path measured 113-115 fps at a 120 fps request; callers
- * must treat 120 as the allowed request limit, not a guaranteed delivered
- * cadence.  Manual exposure above the qualified 30 fps range is allowed for
+ * KEEP/FHD-readout path measured 113-115 fps at a 120 fps request.  120 is the
+ * mode table ceiling (what enumeration advertises and where the over-max
+ * warning starts), not a guaranteed delivered cadence; a request above it is
+ * warned about, not rejected, up to MAX9296_FPS_HARD_MAX.
+ * Manual exposure above the qualified 30 fps range is allowed for
  * characterization, but callers must warn before issuing the register write. */
 #ifndef MAX9296_360P_MAX_FPS
 #define MAX9296_360P_MAX_FPS 120U
@@ -47,6 +49,31 @@
 #define MAX9296_HD_MAX_FPS 60U
 #endif
 
+/* Hard request ceiling, independent of any mode table max_fps.  The pair
+ * health check caps a 1001 ms sample at 255000, the AP1302 0x2020 8.8 fixed
+ * point value truncates at 256, and the FSYNC period underflows near 1001.
+ * Requests above a mode's max_fps are only warned about; the pair health
+ * verdict is undecidable near 250+ fps (estimate, exporter loop time not
+ * measured). */
+#define MAX9296_FPS_HARD_MAX 254U
+
+enum max9296_fps_request_result {
+  MAX9296_FPS_REQUEST_REJECT = 0,
+  MAX9296_FPS_REQUEST_ALLOW,
+  MAX9296_FPS_REQUEST_WARN,
+};
+
+static inline enum max9296_fps_request_result
+max9296_fps_request_policy(unsigned int fps, unsigned int mode_max_fps) {
+  if (!fps || fps > MAX9296_FPS_HARD_MAX || !mode_max_fps)
+    return MAX9296_FPS_REQUEST_REJECT;
+
+  if (fps > mode_max_fps)
+    return MAX9296_FPS_REQUEST_WARN;
+
+  return MAX9296_FPS_REQUEST_ALLOW;
+}
+
 enum max9296_exposure_policy_result {
   MAX9296_EXPOSURE_POLICY_INVALID = 0,
   MAX9296_EXPOSURE_POLICY_ALLOW,
@@ -56,7 +83,8 @@ enum max9296_exposure_policy_result {
 static inline enum max9296_exposure_policy_result
 max9296_exposure_policy_decision(unsigned int fps, unsigned int mode_max_fps,
                                  unsigned int qualified_max_fps) {
-  if (!fps || !mode_max_fps || !qualified_max_fps || fps > mode_max_fps)
+  if (!fps || !mode_max_fps || !qualified_max_fps ||
+      fps > MAX9296_FPS_HARD_MAX)
     return MAX9296_EXPOSURE_POLICY_INVALID;
 
   if (fps > qualified_max_fps)
@@ -98,7 +126,7 @@ static inline unsigned int max9296_preview_sensor_mode(
 }
 
 static inline unsigned int max9296_preview_uses_high_fps(unsigned int fps) {
-  return fps > 30U && fps <= 120U;
+  return fps > 30U && fps <= MAX9296_FPS_HARD_MAX;
 }
 
 static inline unsigned int max9296_preview_max_fps_fixed8(unsigned int fps) {
@@ -130,7 +158,7 @@ max9296_preview_sensor_mode_override(unsigned int width,
 static inline unsigned int max9296_preview_output_uses_high_fps(
     unsigned int width, unsigned int height, unsigned int fps) {
   return width == 640U && height == 360U &&
-         fps <= MAX9296_360P_MAX_FPS && max9296_preview_uses_high_fps(fps);
+         max9296_preview_uses_high_fps(fps);
 }
 
 /*
