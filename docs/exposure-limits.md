@@ -129,7 +129,7 @@ ISP 출력 해상도**가 정한다. 아래는 전부 2026-09-21 실측이다.
 
 **fps 는 라인타임의 입력이 아니다.** 드라이버가 AP1302 에 쓰는 것은 `PREVIEW_WIDTH` /
 `PREVIEW_HEIGHT` 와 상수 ROI·ASPECT 뿐이고(`max9296.c` `max9296_program_preview_context_channel`),
-`PREVIEW_MAX_FPS`(0x2020)는 `width==640 && height==360 && 30<fps<=120` 일 때만 쓴다
+`PREVIEW_MAX_FPS`(0x2020)는 `width==640 && height==360 && 30<fps<=120`(`MAX9296_FPS_HARD_MAX`) 일 때만 쓴다
 (`max9296_360p_policy.h` `max9296_preview_output_uses_high_fps`). HD@60 에서는 fps 가 AP1302 에
 전달되지조차 않는다. 프레임레이트는 MAX9296 의 FSYNC 로 외부에서 강제되고
 (`max9296_configure_shared_fsync_locked`), 센서는 거기에 락하려고 `FRAME_LENGTH_LINES` 만 늘린다.

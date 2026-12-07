@@ -2232,6 +2232,8 @@ static struct max9296_dev *max9296_ready_shared_peer_locked(
 static int max9296_configure_shared_fsync_locked(
     struct max9296_dev *sensor, unsigned int fps, bool bind) {
   struct max9296_dev *peer;
+  const struct max9296_mode_info *peer_over_mode = NULL;
+  int peer_nr = -1;
   u64 epoch;
   int ret = 0;
 
@@ -2264,6 +2266,17 @@ static int max9296_configure_shared_fsync_locked(
   WRITE_ONCE(sensor->frame_interval.numerator, 1);
   WRITE_ONCE(sensor->frame_interval.denominator, fps);
   if (peer) {
+    /* The peer's mode is written under the peer's own sensor lock, which is
+     * not held here: take one snapshot, and print only after both board locks
+     * are released -- the FSYNC thread takes max9296_power_lock every pulse. */
+    const struct max9296_mode_info *peer_mode = READ_ONCE(peer->current_mode);
+
+    if (peer_mode &&
+        max9296_fps_request_policy(fps, peer_mode->max_fps) ==
+            MAX9296_FPS_REQUEST_WARN) {
+      peer_over_mode = peer_mode;
+      peer_nr = peer->i2c_client->adapter->nr;
+    }
     WRITE_ONCE(peer->fps, fps);
     WRITE_ONCE(peer->frame_interval.numerator, 1);
     WRITE_ONCE(peer->frame_interval.denominator, fps);
@@ -2273,6 +2286,13 @@ unlock:
   mutex_unlock(&max9296_shared_lock);
 unlock_power:
   mutex_unlock(&max9296_power_lock);
+  if (!ret && peer_over_mode)
+    printk_ratelimited(KERN_WARNING
+           "[%s:%d][%s:%d] %s peer mode=%ux%u fps=%u max_fps=%u over mode "
+           "max; proceeding (not validated, actual rate may be lower)",
+           KEYWORD, peer_nr, _FILE_, __LINE__, __FUNCTION__,
+           peer_over_mode->width, peer_over_mode->height, fps,
+           peer_over_mode->max_fps);
   return ret;
 }
 
@@ -2579,15 +2599,15 @@ static int max9296_set_fmt(struct v4l2_subdev *sd,
     goto out;
   }
 
-  if (READ_ONCE(sensor->fps) > new_mode->max_fps) {
-    printk(KERN_WARNING
-           "[%s:%d][%s:%d] %s mode=%ux%u current_fps=%u max_fps=%u rejected",
+  if (max9296_fps_request_policy(READ_ONCE(sensor->fps),
+                                 new_mode->max_fps) ==
+      MAX9296_FPS_REQUEST_WARN)
+    printk_ratelimited(KERN_WARNING
+           "[%s:%d][%s:%d] %s mode=%ux%u fps=%u max_fps=%u over mode max; "
+           "proceeding (not validated, actual rate may be lower)",
            KEYWORD, sensor->i2c_client->adapter->nr, _FILE_, __LINE__,
            __FUNCTION__, new_mode->width, new_mode->height,
            READ_ONCE(sensor->fps), new_mode->max_fps);
-    ret = -EINVAL;
-    goto out;
-  }
 
   old_valid = !max9296_normalize_fingerprint_locked(sensor,
                                                      &old_fingerprint);
@@ -3721,9 +3741,10 @@ static int max9296_s_ctrl(struct v4l2_ctrl *ctrl) {
   }
 
   /* Validate a control that would write EXP_TIME before any I2C side effect
-   * (including the preceding AE_CTRL manual-mode write).  Mode-invalid FPS is
-   * rejected; mode-valid FPS above the qualified range is allowed and warned
-   * by max9296_write_exposure() immediately before the register transaction.
+   * (including the preceding AE_CTRL manual-mode write).  Only an FPS outside
+   * 1..MAX9296_FPS_HARD_MAX is rejected; any FPS above the qualified range,
+   * including one above the mode's max_fps, is allowed and warned by
+   * max9296_write_exposure() immediately before the register transaction.
    * During probe/power-off there is no I2C transaction, so defaults remain
    * cacheable and the same policy is enforced when firmware restoration
    * reaches HW. */
@@ -4494,19 +4515,30 @@ max9296_enum_frame_interval(struct v4l2_subdev *sd,
     return -EINVAL;
   }
 
+  /*
+   * Advertise every rate the request paths accept (1..MAX9296_FPS_HARD_MAX),
+   * not just 1..mode->max_fps.  Capture negotiation uses this list: with the
+   * mode table range, a 31 fps request on 3840x1080 found no matching interval,
+   * so v4l2src chose the one size advertising 31 (2560x720) and let the
+   * converter behind it scale.  mxc_isi_cap_streamon() then pushed that size
+   * through set_fmt, the hardware tuple no longer matched the prepared
+   * 3840x1080, and STREAMON failed with -ESTALE (.4, 2026-12-07, #122).  An
+   * advertised rate above mode->max_fps is not a qualified rate: the request
+   * paths warn ("over mode max") and the delivered rate may be lower.
+   */
   mode = max9296_find_mode(sensor, fie->width, fie->height, false);
-  if (!mode || fie->index >= mode->max_fps) {
+  if (!mode || fie->index >= MAX9296_FPS_HARD_MAX) {
     if (debug)
       printk(KERN_CRIT
              "[%s:%d][%s:%d] %s mode=%ux%u index=%u max_fps=%u return err",
              KEYWORD, sensor->i2c_client->adapter->nr, _FILE_, __LINE__,
              __FUNCTION__, fie->width, fie->height, fie->index,
-             mode ? mode->max_fps : 0);
+             MAX9296_FPS_HARD_MAX);
     return -EINVAL;
   }
 
   fie->interval.numerator = 1;
-  fie->interval.denominator = fie->index + 1; /* 1, 2, 3, ..., 30 fps */
+  fie->interval.denominator = fie->index + 1; /* 1, 2, 3, ..., 120 fps */
 
   if (debug)
     printk(KERN_NOTICE "[%s:%d][%s:%d] %s fie->index:%d fie->width:%d "
@@ -4556,10 +4588,10 @@ static int max9296_s_frame_interval(struct v4l2_subdev *sd,
 
   fps = fi->interval.denominator / fi->interval.numerator;
 
-  if (fps < 1 || fps > MAX9296_360P_MAX_FPS) {
+  if (fps < 1 || fps > MAX9296_FPS_HARD_MAX) {
     printk(KERN_CRIT "[%s:%d][%s:%d] %s invalid fps %u (valid: 1~%u)",
            KEYWORD, sensor->i2c_client->adapter->nr, _FILE_, __LINE__,
-           __FUNCTION__, fps, MAX9296_360P_MAX_FPS);
+           __FUNCTION__, fps, MAX9296_FPS_HARD_MAX);
     ret = -EINVAL;
     goto out;
   }
@@ -4567,16 +4599,23 @@ static int max9296_s_frame_interval(struct v4l2_subdev *sd,
   /* The NULL term is unreachable given the invariant at the field's
    * declaration; it stays as a cheap assertion, not because a caller can get
    * here before probe stored a mode. */
-  if (!sensor->current_mode || fps > sensor->current_mode->max_fps) {
+  if (!sensor->current_mode) {
     printk(KERN_WARNING
            "[%s:%d][%s:%d] %s mode=%ux%u fps=%u max_fps=%u rejected",
            KEYWORD, sensor->i2c_client->adapter->nr, _FILE_, __LINE__,
-           __FUNCTION__, sensor->current_mode ? sensor->current_mode->width : 0,
-           sensor->current_mode ? sensor->current_mode->height : 0, fps,
-           sensor->current_mode ? sensor->current_mode->max_fps : 0);
+           __FUNCTION__, 0, 0, fps, 0);
     ret = -EINVAL;
     goto out;
   }
+
+  if (max9296_fps_request_policy(fps, sensor->current_mode->max_fps) ==
+      MAX9296_FPS_REQUEST_WARN)
+    printk_ratelimited(KERN_WARNING
+           "[%s:%d][%s:%d] %s mode=%ux%u fps=%u max_fps=%u over mode max; "
+           "proceeding (not validated, actual rate may be lower)",
+           KEYWORD, sensor->i2c_client->adapter->nr, _FILE_, __LINE__,
+           __FUNCTION__, sensor->current_mode->width,
+           sensor->current_mode->height, fps, sensor->current_mode->max_fps);
 
   old_fps = READ_ONCE(sensor->fps);
   ret = max9296_update_shared_fsync_locked(sensor, fps, false);
@@ -4999,7 +5038,7 @@ static int max9296_normalize_fingerprint_locked(
     return -EINVAL;
 
   fps = READ_ONCE(sensor->fps);
-  if (!fps || fps > mode->max_fps)
+  if (!fps || fps > MAX9296_FPS_HARD_MAX)
     return -EINVAL;
 
   fingerprint->mode = mode;
@@ -5201,11 +5240,12 @@ static int max9296_program_preview_context_channel(
    * max9296_fingerprint_preview_max_fps() compares the programmed ceiling, and
    * that ceiling is zero exactly when this predicate is false and non-zero
    * exactly when it is true -- max9296_preview_max_fps_fixed8() is fps << 8,
-   * which no rate in the 31..120 window can make zero.  So two fingerprints
-   * that compare equal always agree on the predicate, and a request that would
-   * cross the window fails max9296_prepare_matches_locked() with -ESTALE before
-   * any register is touched.  tests/max9296_360p_policy_test.c asserts that
-   * correspondence over every mode's output geometry and every rate it allows.
+   * which no rate in the 31..MAX9296_FPS_HARD_MAX window can make zero.  So
+   * two fingerprints that compare equal always agree on the predicate, and a
+   * request that would cross the window fails max9296_prepare_matches_locked()
+   * with -ESTALE before any register is touched.  tests/max9296_360p_policy_test.c asserts that
+   * correspondence over every mode's output geometry and every rate up to
+   * MAX9296_FPS_HARD_MAX.
    *
    * Across an epoch this function runs again after a firmware reload, and if
    * the predicate is false it writes neither register -- so the values are
@@ -5309,7 +5349,7 @@ static int max9296_preflight_prepare_locked(
       fingerprint->width != mode->width ||
       fingerprint->height != mode->height ||
       fingerprint->code != MEDIA_BUS_FMT_UYVY8_2X8 ||
-      fingerprint->fps < 1 || fingerprint->fps > mode->max_fps ||
+      fingerprint->fps < 1 || fingerprint->fps > MAX9296_FPS_HARD_MAX ||
       fingerprint->crop_enable != sensor->ctrl_cache.crop_enable)
     return -EINVAL;
 
@@ -6808,7 +6848,7 @@ static int max9296_parse_prepare_command(
   command->fps = values[3];
   command->enable = values[4];
 
-  if (command->fps < 1 || command->fps > 120) {
+  if (command->fps < 1 || command->fps > MAX9296_FPS_HARD_MAX) {
     ret = -EINVAL;
     goto out;
   }
@@ -6841,18 +6881,8 @@ static int max9296_parse_prepare_command(
     goto invalid;
   }
 
-  /*
-   * This first pass always reads the left/default table, while the request may
-   * later resolve to a right-hand table (max9296_mode_data_*_R) depending on
-   * `enable`.  That is safe only because both tables share the same max_fps
-   * macro for a given resolution.  If a right-hand table ever takes a different
-   * ceiling, this check would admit or reject the wrong requests; the accurate
-   * gate is max9296_preflight_prepare_locked, which validates against
-   * fingerprint->mode->max_fps.
-   */
-  if (command->fps > max9296_mode_data[command->mode_id].max_fps)
-    goto invalid;
-
+  /* A request above the mode's max_fps is not rejected here; the caller
+   * warns through max9296_fps_request_policy() and proceeds. */
   ret = 0;
   goto out;
 
@@ -7002,6 +7032,15 @@ static ssize_t sysfs_prepare_store(struct device *dev,
   fingerprint.fps = command.fps;
   fingerprint.enable = command.enable;
   fingerprint.crop_enable = READ_ONCE(sensor->ctrl_cache.crop_enable);
+
+  if (max9296_fps_request_policy(command.fps, fingerprint.mode->max_fps) ==
+      MAX9296_FPS_REQUEST_WARN)
+    printk_ratelimited(KERN_WARNING
+           "[%s:%d][%s:%d] %s mode=%ux%u fps=%u max_fps=%u over mode max; "
+           "prepare requested (not validated, actual rate may be lower)",
+           KEYWORD, sensor->i2c_client->adapter->nr, _FILE_, __LINE__,
+           __FUNCTION__, command.width, command.height, command.fps,
+           fingerprint.mode->max_fps);
 
   ret = max9296_prepare_request(sensor, &fingerprint, command.generation);
   return ret ? ret : count;
