@@ -221,8 +221,13 @@ def main() -> int:
     enum_interval = function(source, "max9296_enum_frame_interval")
     if "max9296_find_mode(sensor, fie->width, fie->height, false)" not in enum_interval:
         failures.append("frame-interval enumeration does not resolve the requested mode")
-    if "fie->index >= mode->max_fps" not in enum_interval:
-        failures.append("frame-interval enumeration still uses a global FPS limit")
+    # #122: enumeration advertises every accepted rate.  With the mode-table
+    # range a 3840x1080@31 capture negotiated 2560x720 instead and STREAMON
+    # failed with -ESTALE on the board.
+    if "fie->index >= MAX9296_FPS_HARD_MAX" not in enum_interval:
+        failures.append("frame-interval enumeration does not advertise up to the hard FPS limit")
+    if "fie->index >= mode->max_fps" in enum_interval:
+        failures.append("frame-interval enumeration still stops at the mode table max_fps")
 
     set_interval = function(source, "max9296_s_frame_interval")
     mode_limit = set_interval.find("max9296_fps_request_policy(")

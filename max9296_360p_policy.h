@@ -6,9 +6,9 @@
 /* AR0234 is rated for 120 fps, so the normal 640x360 policy must not impose
  * a lower negotiation ceiling.  End-to-end qualification of the current
  * KEEP/FHD-readout path measured 113-115 fps at a 120 fps request.  120 is the
- * mode table ceiling (what enumeration advertises and where the over-max
- * warning starts), not a guaranteed delivered cadence; a request above it is
- * warned about, not rejected, up to MAX9296_FPS_HARD_MAX.
+ * mode table ceiling (where the over-max warning starts), not a guaranteed
+ * delivered cadence; a request above it is warned about, not rejected, up to
+ * MAX9296_FPS_HARD_MAX, and enumeration advertises that whole 1..254 range.
  * Manual exposure above the qualified 30 fps range is allowed for
  * characterization, but callers must warn before issuing the register write. */
 #ifndef MAX9296_360P_MAX_FPS

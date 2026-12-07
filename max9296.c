@@ -4515,19 +4515,30 @@ max9296_enum_frame_interval(struct v4l2_subdev *sd,
     return -EINVAL;
   }
 
+  /*
+   * Advertise every rate the request paths accept (1..MAX9296_FPS_HARD_MAX),
+   * not just 1..mode->max_fps.  Capture negotiation uses this list: with the
+   * mode table range, a 31 fps request on 3840x1080 found no matching interval,
+   * so v4l2src chose the one size advertising 31 (2560x720) and let the
+   * converter behind it scale.  mxc_isi_cap_streamon() then pushed that size
+   * through set_fmt, the hardware tuple no longer matched the prepared
+   * 3840x1080, and STREAMON failed with -ESTALE (.4, 2026-12-07, #122).  An
+   * advertised rate above mode->max_fps is not a qualified rate: the request
+   * paths warn ("over mode max") and the delivered rate may be lower.
+   */
   mode = max9296_find_mode(sensor, fie->width, fie->height, false);
-  if (!mode || fie->index >= mode->max_fps) {
+  if (!mode || fie->index >= MAX9296_FPS_HARD_MAX) {
     if (debug)
       printk(KERN_CRIT
              "[%s:%d][%s:%d] %s mode=%ux%u index=%u max_fps=%u return err",
              KEYWORD, sensor->i2c_client->adapter->nr, _FILE_, __LINE__,
              __FUNCTION__, fie->width, fie->height, fie->index,
-             mode ? mode->max_fps : 0);
+             MAX9296_FPS_HARD_MAX);
     return -EINVAL;
   }
 
   fie->interval.numerator = 1;
-  fie->interval.denominator = fie->index + 1; /* 1, 2, 3, ..., 30 fps */
+  fie->interval.denominator = fie->index + 1; /* 1, 2, 3, ..., 254 fps */
 
   if (debug)
     printk(KERN_NOTICE "[%s:%d][%s:%d] %s fie->index:%d fie->width:%d "
