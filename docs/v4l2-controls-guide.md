@@ -132,7 +132,7 @@ FPS(31~120)에서는 **거부하지 않고 경고를 남긴 뒤 그대로 쓴다
 frame period, `over_period`, 안전 상한, `action=write` 가 남는다.
 
 모드 `max_fps` 초과 FPS는 거부하지 않고 `over mode max` 경고 후 진행한다
-(검증되지 않은 구간, 실제 속도는 낮을 수 있고 250 근처 이상은 쌍 건강 판정 불가 — 추정).
+(검증되지 않은 구간이며 실제 속도는 요청보다 낮을 수 있다).
 0 FPS, 121 FPS 이상, 잘못된 검증 상한은 I2C 전에 `-EINVAL`로 거부한다.
 
 high-FPS AE auto 경로는 exposure seed만 생략하며 gain/AWB/flip 등은 그대로
