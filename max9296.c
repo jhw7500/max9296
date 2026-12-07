@@ -4538,7 +4538,7 @@ max9296_enum_frame_interval(struct v4l2_subdev *sd,
   }
 
   fie->interval.numerator = 1;
-  fie->interval.denominator = fie->index + 1; /* 1, 2, 3, ..., 254 fps */
+  fie->interval.denominator = fie->index + 1; /* 1, 2, 3, ..., 120 fps */
 
   if (debug)
     printk(KERN_NOTICE "[%s:%d][%s:%d] %s fie->index:%d fie->width:%d "

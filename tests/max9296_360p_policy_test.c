@@ -33,7 +33,8 @@ static void test_high_fps_policy_uses_fixed8_values(void) {
   CHECK(max9296_preview_uses_high_fps(30U) == 0U);
   CHECK(max9296_preview_uses_high_fps(31U) == 1U);
   CHECK(max9296_preview_uses_high_fps(120U) == 1U);
-  CHECK(max9296_preview_uses_high_fps(121U) == 1U);
+  /* 121 is past the AR0234 rating, the hard ceiling (#122). */
+  CHECK(max9296_preview_uses_high_fps(121U) == 0U);
   CHECK(max9296_preview_uses_high_fps(MAX9296_FPS_HARD_MAX) == 1U);
   CHECK(max9296_preview_uses_high_fps(MAX9296_FPS_HARD_MAX + 1U) == 0U);
   CHECK(max9296_preview_uses_high_fps(0U) == 0U);
@@ -68,8 +69,7 @@ static void test_programmed_max_fps_models_the_preview_ceiling(void) {
    * qualification and the restricted build alike. */
   CHECK(max9296_preview_programmed_max_fps(640U, 360U, 120U) ==
         max9296_preview_max_fps_fixed8(120U));
-  CHECK(max9296_preview_programmed_max_fps(640U, 360U, 121U) ==
-        max9296_preview_max_fps_fixed8(121U));
+  CHECK(max9296_preview_programmed_max_fps(640U, 360U, 121U) == 0U);
   CHECK(max9296_preview_programmed_max_fps(640U, 360U, MAX9296_FPS_HARD_MAX) ==
         max9296_preview_max_fps_fixed8(MAX9296_FPS_HARD_MAX));
 
@@ -130,7 +130,7 @@ static void test_only_360p_exposes_the_high_fps_policy(void) {
   CHECK(max9296_preview_output_uses_high_fps(640U, 360U, 30U) == 0U);
   CHECK(max9296_preview_output_uses_high_fps(640U, 360U, 31U) == 1U);
   CHECK(max9296_preview_output_uses_high_fps(640U, 360U, 120U) == 1U);
-  CHECK(max9296_preview_output_uses_high_fps(640U, 360U, 121U) == 1U);
+  CHECK(max9296_preview_output_uses_high_fps(640U, 360U, 121U) == 0U);
   CHECK(max9296_preview_output_uses_high_fps(640U, 360U,
                                              MAX9296_FPS_HARD_MAX) == 1U);
   CHECK(max9296_preview_output_uses_high_fps(640U, 360U,
@@ -142,7 +142,7 @@ static void test_high_fps_manual_exposure_warns_without_rejection(void) {
   CHECK(max9296_exposure_policy_decision(0U, 120U, 30U) ==
         MAX9296_EXPOSURE_POLICY_INVALID);
   CHECK(max9296_exposure_policy_decision(121U, 120U, 30U) ==
-        MAX9296_EXPOSURE_POLICY_WARN);
+        MAX9296_EXPOSURE_POLICY_INVALID);
   CHECK(max9296_exposure_policy_decision(MAX9296_FPS_HARD_MAX, 120U, 30U) ==
         MAX9296_EXPOSURE_POLICY_WARN);
   CHECK(max9296_exposure_policy_decision(MAX9296_FPS_HARD_MAX + 1U, 120U,
@@ -179,7 +179,7 @@ static void test_fps_request_policy_is_exhaustive(void) {
       CHECK(max9296_fps_request_policy(fps, mode_max[index]) == expected);
     }
   }
-  CHECK(MAX9296_FPS_HARD_MAX == 254U);
+  CHECK(MAX9296_FPS_HARD_MAX == 120U);
   CHECK(max9296_fps_request_policy(30U, 0U) == MAX9296_FPS_REQUEST_REJECT);
   CHECK(max9296_fps_request_policy(0U, 0U) == MAX9296_FPS_REQUEST_REJECT);
 }
