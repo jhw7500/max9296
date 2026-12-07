@@ -6,9 +6,9 @@
 /* AR0234 is rated for 120 fps, so the normal 640x360 policy must not impose
  * a lower negotiation ceiling.  End-to-end qualification of the current
  * KEEP/FHD-readout path measured 113-115 fps at a 120 fps request.  120 is the
- * mode table ceiling (where the over-max warning starts), not a guaranteed
- * delivered cadence; a request above it is warned about, not rejected, up to
- * MAX9296_FPS_HARD_MAX, and enumeration advertises that whole 1..254 range.
+ * mode table ceiling, not a guaranteed delivered cadence, and it is also
+ * MAX9296_FPS_HARD_MAX: 640x360 has no over-max warning window, and
+ * enumeration advertises 1..120 for every mode.
  * Manual exposure above the qualified 30 fps range is allowed for
  * characterization, but callers must warn before issuing the register write. */
 #ifndef MAX9296_360P_MAX_FPS
@@ -49,13 +49,15 @@
 #define MAX9296_HD_MAX_FPS 60U
 #endif
 
-/* Hard request ceiling, independent of any mode table max_fps.  The pair
- * health check caps a 1001 ms sample at 255000, the AP1302 0x2020 8.8 fixed
- * point value truncates at 256, and the FSYNC period underflows near 1001.
- * Requests above a mode's max_fps are only warned about; the pair health
- * verdict is undecidable near 250+ fps (estimate, exporter loop time not
- * measured). */
-#define MAX9296_FPS_HARD_MAX 254U
+/* Hard request ceiling for every mode: the AR0234 rating, 120 fps per
+ * sensor.  A request above a mode's max_fps but not above this is only
+ * warned about; a higher one is rejected.  On .4 (2026-12-07, #122) a
+ * 4-channel 640x360 request of 150 fps programmed MAX_FPS 150, yet each
+ * AP1302 output 74.4 fps (about half) while the recorded files were still
+ * labeled 150 fps.  The limits behind the former 254 (0x2020 8.8 truncation
+ * at 256, the pair health 255000 cap, FSYNC underflow near 1001) all lie
+ * above 120. */
+#define MAX9296_FPS_HARD_MAX 120U
 
 enum max9296_fps_request_result {
   MAX9296_FPS_REQUEST_REJECT = 0,

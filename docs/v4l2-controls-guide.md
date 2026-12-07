@@ -127,13 +127,13 @@ v4l2-ctl -d $DEV -c hflip_ch0=1
 ```
 
 노출 레지스터 `0x500c` 쓰기의 안전 상한은 모든 모드에서 30 FPS다. 다만 그 위의
-FPS(31~254)에서는 **거부하지 않고 경고를 남긴 뒤 그대로 쓴다.** 로그에는
+FPS(31~120)에서는 **거부하지 않고 경고를 남긴 뒤 그대로 쓴다.** 로그에는
 `exposure write outside qualified range` 와 함께 채널, 모드, FPS, 요청 노출값,
 frame period, `over_period`, 안전 상한, `action=write` 가 남는다.
 
 모드 `max_fps` 초과 FPS는 거부하지 않고 `over mode max` 경고 후 진행한다
 (검증되지 않은 구간, 실제 속도는 낮을 수 있고 250 근처 이상은 쌍 건강 판정 불가 — 추정).
-0 FPS, 255 FPS 이상, 잘못된 검증 상한은 I2C 전에 `-EINVAL`로 거부한다.
+0 FPS, 121 FPS 이상, 잘못된 검증 상한은 I2C 전에 `-EINVAL`로 거부한다.
 
 high-FPS AE auto 경로는 exposure seed만 생략하며 gain/AWB/flip 등은 그대로
 적용한다. `0x510a` 수동 WB 쓰기는 추가하지 않았다.
