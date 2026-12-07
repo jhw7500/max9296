@@ -5,9 +5,11 @@
 
 /* AR0234 is rated for 120 fps, so the normal 640x360 policy must not impose
  * a lower negotiation ceiling.  End-to-end qualification of the current
- * KEEP/FHD-readout path measured 113-115 fps at a 120 fps request; callers
- * must treat 120 as the allowed request limit, not a guaranteed delivered
- * cadence.  Manual exposure above the qualified 30 fps range is allowed for
+ * KEEP/FHD-readout path measured 113-115 fps at a 120 fps request.  120 is the
+ * mode table ceiling, not a guaranteed delivered cadence, and it is also
+ * MAX9296_FPS_HARD_MAX: 640x360 has no over-max warning window, and
+ * enumeration advertises 1..120 for every mode.
+ * Manual exposure above the qualified 30 fps range is allowed for
  * characterization, but callers must warn before issuing the register write. */
 #ifndef MAX9296_360P_MAX_FPS
 #define MAX9296_360P_MAX_FPS 120U
@@ -47,6 +49,33 @@
 #define MAX9296_HD_MAX_FPS 60U
 #endif
 
+/* Hard request ceiling for every mode: the AR0234 rating, 120 fps per
+ * sensor.  A request above a mode's max_fps but not above this is only
+ * warned about; a higher one is rejected.  On .4 (2026-12-07, #122) a
+ * 4-channel 640x360 request of 150 fps programmed MAX_FPS 150, yet each
+ * AP1302 output 74.4 fps (about half) while the recorded files were still
+ * labeled 150 fps.  The limits behind the former 254 (0x2020 8.8 truncation
+ * at 256, the pair health 255000 cap, FSYNC underflow near 1001) all lie
+ * above 120. */
+#define MAX9296_FPS_HARD_MAX 120U
+
+enum max9296_fps_request_result {
+  MAX9296_FPS_REQUEST_REJECT = 0,
+  MAX9296_FPS_REQUEST_ALLOW,
+  MAX9296_FPS_REQUEST_WARN,
+};
+
+static inline enum max9296_fps_request_result
+max9296_fps_request_policy(unsigned int fps, unsigned int mode_max_fps) {
+  if (!fps || fps > MAX9296_FPS_HARD_MAX || !mode_max_fps)
+    return MAX9296_FPS_REQUEST_REJECT;
+
+  if (fps > mode_max_fps)
+    return MAX9296_FPS_REQUEST_WARN;
+
+  return MAX9296_FPS_REQUEST_ALLOW;
+}
+
 enum max9296_exposure_policy_result {
   MAX9296_EXPOSURE_POLICY_INVALID = 0,
   MAX9296_EXPOSURE_POLICY_ALLOW,
@@ -56,7 +85,8 @@ enum max9296_exposure_policy_result {
 static inline enum max9296_exposure_policy_result
 max9296_exposure_policy_decision(unsigned int fps, unsigned int mode_max_fps,
                                  unsigned int qualified_max_fps) {
-  if (!fps || !mode_max_fps || !qualified_max_fps || fps > mode_max_fps)
+  if (!fps || !mode_max_fps || !qualified_max_fps ||
+      fps > MAX9296_FPS_HARD_MAX)
     return MAX9296_EXPOSURE_POLICY_INVALID;
 
   if (fps > qualified_max_fps)
@@ -98,7 +128,7 @@ static inline unsigned int max9296_preview_sensor_mode(
 }
 
 static inline unsigned int max9296_preview_uses_high_fps(unsigned int fps) {
-  return fps > 30U && fps <= 120U;
+  return fps > 30U && fps <= MAX9296_FPS_HARD_MAX;
 }
 
 static inline unsigned int max9296_preview_max_fps_fixed8(unsigned int fps) {
@@ -130,7 +160,7 @@ max9296_preview_sensor_mode_override(unsigned int width,
 static inline unsigned int max9296_preview_output_uses_high_fps(
     unsigned int width, unsigned int height, unsigned int fps) {
   return width == 640U && height == 360U &&
-         fps <= MAX9296_360P_MAX_FPS && max9296_preview_uses_high_fps(fps);
+         max9296_preview_uses_high_fps(fps);
 }
 
 /*

@@ -104,7 +104,7 @@ def parse_prepare_command(text: str) -> tuple[int, ...]:
     generation, width, height, fps, enable = map(int, fields[1:])
     if generation == 0 or generation > (1 << 64) - 1:
         raise ValueError("generation")
-    if fps < 1 or fps > 120:
+    if fps < 1 or fps > FPS_HARD_MAX:
         raise ValueError("fps")
     if (width, height) in ((2560, 720), (3840, 1080), (1280, 360)):
         if enable != 3:
@@ -114,8 +114,6 @@ def parse_prepare_command(text: str) -> tuple[int, ...]:
             raise ValueError("single mask")
     else:
         raise ValueError("tuple")
-    if fps > MODE_CEILINGS.get((width, height), 0):
-        raise ValueError("mode fps")
     return (1, generation, width, height, fps, enable)
 
 
@@ -237,22 +235,23 @@ def _preview_window() -> tuple[int, int, int, int]:
     header = (ROOT / "max9296_360p_policy.h").read_text(encoding="utf-8")
     window = re.search(
         r"max9296_preview_uses_high_fps\(unsigned int fps\)\s*\{\s*"
-        r"return fps > (\d+)U && fps <= (\d+)U;",
+        r"return fps > (\d+)U && fps <= MAX9296_FPS_HARD_MAX;",
         header,
     )
+    hard_max = re.search(r"^#define MAX9296_FPS_HARD_MAX (\d+)U$", header, re.M)
     output = re.search(
         r"max9296_preview_output_uses_high_fps\([^)]*\)\s*\{\s*"
         r"return width == (\d+)U && height == (\d+)U",
         header,
     )
-    if not (window and output):
+    if not (window and output and hard_max):
         raise ValueError(
             "the high-fps window or its output size no longer has the shape this "
             "model reads out of max9296_360p_policy.h"
         )
     return (
         int(window.group(1)),
-        int(window.group(2)),
+        int(hard_max.group(1)),
         int(output.group(1)),
         int(output.group(2)),
     )
@@ -274,6 +273,7 @@ def _exposure_safe_max() -> int:
 
 WINDOW_LOW, WINDOW_HIGH, WINDOW_WIDTH, WINDOW_HEIGHT = _preview_window()
 EXPOSURE_SAFE_MAX = _exposure_safe_max()
+FPS_HARD_MAX = WINDOW_HIGH  # MAX9296_FPS_HARD_MAX, read from the header
 
 
 def hardware_identity(fingerprint: tuple[int, int, int, int] | None) -> tuple | None:
@@ -668,6 +668,11 @@ def check_model(failures: list[str]) -> None:
         "1 10 1280 720 31 1",
         "1 11 1280 720 60 1",
         "1 12 2560 720 60 3",
+        # Above the mode's max_fps is no longer a parse failure (#122): the
+        # driver warns and proceeds up to MAX9296_FPS_HARD_MAX.
+        "1 13 2560 720 61 3",
+        "1 14 3840 1080 31 3",
+        "1 15 1920 1080 120 2",
         "1 18446744073709551615 2560 720 30 3",
     )
     for command in valid_commands:
@@ -690,11 +695,12 @@ def check_model(failures: list[str]) -> None:
         "1 1 4294967296 720 30 3",
         "1 1 2560 4294967296 30 3",
         "1 1 2560 720 0 3",
+        # MAX9296_FPS_HARD_MAX is the AR0234 rating, 120 fps (#122).
         "1 1 2560 720 121 3",
-        "1 1 3840 1080 31 3",
-        "1 1 1280 720 61 1",
-        "1 1 2560 720 61 3",
-        "1 1 1920 1080 120 2",
+        "1 1 640 360 121 1",
+        "1 1 2560 720 255 3",
+        "1 1 640 360 255 1",
+        "1 1 1920 1080 4294967295 1",
         "1 1 2560 720 30 1",
         "1 1 1280 720 30 3",
         "1 1 1280 360 30 1",
@@ -1655,8 +1661,7 @@ def check_source(source: str, failures: list[str]) -> None:
         "kstrtoull",
         "generation == 0",
         "fps < 1",
-        "fps > 120",
-        "command->fps > max9296_mode_data[command->mode_id].max_fps",
+        "command->fps > MAX9296_FPS_HARD_MAX",
         "MAX9296_MODE_2560x720",
         "MAX9296_MODE_1280x720",
         "MAX9296_MODE_3840x1080",
@@ -1665,6 +1670,11 @@ def check_source(source: str, failures: list[str]) -> None:
     ):
         if token not in parser:
             failures.append(f"strict prepare parser/tuple validation missing: {token}")
+
+    if "max_fps" in parser:
+        failures.append(
+            "prepare parser must not reject on the mode max_fps (#122: warn only)"
+        )
 
     fingerprint_struct = source[source.find("struct max9296_hw_fingerprint") :]
     fingerprint_struct = fingerprint_struct[: fingerprint_struct.find("};") + 2]

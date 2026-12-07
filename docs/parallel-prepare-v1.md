@@ -81,14 +81,15 @@ the user tuple. gstApp submits crop enable and the complete cached crop tuple
 before `prepare`; the prepare fingerprint includes enable state. A streaming
 enable transition fails with `EBUSY`.
 
-Above the 30 FPS exposure-safety limit — 640x360 at 31-120 FPS and 1280x720 at
-31-60 FPS — AE-auto preparation skips the `0x500c` exposure seed but preserves
+Above the 30 FPS exposure-safety limit — any rate from 31 to 120 FPS, for
+example 640x360 at 31-120 FPS or 1280x720 at 31-60 FPS — AE-auto preparation skips the `0x500c` exposure seed but preserves
 the remaining AE/gain/AWB controls. A pending manual exposure is **applied after
 an operator-visible warning**, not rejected: the write proceeds and the log
 records the channel, mode, FPS, requested exposure, frame period, `over_period`
-and `action=write`. Only an FPS the mode does not allow — or a zero FPS or an
-invalid safety limit — is rejected, with `-EINVAL`, before the first mode-table
-I2C write. No manual-WB `0x510a` write is part of this ABI.
+and `action=write`. Only a zero FPS, an FPS above 120 (`MAX9296_FPS_HARD_MAX`, the AR0234 rating) or
+an invalid safety limit is rejected, with `-EINVAL`, before the first mode-table
+I2C write. An FPS above the mode's `max_fps` is accepted with a rate-limited
+`over mode max` kernel warning; that range is not validated. No manual-WB `0x510a` write is part of this ABI.
 
 ## Parallel use
 
