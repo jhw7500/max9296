@@ -193,7 +193,8 @@ static void test_full_fov_roi_is_normalized(void) {
 }
 
 /*
- * The 0x2020 / 0x6112 writes happen only while
+ * Without the trigger_no_skip module parameter (#120, which writes 0x6112 = 0
+ * for every mode, fixed at load) the 0x2020 / 0x6112 writes happen only while
  * max9296_preview_output_uses_high_fps() holds, and nothing writes a default
  * back when it stops holding.  That is safe inside one board-power epoch only
  * because a transition across the window cannot reach the hardware: the
