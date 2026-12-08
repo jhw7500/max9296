@@ -26,6 +26,7 @@
 #include <linux/firmware.h>
 #include <linux/gpio/consumer.h>
 #include <linux/i2c.h>
+#include <linux/hrtimer.h>
 #include <linux/init.h>
 #include <linux/kthread.h>
 #include <linux/ktime.h>
@@ -42,6 +43,7 @@
 #include <media/v4l2-subdev.h>
 
 #include "max9296_360p_policy.h"
+#include "max9296_fsync_grid.h"
 #include "max9296_exposure_policy.h"
 #include "max9296_pair_health.h"
 
@@ -109,6 +111,11 @@ static int debug;
 #define AP1302_REG_PREVIEW_AE_MAX_ET 0x2028
 #define MAX9296_PREVIEW_AE_MAX_ET_DEFAULT 33333
 #define AP1302_REG_TRIGGER_MAX_MISMATCH 0x6112
+/* Second trigger mismatch limit, relative to the exposure time.  Like 0x6112,
+ * a trigger further than this from its expected time makes the AP1302 skip the
+ * next frame, and 0 disables the check.  Written only when trigger_no_skip is
+ * set (#120). */
+#define AP1302_REG_TRIGGER_MAX_MISMATCH_EXP 0x6116
 #define AP1302_REG_DZ_TGT_FCT 0x1010
 #define AP1302_REG_DZ_STEP_FCT 0x1012
 #define AP1302_REG_DZ_CENTER_X 0x118c
@@ -548,6 +555,12 @@ struct max9296_dev {
   bool pwdn_released;
   struct gpio_desc *fsync_gpio;
   struct task_struct *thread_fsync;
+  /* FSYNC pulse grid (#120).  Read and written only by this instance's own
+   * FSYNC thread, inside max9296_fsync_pulse_current(), so no lock.
+   * fsync_grid_next is the scheduled rising edge of the next pulse and
+   * fsync_grid_period_ns the period it was built for; 0 means no grid. */
+  ktime_t fsync_grid_next;
+  u64 fsync_grid_period_ns;
   struct task_struct *thread_en;
   /* Durable background-worker/topology failure.  -EAGAIN is the transient
    * detach admission gate; other non-zero values block STREAMON until the
@@ -4665,6 +4678,39 @@ module_param(firmware, charp, 0444);
 
 MODULE_PARM_DESC(firmware, "Firmware image to load");
 
+/* FSYNC pulse timing (#120).  1 (default): the next rising edge is scheduled
+ * on an absolute time grid -- previous scheduled edge + period -- and the
+ * FSYNC thread runs at real-time priority, so a late wake-up delays that one
+ * pulse instead of stretching every later period.  0: the relative sleeps at
+ * normal priority used before #120.  Load-time only. */
+static bool fsync_grid = true;
+module_param(fsync_grid, bool, 0444);
+MODULE_PARM_DESC(fsync_grid,
+                 "FSYNC pulses on an absolute time grid at real-time priority (default: 1)");
+
+/* AP1302 trigger mismatch limits (#120).  1 (default): every preview
+ * programming writes 0x6112 and 0x6116 to 0, so a trigger that arrives off its
+ * expected time starts a frame instead of making the AP1302 skip one.  0: the
+ * behaviour before #120 -- 0x6112 = 0 only inside the high-fps window, 0x6116
+ * never written.  Load-time only, so every tuple of a binding sees the same
+ * value. */
+static bool trigger_no_skip = true;
+module_param(trigger_no_skip, bool, 0444);
+MODULE_PARM_DESC(trigger_no_skip,
+                 "Write AP1302 trigger mismatch limits 0x6112/0x6116 to 0 for every mode (default: 1)");
+
+/* Rising FSYNC edges driven since the module loaded, all instances together.
+ * Incremented under max9296_power_lock.  For measuring the real pulse rate. */
+static unsigned long fsync_pulses;
+module_param(fsync_pulses, ulong, 0444);
+MODULE_PARM_DESC(fsync_pulses, "FSYNC rising edges driven since load (read-only)");
+
+/* #120: pulses that went out more than period/8 after their grid point, so
+ * the grid started again from them (see max9296_fsync_grid_next()). */
+static unsigned long fsync_late;
+module_param(fsync_late, ulong, 0444);
+MODULE_PARM_DESC(fsync_late, "FSYNC pulses later than period/8 that restarted the grid (read-only)");
+
 static int start_fw_load(struct i2c_client *client) {
   int ret = 0;
   struct v4l2_subdev *sd = i2c_get_clientdata(client);
@@ -5232,8 +5278,11 @@ static int max9296_program_preview_context_channel(
   }
 
   /*
-   * Both registers are written only while the predicate holds, and nothing
-   * writes a default back when it stops holding.  Two separate questions, with
+   * Without trigger_no_skip (#120, below) both registers are written only
+   * while the predicate holds, and nothing writes a default back when it
+   * stops holding.  trigger_no_skip writes 0x6112 = 0 for every mode; it is
+   * fixed at module load, so it is the same on both sides of any fingerprint
+   * comparison and the reasoning below about 0x2020 is unchanged.  Two separate questions, with
    * two separate answers:
    *
    * Inside one board-power epoch the crossing cannot reach the hardware.
@@ -5308,6 +5357,14 @@ static int max9296_program_preview_context_channel(
     PREVIEW_WRITE(AP1302_REG_PREVIEW_MAX_FPS,
                   max9296_preview_max_fps_fixed8(fps));
     PREVIEW_WRITE(AP1302_REG_TRIGGER_MAX_MISMATCH, 0x0000);
+  }
+  /* #120: with trigger_no_skip both limits are 0 for every output, so the
+   * restore argument above (a value left by the previous epoch) no longer
+   * matters for them.  A late FSYNC pulse then starts a frame instead of
+   * making one ISP of a pair skip a frame its partner keeps. */
+  if (trigger_no_skip) {
+    PREVIEW_WRITE(AP1302_REG_TRIGGER_MAX_MISMATCH, 0x0000);
+    PREVIEW_WRITE(AP1302_REG_TRIGGER_MAX_MISMATCH_EXP, 0x0000);
   }
 
 finish:
@@ -6060,6 +6117,19 @@ static bool max9296_stream_epoch_current(const struct max9296_dev *sensor) {
          READ_ONCE(sensor->stream_commit_epoch) == epoch;
 }
 
+/* Sleep until the absolute time t.  Loops because a wake-up before t must not
+ * let the next pulse out early.  The task state is set before the checks, so a
+ * kthread_stop() that lands between a check and the sleep still wakes it. */
+static void max9296_fsync_sleep_until(ktime_t t) {
+  for (;;) {
+    set_current_state(TASK_UNINTERRUPTIBLE);
+    if (kthread_should_stop() || !ktime_before(ktime_get(), t))
+      break;
+    schedule_hrtimeout(&t, HRTIMER_MODE_ABS);
+  }
+  __set_current_state(TASK_RUNNING);
+}
+
 /* Final FSYNC authority.  max9296_power_lock is also the epoch mutation lock,
  * so no power transition/removal invalidation can land between the predicate
  * and either edge of a pulse.  Callers pass the stream(s) whose current epoch
@@ -6073,7 +6143,28 @@ static bool max9296_stream_epoch_current(const struct max9296_dev *sensor) {
 static bool max9296_fsync_pulse_current(
     struct max9296_dev *gpio_owner, struct max9296_dev *primary,
     struct max9296_dev *secondary, unsigned int high, unsigned int low) {
+  u64 period_ns = (u64)(high + low) * NSEC_PER_USEC;
+  ktime_t rise = 0, next = 0;
   bool pulse;
+
+  /* #120: with fsync_grid this pulse belongs to the grid point
+   * fsync_grid_next.  A late wake-up still pulses now.  When the rising edge
+   * is at most period/8 late, the next point is computed from the grid, not
+   * from now, so the lateness is not added to every later period (the
+   * relative sleeps made the real rate fall below fps); a later edge starts
+   * the grid again from itself, so no interval falls below 7/8 of the period
+   * (max9296_fsync_grid_next()).  Start a new grid when there is none, when
+   * the period changed, or when this call is a whole period or more behind
+   * (a restart, the warm-up second, a long wait for the lock). */
+  if (fsync_grid) {
+    ktime_t now = ktime_get();
+
+    if (gpio_owner->fsync_grid_period_ns != period_ns ||
+        !ktime_before(now, ktime_add_ns(gpio_owner->fsync_grid_next,
+                                        period_ns)))
+      gpio_owner->fsync_grid_next = now;
+    rise = gpio_owner->fsync_grid_next;
+  }
 
   mutex_lock(&max9296_power_lock);
   pulse = !READ_ONCE(gpio_owner->dying) &&
@@ -6083,7 +6174,17 @@ static bool max9296_fsync_pulse_current(
            (!READ_ONCE(secondary->dying) &&
             max9296_stream_epoch_current(secondary)));
   if (pulse) {
+    ktime_t edge = ktime_get();
+
     gpiod_set_value_cansleep(gpio_owner->fsync_gpio, 1);
+    fsync_pulses++;
+    if (fsync_grid) {
+      int rebased;
+
+      next = max9296_fsync_grid_next(rise, edge, period_ns, &rebased);
+      if (rebased)
+        fsync_late++;
+    }
     usleep_range(high, high);
     gpiod_set_value_cansleep(gpio_owner->fsync_gpio, 0);
     primary->state.fsync = MAX9296_STATE_RUNNING;
@@ -6092,9 +6193,23 @@ static bool max9296_fsync_pulse_current(
   }
   mutex_unlock(&max9296_power_lock);
 
-  if (pulse)
+  if (!pulse) {
+    gpio_owner->fsync_grid_period_ns = 0; /* no grid across a refused pulse */
+    /* The callers loop straight back after a refusal.  At real-time priority
+     * that loop would hold a CPU until the stream's epoch is cleared, so wait
+     * as their idle branches do. */
+    if (fsync_grid)
+      usleep_range(10000, 11000);
+    return false;
+  }
+  if (fsync_grid) {
+    gpio_owner->fsync_grid_period_ns = period_ns;
+    gpio_owner->fsync_grid_next = next;
+    max9296_fsync_sleep_until(next);
+  } else {
     usleep_range(low, low);
-  return pulse;
+  }
+  return true;
 }
 
 /* sensor->lock makes STREAMOFF atomic with this output commit; the nested
@@ -6409,6 +6524,13 @@ static int max9296_fsync(void *data) {
    * freezing it meant runtime fps changes could never take effect.
    */
   unsigned int high = 1000, low = 0, low_fps = 0;
+  /* #120: real-time priority, so a busy CPU does not push the pulses late.
+   * The thread sleeps between pulses; it never spins. */
+  if (fsync_grid)
+    sched_set_fifo(current);
+  /* A restarted thread starts a new grid: the old one may still point into
+   * the future, and pulsing ahead of it would shorten an interval. */
+  sensor->fsync_grid_period_ns = 0;
   if (debug)
     printk(KERN_INFO "[%s:%d][%s:%d] %s", KEYWORD,
            sensor->i2c_client->adapter->nr, _FILE_, __LINE__, __FUNCTION__);
