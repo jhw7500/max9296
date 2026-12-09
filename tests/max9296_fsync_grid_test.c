@@ -92,10 +92,24 @@ static void test_boundary(void) {
          "a delay past period/8 starts the grid at the edge");
 }
 
+static void test_early_wake_is_capped(void) {
+  const long long p30 = 33333000, p120 = 8333000;
+
+  expect(max9296_fsync_early_ns(300, p30) == 300000 &&
+             max9296_fsync_early_ns(300, p120) == 300000,
+         "the default early wake is used as set at 30 and 120 fps");
+  expect(max9296_fsync_early_ns(0, p30) == 0, "0 turns the early wake off");
+  expect(max9296_fsync_early_ns(2000, p120) == p120 / 8,
+         "an early wake longer than period/8 is cut to period/8");
+  expect(max9296_fsync_early_ns(4294967295u, p30) == p30 / 8,
+         "the largest setting does not overflow and is cut to period/8");
+}
+
 int main(void) {
   test_small_jitter_keeps_the_rate();
   test_long_delay_never_gives_a_short_interval();
   test_boundary();
+  test_early_wake_is_capped();
   if (failures)
     return EXIT_FAILURE;
   printf("PASS: max9296_fsync_grid\n");

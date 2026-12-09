@@ -4711,6 +4711,22 @@ static unsigned long fsync_late;
 module_param(fsync_late, ulong, 0444);
 MODULE_PARM_DESC(fsync_late, "FSYNC pulses later than period/8 that restarted the grid (read-only)");
 
+/* #120: with fsync_grid the thread wakes this many us before each grid point
+ * and busy-waits to it outside max9296_power_lock, so the rising edge does not
+ * carry the wake-up delay.  Capped at period/8 (max9296_fsync_early_ns()).
+ * Measured on the board: 99% of edges within 10 us of the grid point instead
+ * of 10-100 us late; about 1% CPU (4 cores = 100%) at 120 fps. */
+static unsigned int fsync_spin_us = 300;
+module_param(fsync_spin_us, uint, 0444);
+MODULE_PARM_DESC(fsync_spin_us, "With fsync_grid, wake this many us before each FSYNC grid point and busy-wait to it, capped at period/8; 0 = off (default: 300)");
+
+/* #120: rising-edge lateness behind the grid point, all instances together,
+ * buckets <=10, 25, 50, 100, 250, 500, 1000 us and more.  Incremented under
+ * max9296_power_lock. */
+static unsigned long fsync_lat_hist[8];
+module_param_array(fsync_lat_hist, ulong, NULL, 0444);
+MODULE_PARM_DESC(fsync_lat_hist, "FSYNC rising-edge lateness behind the grid point: <=10, 25, 50, 100, 250, 500, 1000 us, more (read-only)");
+
 static int start_fw_load(struct i2c_client *client) {
   int ret = 0;
   struct v4l2_subdev *sd = i2c_get_clientdata(client);
@@ -6144,6 +6160,7 @@ static bool max9296_fsync_pulse_current(
     struct max9296_dev *gpio_owner, struct max9296_dev *primary,
     struct max9296_dev *secondary, unsigned int high, unsigned int low) {
   u64 period_ns = (u64)(high + low) * NSEC_PER_USEC;
+  s64 early_ns = 0;
   ktime_t rise = 0, next = 0;
   bool pulse;
 
@@ -6164,6 +6181,15 @@ static bool max9296_fsync_pulse_current(
                                         period_ns)))
       gpio_owner->fsync_grid_next = now;
     rise = gpio_owner->fsync_grid_next;
+    /* The thread woke early_ns before rise (the sleep below).  Wait the rest
+     * here, before taking the lock, so the wait never holds it.  The sleep
+     * keeps the wait within early_ns even if this call came early. */
+    early_ns = max9296_fsync_early_ns(READ_ONCE(fsync_spin_us), period_ns);
+    if (early_ns) {
+      max9296_fsync_sleep_until(ktime_sub_ns(rise, early_ns));
+      while (ktime_before(ktime_get(), rise) && !kthread_should_stop())
+        cpu_relax();
+    }
   }
 
   mutex_lock(&max9296_power_lock);
@@ -6180,10 +6206,16 @@ static bool max9296_fsync_pulse_current(
     fsync_pulses++;
     if (fsync_grid) {
       int rebased;
+      s64 late_us = ktime_to_us(ktime_sub(edge, rise));
+      static const s64 lim[7] = {10, 25, 50, 100, 250, 500, 1000};
+      int b = 0;
 
       next = max9296_fsync_grid_next(rise, edge, period_ns, &rebased);
       if (rebased)
         fsync_late++;
+      while (b < 7 && late_us > lim[b])
+        b++;
+      fsync_lat_hist[b]++;
     }
     usleep_range(high, high);
     gpiod_set_value_cansleep(gpio_owner->fsync_gpio, 0);
@@ -6205,7 +6237,7 @@ static bool max9296_fsync_pulse_current(
   if (fsync_grid) {
     gpio_owner->fsync_grid_period_ns = period_ns;
     gpio_owner->fsync_grid_next = next;
-    max9296_fsync_sleep_until(next);
+    max9296_fsync_sleep_until(ktime_sub_ns(next, early_ns));
   } else {
     usleep_range(low, low);
   }
@@ -6525,7 +6557,9 @@ static int max9296_fsync(void *data) {
    */
   unsigned int high = 1000, low = 0, low_fps = 0;
   /* #120: real-time priority, so a busy CPU does not push the pulses late.
-   * The thread sleeps between pulses; it never spins. */
+   * The thread sleeps between pulses and busy-waits only the last
+   * fsync_spin_us before each grid point (at most period/8), outside
+   * max9296_power_lock. */
   if (fsync_grid)
     sched_set_fifo(current);
   /* A restarted thread starts a new grid: the old one may still point into
