@@ -14,7 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   AP1302 `0x6112` 는 고 fps 창에서만 0 으로 썼고 `0x6116` 은 쓰지 않았다.
 - **이후**(기본값): 다음 상승 에지를 직전 예정 시각 + 주기로 잡고 `schedule_hrtimeout()` 절대 대기로
   기다린다. 상승 에지가 주기의 1/8 넘게 늦으면 그 에지부터 격자를 다시 잡아 간격이 주기의 7/8 아래로
-  줄지 않게 한다(계산은 `max9296_fsync_grid.h`, 시험은 `tests/max9296_fsync_grid_test.c`). 스레드는
+  줄지 않게 한다(계산은 `max9296_fsync_grid.h`, 시험은 `tests/max9296_fsync_grid_test.c`). 스레드가 다시
+  시작되거나(짝 장치 제거) fps 가 바뀌어도 아직 오지 않은 저장된 격자 시각보다 먼저 에지를 내지 않는다. 스레드는
   `sched_set_fifo()` 실시간 우선순위로 돈다. 펄스마다 `max9296_power_lock` 안에서 스트림 epoch 를 확인하는
   규칙(#111·#113)은 그대로다. 모든 모드의 미리보기 설정에서 `0x6112`·`0x6116` 을 0 으로 쓴다.
 - 거부된 펄스 뒤에는 10ms 기다린다. 실시간 우선순위에서 바로 되돌아가면 epoch 가 지워질 때까지 CPU 하나를

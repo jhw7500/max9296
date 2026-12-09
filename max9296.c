@@ -6170,16 +6170,14 @@ static bool max9296_fsync_pulse_current(
    * from now, so the lateness is not added to every later period (the
    * relative sleeps made the real rate fall below fps); a later edge starts
    * the grid again from itself, so no interval falls below 7/8 of the period
-   * (max9296_fsync_grid_next()).  Start a new grid when there is none, when
-   * the period changed, or when this call is a whole period or more behind
-   * (a restart, the warm-up second, a long wait for the lock). */
+   * (max9296_fsync_grid_next()).  A restarted thread and a changed period
+   * keep a stored point that is still ahead, so their first edge does not
+   * come early; a new grid starts when there is none or when this call is a
+   * whole period or more behind (max9296_fsync_grid_start()). */
   if (fsync_grid) {
-    ktime_t now = ktime_get();
-
-    if (gpio_owner->fsync_grid_period_ns != period_ns ||
-        !ktime_before(now, ktime_add_ns(gpio_owner->fsync_grid_next,
-                                        period_ns)))
-      gpio_owner->fsync_grid_next = now;
+    gpio_owner->fsync_grid_next = max9296_fsync_grid_start(
+        ktime_get(), gpio_owner->fsync_grid_next,
+        (long long)gpio_owner->fsync_grid_period_ns, (long long)period_ns);
     rise = gpio_owner->fsync_grid_next;
     /* The thread woke early_ns before rise (the sleep below).  Wait the rest
      * here, before taking the lock, so the wait never holds it.  The sleep
@@ -6562,9 +6560,10 @@ static int max9296_fsync(void *data) {
    * max9296_power_lock. */
   if (fsync_grid)
     sched_set_fifo(current);
-  /* A restarted thread starts a new grid: the old one may still point into
-   * the future, and pulsing ahead of it would shorten an interval. */
-  sensor->fsync_grid_period_ns = 0;
+  /* The grid is not cleared here.  A thread restarted while the stream runs
+   * (peer detach in max9296_remove()) may follow a thread stopped in the
+   * middle of its low phase; it waits for the stored grid point instead of
+   * pulsing at once (max9296_fsync_grid_start()). */
   if (debug)
     printk(KERN_INFO "[%s:%d][%s:%d] %s", KEYWORD,
            sensor->i2c_client->adapter->nr, _FILE_, __LINE__, __FUNCTION__);
