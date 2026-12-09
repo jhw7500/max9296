@@ -167,8 +167,10 @@ bash tests/run_health_tests.sh
 | `trigger_no_skip` | `bool` | `0444` | `1` | 모든 모드에서 AP1302 트리거 어긋남 한도 `0x6112`·`0x6116` 을 0 으로 쓴다. `0` 이면 #120 이전처럼 고 fps 창에서만 `0x6112` 를 0 으로 쓴다 |
 | `fsync_pulses` | `ulong` | `0444` | `0` | 적재 뒤 낸 FSYNC 상승 에지 수(모든 인스턴스 합). 실제 펄스율 측정용 |
 | `fsync_late` | `ulong` | `0444` | `0` | 주기의 1/8 넘게 늦어 격자를 다시 잡은 펄스 수(모든 인스턴스 합). `fsync_grid=0` 이면 늘지 않는다 |
+| `fsync_spin_us` | `uint` | `0444` | `300` | `fsync_grid` 일 때 FSYNC 스레드가 격자 시각보다 이만큼(us) 일찍 깨어 `max9296_power_lock` 밖에서 기다린 뒤 상승 에지를 낸다. 타이머 깨어남 지연(수십 us)이 에지에 실리지 않게 한다. 주기의 1/8 을 넘으면 1/8 로 자른다. `0` 이면 끈다 |
+| `fsync_lat_hist` | `ulong` 배열 8칸 | `0444` | `0` | 상승 에지가 격자 시각보다 늦은 정도의 분포(모든 인스턴스 합). 칸은 10·25·50·100·250·500·1000us 이하와 그 초과 |
 
-`fsync_grid`·`trigger_no_skip` 은 적재할 때만 읽는다. 이전 동작으로 돌아가려면
+`fsync_grid`·`trigger_no_skip` 은 적재할 때만 읽고, `fsync_spin_us` 는 적재할 때만 정할 수 있다. 이전 동작으로 돌아가려면
 `/etc/modprobe.d/` 에 `options max9296 fsync_grid=0 trigger_no_skip=0` 을 두고 모듈을 다시 올린다.
 
 > `modinfo`는 `debug`를 `default: 1`로 표시하지만 **실제 초기값은 0**이다
