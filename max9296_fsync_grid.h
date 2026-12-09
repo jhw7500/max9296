@@ -20,6 +20,28 @@ static inline long long max9296_fsync_grid_next(long long rise, long long edge,
   return (*rebased ? edge : rise) + period;
 }
 
+/* #120: the grid point the next pulse belongs to.  now is the current time,
+ * next and old_period are the stored grid point and the period it was made
+ * with (old_period 0 = no grid), period is the period of this pulse.
+ *
+ * The stored point was set one old period after the last rising edge (or
+ * later), so the next edge must not go out before it: a restarted FSYNC
+ * thread (the previous thread may have been stopped in the middle of its low
+ * phase) and a changed period both keep a stored point that is still ahead.
+ * A point that has already passed is pulsed now, which is late, not early.
+ * There is no grid to keep when old_period is 0 (first pulse, refused pulse)
+ * or when the stored point is a whole old period or more behind (a stream
+ * that stopped, the warm-up second, a long wait for the lock). */
+static inline long long max9296_fsync_grid_start(long long now, long long next,
+                                                 long long old_period,
+                                                 long long period) {
+  if (old_period <= 0 || now - next >= old_period)
+    return now;
+  if (old_period != period && next < now)
+    return now;
+  return next;
+}
+
 /* #120: how early the FSYNC thread wakes before a grid point, in ns.  It
  * sleeps until point - early and busy-waits the rest, so the rising edge does
  * not carry the timer wake-up delay (tens of us on the board).  Capped at

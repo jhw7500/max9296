@@ -105,11 +105,69 @@ static void test_early_wake_is_capped(void) {
          "the largest setting does not overflow and is cut to period/8");
 }
 
+static void test_grid_start(void) {
+  const long long p30 = 33333000, p60 = 16666000;
+
+  expect(max9296_fsync_grid_start(5000, 0, 0, p30) == 5000,
+         "no grid: the first pulse goes out now");
+  /* Last edge at 0, stored point p30.  The thread was stopped 2 ms into its
+   * low phase and the restarted thread runs at 3 ms. */
+  expect(max9296_fsync_grid_start(3000000, p30, p30, p30) == p30,
+         "a restarted thread waits for the stored grid point");
+  expect(max9296_fsync_grid_start(p30 + 5000000, p30, p30, p30) == p30,
+         "a stored point that has passed is kept: the edge is late against it");
+  expect(max9296_fsync_grid_start(2 * p30, p30, p30, p30) == 2 * p30,
+         "a stored point a whole period behind starts a new grid");
+  /* The thread woke 300 us before the stored point and the fps changed. */
+  expect(max9296_fsync_grid_start(p30 - 300000, p30, p30, p60) == p30,
+         "a changed period keeps a stored point that is still ahead");
+  expect(max9296_fsync_grid_start(p60 - 300000, p60, p60, p30) == p60,
+         "a longer new period also keeps the stored point");
+  expect(max9296_fsync_grid_start(p30 + 1000, p30, p30, p60) == p30 + 1000,
+         "a changed period with the stored point passed pulses now");
+}
+
+/* The previous edge went out at 0 on a grid of old_period.  The next call
+ * comes at now with period; return the time from the previous edge to the
+ * next one (the thread's spin wait ends at the returned grid point). */
+static long long first_interval(long long now, long long old_period,
+                                long long period) {
+  int rebased;
+  long long next = max9296_fsync_grid_next(0, 0, old_period, &rebased);
+  long long rise = max9296_fsync_grid_start(now, next, old_period, period);
+
+  return rise > now ? rise : now;
+}
+
+static void test_restart_and_period_change_intervals(void) {
+  const long long periods[] = {66666000, 33333000, 16666000, 8333000};
+  unsigned int i, j;
+
+  for (i = 0; i < 4; i++) {
+    long long p = periods[i];
+    long long t;
+
+    /* Restart at any time inside the low phase (1 ms high, then low). */
+    for (t = 1000000; t < p; t += 500000)
+      expect(first_interval(t, p, p) >= p - p / MAX9296_FSYNC_GRID_SLACK_DIV,
+             "after a thread restart an interval must not fall below 7/8");
+    /* fps changes while the thread waits up to period/8 before the point. */
+    for (j = 0; j < 4; j++) {
+      long long early = p / MAX9296_FSYNC_GRID_SLACK_DIV;
+
+      expect(first_interval(p - early, p, periods[j]) >= p,
+             "after a period change the first edge waits for the old grid point");
+    }
+  }
+}
+
 int main(void) {
   test_small_jitter_keeps_the_rate();
   test_long_delay_never_gives_a_short_interval();
   test_boundary();
   test_early_wake_is_capped();
+  test_grid_start();
+  test_restart_and_period_change_intervals();
   if (failures)
     return EXIT_FAILURE;
   printf("PASS: max9296_fsync_grid\n");
