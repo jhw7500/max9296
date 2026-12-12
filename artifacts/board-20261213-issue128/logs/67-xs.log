@@ -1,0 +1,37 @@
+XS 시작 2026-12-13 01:27:01
+  전제 pkg=1.0.0.12 cfg=[1920,1080,15] pkgko=a204056ebf170c51 boot=79dd1917 up=596.61
+  REG base des1 0331=0x00 0320=0x24 des2 0331=0x00 0320=0x24 file=a204056ebf170c51 src=FE2609D8C08FF0190576F55 rate=10
+  KMSG base [  287.779646] [I2C:1] csi_rate=10: this mode table does not write 0x0331, using the mode table
+  KMSG base [  287.779940] [I2C:2] csi_rate=10: this mode table does not write 0x0331, using the mode table
+  Q base-a csi0=16886.7 csi1=17697.3 enc=0.0 isi0=0.0 isi1=0.2  err0=684827 err1=826954 des0312=22/22 app_age=41s lifecycle=ACTIVE hs_now= | csi2.0: SOT Error: 446458;csi2.1: ECC Error: 441982;csi2.1: SOT Error: 363640;
+  Q base-b csi0=16397.8 csi1=16849.9 enc=0.0 isi0=0.0 isi1=0.0  err0=793748 err1=958920 des0312=22/22 app_age=47s lifecycle=ACTIVE hs_now= | csi2.0: SOT Error: 518103;csi2.1: ECC Error: 512351;csi2.1: SOT Error: 421819;
+  FILES60s base 0
+  시험 ko 보드 사본 4e13555b8c0dc2ff
+### 리뷰 반영 전 빌드(4e13555b)
+[16:27:35] stop rc=0 took=19s active=inactive apps=[]
+  SWAP pre file=4e13555b8c0dc2ff
+  rc=0 : modprobe max9296
+  kernel errors: 0
+  start rc=0
+  준비 대기 23s
+  REG pre des1 0331=0x00 0320=0x2a des2 0331=0x00 0320=0x2a file=4e13555b8c0dc2ff src=0E9C18E890173AE40893521 rate=10
+  KMSG pre [  694.908072] [I2C:2] csi_rate=10: 0x0320 table 0x24 -> 0x2a
+  KMSG pre [  694.908076] [I2C:1] csi_rate=10: 0x0320 table 0x24 -> 0x2a
+  Q pre-a csi0=2903.9 csi1=5147.4 enc=29.9 isi0=13.9 isi1=11.7  err0=134739 err1=252472 des0312=00/00 app_age=66s lifecycle=ACTIVE hs_now= | csi2.1: ECC Error: 252188;csi2.0: CRC Error: 69575;csi2.0: Lost Frame Start Error: 43230;
+  Q pre-b csi0=2595.3 csi1=4808.1 enc=30.1 isi0=14.4 isi1=11.4  err0=149655 err1=281824 des0312=00/00 app_age=72s lifecycle=ACTIVE hs_now= | csi2.1: ECC Error: 281497;csi2.0: CRC Error: 77734;csi2.0: Lost Frame Start Error: 47422;
+  FILES60s pre 2
+### 패키지 드라이버(a204056e)로 되돌림
+[16:29:54] stop rc=0 took=7s active=inactive apps=[]
+  SWAP pkg file=a204056ebf170c51
+  rc=0 : modprobe max9296
+  kernel errors: 0
+  start rc=0
+  준비 대기 45s
+  REG pkg des1 0331=0x00 0320=0x24 des2 0331=0x00 0320=0x24 file=a204056ebf170c51 src=FE2609D8C08FF0190576F55 rate=10
+  KMSG pkg [  813.980519] [I2C:1] csi_rate=10: this mode table does not write 0x0331, using the mode table
+  KMSG pkg [  813.980524] [I2C:2] csi_rate=10: this mode table does not write 0x0331, using the mode table
+  Q pkg-a csi0=17317.6 csi1=18594.7 enc=0.0 isi0=0.0 isi1=0.0  err0=947728 err1=1231631 des0312=22/22 app_age=70s lifecycle=ACTIVE hs_now= | csi2.0: SOT Error: 673364;csi2.1: ECC Error: 649941;csi2.1: SOT Error: 549137;
+  Q pkg-b csi0=16544.1 csi1=17286.0 enc=0.0 isi0=0.0 isi1=0.0  err0=1055011 err1=1365618 des0312=22/22 app_age=76s lifecycle=ACTIVE hs_now= | csi2.0: SOT Error: 746559;csi2.1: ECC Error: 721381;csi2.1: SOT Error: 608137;
+  FILES60s pkg 0
+  rbkey=ABORT: true|false
+XS 끝 2026-12-13 01:31:50

@@ -1,0 +1,173 @@
+B128 시작 2026-12-13 02:14:12
+  전제 pkg=1.0.0.12 cfg=[1920,1080,15] boot=e0ede265
+  새 ko 보드 사본 42d780d4d89c90ea
+### 패키지 dtb 로 부팅
+  SETDTB ext test=57fe4256e8b1e7e7 evk=57fe4256e8b1e7e7 src=57fe4256e8b1e7e7
+REBOOT e0ede265 -> 9673d24c after 35s
+READY after 67s
+  전제 isi=cantops,imx8mp-isi-ext hs=40
+### 새 드라이버로 바꿈
+[17:16:04] stop rc=0 took=7s active=inactive apps=[]
+  SWAP new file=42d780d4d89c90ea
+### 2채널 FHD15 (지금 설정) 시작 6번
+#### 2ch 1 (02:16:05)
+[17:16:06] stop rc=0 took=0s active=inactive apps=[]
+  kernel errors: 0
+  start rc=0
+  준비 대기 1s
+  REG des1 0331=0xa0 0320=0x2a des2 0331=0xa0 0320=0x2a file=42d780d4d89c90ea rate=10
+  KMSG [  145.233109] [I2C:2] csi_rate=10: 0x0320 table 0x24 -> 0x2a
+  KMSG [  145.233830] [I2C:2] csi_rate=10: table has no 0x0331 row, wrote 0xa0 after 0x0320 (ret 0)
+  Q c2-1-a csi0=29.9 csi1=30.1 enc=29.9 isi0=14.9 isi1=14.9  err0=0 err1=0 des0312=00/00 app_age=79s lifecycle=ACTIVE hs_now= | 
+  Q c2-1-b csi0=29.9 csi1=29.9 enc=29.9 isi0=14.9 isi1=14.9  err0=0 err1=0 des0312=00/00 app_age=105s lifecycle=ACTIVE hs_now= | 
+TRY c2-1 clean=y isi=14/14 errdelta=0/0 files60s=2 02:18:40
+#### 2ch 2 (02:18:40)
+[17:18:46] stop rc=0 took=5s active=inactive apps=[]
+  kernel errors: 0
+  start rc=0
+  준비 대기 45s
+  REG des1 0331=0xa0 0320=0x2a des2 0331=0xa0 0320=0x2a file=42d780d4d89c90ea rate=10
+  KMSG [  296.366259] [I2C:1] csi_rate=10: 0x0320 table 0x24 -> 0x2a
+  KMSG [  296.367003] [I2C:1] csi_rate=10: table has no 0x0331 row, wrote 0xa0 after 0x0320 (ret 0)
+  Q c2-2-a csi0=29.9 csi1=29.9 enc=29.9 isi0=14.9 isi1=14.9  err0=0 err1=0 des0312=00/00 app_age=69s lifecycle=ACTIVE hs_now= | 
+  Q c2-2-b csi0=29.9 csi1=29.9 enc=29.9 isi0=14.9 isi1=14.9  err0=0 err1=0 des0312=00/00 app_age=95s lifecycle=ACTIVE hs_now= | 
+TRY c2-2 clean=y isi=14/14 errdelta=0/0 files60s=2 02:21:01
+#### 2ch 3 (02:21:01)
+[17:21:07] stop rc=0 took=5s active=inactive apps=[]
+  kernel errors: 0
+  start rc=0
+  준비 대기 45s
+  REG des1 0331=0xa0 0320=0x2a des2 0331=0xa0 0320=0x2a file=42d780d4d89c90ea rate=10
+  KMSG [  437.427806] [I2C:1] csi_rate=10: 0x0320 table 0x24 -> 0x2a
+  KMSG [  437.428526] [I2C:1] csi_rate=10: table has no 0x0331 row, wrote 0xa0 after 0x0320 (ret 0)
+  Q c2-3-a csi0=30.1 csi1=29.9 enc=29.9 isi0=14.9 isi1=14.9  err0=0 err1=0 des0312=00/00 app_age=69s lifecycle=ACTIVE hs_now= | 
+  Q c2-3-b csi0=29.9 csi1=29.9 enc=29.9 isi0=14.9 isi1=14.9  err0=0 err1=0 des0312=00/00 app_age=95s lifecycle=ACTIVE hs_now= | 
+TRY c2-3 clean=y isi=14/14 errdelta=0/0 files60s=2 02:23:22
+#### 2ch 4 (02:23:22)
+[17:23:28] stop rc=0 took=5s active=inactive apps=[]
+  kernel errors: 0
+  start rc=0
+  준비 대기 46s
+  REG des1 0331=0xa0 0320=0x2a des2 0331=0xa0 0320=0x2a file=42d780d4d89c90ea rate=10
+  KMSG [  578.698639] [I2C:2] csi_rate=10: 0x0320 table 0x24 -> 0x2a
+  KMSG [  578.700156] [I2C:2] csi_rate=10: table has no 0x0331 row, wrote 0xa0 after 0x0320 (ret 0)
+  Q c2-4-a csi0=30.1 csi1=29.9 enc=29.9 isi0=14.9 isi1=14.9  err0=0 err1=0 des0312=00/00 app_age=69s lifecycle=ACTIVE hs_now= | 
+  Q c2-4-b csi0=30.1 csi1=30.1 enc=29.9 isi0=14.9 isi1=14.9  err0=0 err1=0 des0312=00/00 app_age=96s lifecycle=ACTIVE hs_now= | 
+TRY c2-4 clean=y isi=14/14 errdelta=0/0 files60s=2 02:25:44
+#### 2ch 5 (02:25:44)
+[17:25:49] stop rc=0 took=5s active=inactive apps=[]
+  kernel errors: 0
+  start rc=0
+  준비 대기 45s
+  REG des1 0331=0xa0 0320=0x2a des2 0331=0xa0 0320=0x2a file=42d780d4d89c90ea rate=10
+  KMSG [  720.065866] [I2C:1] csi_rate=10: 0x0320 table 0x24 -> 0x2a
+  KMSG [  720.066556] [I2C:1] csi_rate=10: table has no 0x0331 row, wrote 0xa0 after 0x0320 (ret 0)
+  Q c2-5-a csi0=29.9 csi1=30.1 enc=30.1 isi0=14.9 isi1=15.2  err0=0 err1=0 des0312=00/00 app_age=70s lifecycle=ACTIVE hs_now= | 
+  Q c2-5-b csi0=29.9 csi1=29.9 enc=30.1 isi0=14.9 isi1=14.9  err0=0 err1=0 des0312=00/00 app_age=96s lifecycle=ACTIVE hs_now= | 
+TRY c2-5 clean=y isi=14/14 errdelta=0/0 files60s=2 02:28:05
+#### 2ch 6 (02:28:05)
+[17:28:10] stop rc=0 took=5s active=inactive apps=[]
+  kernel errors: 0
+  start rc=0
+  준비 대기 45s
+  REG des1 0331=0xa0 0320=0x2a des2 0331=0xa0 0320=0x2a file=42d780d4d89c90ea rate=10
+  KMSG [  861.087283] [I2C:2] csi_rate=10: 0x0320 table 0x24 -> 0x2a
+  KMSG [  861.088035] [I2C:2] csi_rate=10: table has no 0x0331 row, wrote 0xa0 after 0x0320 (ret 0)
+  Q c2-6-a csi0=29.9 csi1=29.9 enc=29.9 isi0=14.9 isi1=14.9  err0=0 err1=0 des0312=00/00 app_age=70s lifecycle=ACTIVE hs_now= | 
+  Q c2-6-b csi0=30.1 csi1=30.1 enc=29.9 isi0=14.9 isi1=14.9  err0=0 err1=0 des0312=00/00 app_age=96s lifecycle=ACTIVE hs_now= | 
+TRY c2-6 clean=y isi=14/14 errdelta=0/0 files60s=2 02:30:26
+RESULT 2ch: n=6 clean=6
+### csi_rate=0 되읽기(2채널)
+zz written
+[17:32:32] stop rc=0 took=5s active=inactive apps=[]
+  kernel errors: 0
+  start rc=0
+  (300초 안에 준비 안 됨)
+  준비 대기 301s
+  REG rate0 des1 0331=0x00 0320=0x24 des2 0331=0x00 0320=0x24 file=42d780d4d89c90ea rate=0
+  KMSG rate0 [  861.087283] [I2C:2] csi_rate=10: 0x0320 table 0x24 -> 0x2a
+  KMSG rate0 [  861.088035] [I2C:2] csi_rate=10: table has no 0x0331 row, wrote 0xa0 after 0x0320 (ret 0)
+  modprobe.d alsa-base.conf blacklist-ath_pci.conf blacklist-firewire.conf blacklist-framebuffer.conf blacklist-modem.conf blacklist-oss.conf blacklist-rare-network.conf blacklist.conf cfg80211.conf iim42652-manual.conf iwlwifi.conf max9296.conf ### 4채널 FHD30 시작 6번
+  cfg: {"w":1920,"h":1080,"fps":30,"en":[true,true,true,true],"exp":[8000,8000],"ae":[false,false,false,false]} sha=1ae7f44cc4acf160
+#### 4ch 1 (02:38:40)
+[17:38:47] stop rc=0 took=7s active=inactive apps=[]
+  kernel errors: 0
+  start rc=0
+  준비 대기 2s
+  REG des1 0331=0xa0 0320=0x2a des2 0331=0xa0 0320=0x2a file=42d780d4d89c90ea rate=10
+  KMSG [ 1518.519079] [I2C:1] csi_rate=10: 0x0331 table 0xf0 -> 0xa0
+  KMSG [ 1518.520574] [I2C:2] csi_rate=10: 0x0331 table 0xf0 -> 0xa0
+  Q c4-1-a csi0=60.1 csi1=60.1 enc=120.7 isi0=30.0 isi1=30.0  err0=0 err1=0 des0312=00/00 app_age=90s lifecycle=ACTIVE hs_now= | 
+  Q c4-1-b csi0=60.1 csi1=60.1 enc=120.0 isi0=30.1 isi1=30.1  err0=0 err1=0 des0312=00/00 app_age=117s lifecycle=ACTIVE hs_now= | 
+TRY c4-1 clean=y isi=30/30 errdelta=0/0 files60s=4 02:41:45
+#### 4ch 2 (02:41:45)
+[17:41:52] stop rc=0 took=7s active=inactive apps=[]
+  kernel errors: 0
+  start rc=0
+  준비 대기 36s
+  REG des1 0331=0xa0 0320=0x2a des2 0331=0xa0 0320=0x2a file=42d780d4d89c90ea rate=10
+  KMSG [ 1683.371034] [I2C:1] csi_rate=10: 0x0331 table 0xf0 -> 0xa0
+  KMSG [ 1683.380395] [I2C:2] csi_rate=10: 0x0331 table 0xf0 -> 0xa0
+  Q c4-2-a csi0=60.1 csi1=60.1 enc=120.2 isi0=30.1 isi1=30.1  err0=0 err1=0 des0312=00/00 app_age=69s lifecycle=ACTIVE hs_now= | 
+  Q c4-2-b csi0=59.9 csi1=59.9 enc=119.5 isi0=29.8 isi1=29.8  err0=0 err1=0 des0312=00/00 app_age=96s lifecycle=ACTIVE hs_now= | 
+TRY c4-2 clean=y isi=29/29 errdelta=0/0 files60s=4 02:44:09
+#### 4ch 3 (02:44:09)
+[17:44:17] stop rc=0 took=7s active=inactive apps=[]
+  kernel errors: 0
+  start rc=0
+  준비 대기 1s
+  REG des1 0331=0xa0 0320=0x2a des2 0331=0xa0 0320=0x2a file=42d780d4d89c90ea rate=10
+  KMSG [ 1828.303231] [I2C:1] csi_rate=10: 0x0331 table 0xf0 -> 0xa0
+  KMSG [ 1828.309353] [I2C:2] csi_rate=10: 0x0331 table 0xf0 -> 0xa0
+  Q c4-3-a csi0=59.9 csi1=59.9 enc=119.2 isi0=29.8 isi1=29.8  err0=0 err1=0 des0312=00/00 app_age=83s lifecycle=ACTIVE hs_now= | 
+  Q c4-3-b csi0=59.9 csi1=59.9 enc=120.0 isi0=29.8 isi1=29.8  err0=0 err1=0 des0312=00/00 app_age=110s lifecycle=ACTIVE hs_now= | 
+TRY c4-3 clean=y isi=29/29 errdelta=0/0 files60s=4 02:46:48
+#### 4ch 4 (02:46:48)
+[17:46:55] stop rc=0 took=7s active=inactive apps=[]
+  kernel errors: 0
+  start rc=0
+  준비 대기 48s
+  REG des1 0331=0xa0 0320=0x2a des2 0331=0xa0 0320=0x2a file=42d780d4d89c90ea rate=10
+  KMSG [ 1987.031316] [I2C:2] csi_rate=10: 0x0331 table 0xf0 -> 0xa0
+  KMSG [ 1987.038288] [I2C:1] csi_rate=10: 0x0331 table 0xf0 -> 0xa0
+  Q c4-4-a csi0=59.9 csi1=59.9 enc=120.2 isi0=29.8 isi1=29.8  err0=0 err1=0 des0312=00/00 app_age=74s lifecycle=ACTIVE hs_now= | 
+  Q c4-4-b csi0=59.8 csi1=59.8 enc=119.7 isi0=29.8 isi1=29.8  err0=0 err1=0 des0312=00/00 app_age=101s lifecycle=ACTIVE hs_now= | 
+TRY c4-4 clean=y isi=29/29 errdelta=0/0 files60s=4 02:49:18
+#### 4ch 5 (02:49:18)
+[17:49:25] stop rc=0 took=7s active=inactive apps=[]
+  kernel errors: 0
+  start rc=0
+  준비 대기 1s
+  REG des1 0331=0xa0 0320=0x2a des2 0331=0xa0 0320=0x2a file=42d780d4d89c90ea rate=10
+  KMSG [ 2137.275049] [I2C:2] csi_rate=10: 0x0331 table 0xf0 -> 0xa0
+  KMSG [ 2137.295108] [I2C:1] csi_rate=10: 0x0331 table 0xf0 -> 0xa0
+  Q c4-5-a csi0=60.1 csi1=60.1 enc=120.4 isi0=30.0 isi1=30.0  err0=0 err1=0 des0312=00/00 app_age=73s lifecycle=ACTIVE hs_now= | 
+  Q c4-5-b csi0=60.2 csi1=60.2 enc=120.3 isi0=30.1 isi1=30.1  err0=0 err1=0 des0312=00/00 app_age=100s lifecycle=ACTIVE hs_now= | 
+TRY c4-5 clean=y isi=30/30 errdelta=0/0 files60s=4 02:51:47
+#### 4ch 6 (02:51:47)
+[17:51:55] stop rc=0 took=6s active=inactive apps=[]
+  kernel errors: 0
+  start rc=0
+  준비 대기 48s
+  REG des1 0331=0xa0 0320=0x2a des2 0331=0xa0 0320=0x2a file=42d780d4d89c90ea rate=10
+  KMSG [ 2286.076293] [I2C:2] csi_rate=10: 0x0320 table 0x27 -> 0x2a
+  KMSG [ 2286.099079] [I2C:2] csi_rate=10: 0x0331 table 0xf0 -> 0xa0
+  Q c4-6-a csi0=59.8 csi1=59.8 enc=119.9 isi0=29.8 isi1=29.8  err0=0 err1=0 des0312=00/00 app_age=74s lifecycle=ACTIVE hs_now= | 
+  Q c4-6-b csi0=60.1 csi1=60.1 enc=120.2 isi0=30.1 isi1=30.1  err0=0 err1=0 des0312=00/00 app_age=101s lifecycle=ACTIVE hs_now= | 
+TRY c4-6 clean=y isi=30/30 errdelta=0/0 files60s=4 02:54:17
+RESULT 4ch: n=6 clean=6
+### 되돌림: 패키지 드라이버·원래 dtb·원래 설정
+[17:56:25] stop rc=0 took=7s active=inactive apps=[]
+  SWAP pkg file=a204056ebf170c51
+  SETDTB orig test=10b46b0c6f912f52 evk=57fe4256e8b1e7e7 src=10b46b0c6f912f52
+REBOOT 9673d24c -> e6da3386 after 32s
+READY after 70s
+  z   rbkey: 재부팅키=true
+  z   cfg orig: [1920,1080,15,"h265",[false,true,false,true],[[0,0],[0,0],[0,0],[0,0]],[2048,1024],5000,true] 내용=4c330985a7c86c14
+  z   DIFF 경로 186 → 186개, 값이 다른 경로 0개
+  z RESULT z ok=y boot=e6da3386
+  REG final des1 0331=0x00 0320=0x24 des2 0331=0x00 0320=0x24 file=a204056ebf170c51 rate=10
+  Q fin-a csi0=29.9 csi1=30.1 enc=29.9 isi0=14.9 isi1=14.9  err0=0 err1=0 des0312=22/22 app_age=317s lifecycle=ACTIVE hs_now= | 
+  Q fin-b csi0=30.1 csi1=30.1 enc=30.1 isi0=14.9 isi1=15.2  err0=0 err1=0 des0312=22/22 app_age=323s lifecycle=ACTIVE hs_now= | 
+  boot=e6da3386 isi=fsl,imx8mp-isi
+B128 끝 2026-12-13 03:04:30
