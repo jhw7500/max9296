@@ -1,0 +1,15 @@
+#!/bin/bash
+# 호스트에서 돈다(분리 실행). #287 펌웨어 448 + 출력 1000 + 수신 266 MHz 에서 스트림 시작부터 0x0331=0xA0(xov) 시험(run-x0.sh: 시작 12번 A,A,F + 조건부 FHD 50 600초 3점)을 보드 점유(.4, 배타 150분) 안에서 돌린다.
+set -u
+F=<pim-package>/.omc/research/fhd60-2026-12-09
+O=<pim-package>/.omc/research/284/gitlab-1.0.0.11/dot4
+JH="$HOME/.local/bin/jhw-control-host"
+[ -e "$O/60-x0.log" ] && { echo "CHAIN 중단: 측정 로그가 이미 있다"; exit 5; }
+h=$("$JH" board status pim 2>&1 | grep -o '"holders":\[[^]]*\]' | cut -c1-14)
+[ "$h" = '"holders":[]' ] || { echo "CHAIN 중단: 보드 점유가 비어 있지 않다"; exit 4; }
+echo "CHAIN x0 시작 $(date '+%F %T')"
+"$JH" board with pim --mode exclusive --for 150m --session <session> \
+  --purpose "pim-package-jhw #287 CSI266+출력1000 시작부터 0x0331=0xA0(xov): 시작 12번 + 조건부 FHD50 600초 3점: 설치 → 측정 → 걷어내기·복원" \
+  -- env B_HOST=<board> env BKS=1211j TDTB=imx8mp-evk-isiext-c01-500-c01clk266.dtb DTB_TEST=03f872af2de80b88 bash "$F/run-x0.sh" > "$O/60-x0.log" 2>&1 < /dev/null
+echo "CHAIN x0 끝 rc=$? $(date '+%F %T')"
+grep -a -E '설치:|######## |TRY |  DPLL |  ISP |i2c-|  펌웨어|  수신 클럭|####|#CPU|FSYNC 펄스|ERRTS|RESULT|ABORT|CLK final|CLK|  전제|TRY x|RESULT x0|건너뛴다' "$O/60-x0.log" | cut -c1-200

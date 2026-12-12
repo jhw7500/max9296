@@ -1,0 +1,49 @@
+### 마무리 시작 2026-12-12 00:57:27 KST · 보드 .4
+  보드 도구 해시: e251ea2c910f1251 3a94a295b9bd478a 0a22b0fc22845f79 ce9be960aaed53c1 1c36e85834535f42 39e211bf58dc2eba 0e448c477d6ec24c 
+  ISP 도구: /root/camtest/fwtest/r-fwx.sh
+  wrap off: 이미 제품 판 파일=a2fcf3b4bda903d0
+  rbkey: 재부팅키=true
+  cfg orig: [1920,1080,15,"h265",[false,true,false,true],[[0,0],[0,0],[0,0],[0,0]],[2048,1024],5000,true] 내용=4c330985a7c86c14
+  DIFF 경로 186 → 186개, 값이 다른 경로 0개
+  설정 파일 바이트 해시: 85e3e9c3a93fa5fc (기대 85e3e9c3a93fa5fc)
+[15:57:39] stop rc=0 took=5s active=inactive apps=[]
+  start rc=0
+[15:58:16] after start active=active
+  준비됨: 앱 pid 13687 경과=64초 CSI(초당)=32e40000.csi=30 32e50000.csi=30  (47초 기다림, 마지막 대기 이유: 앱 경과 53초)
+  V final 16:00:19 pkg=1.0.0.11 boot=5fa35eb1 up=257s lifecycle=ACTIVE 재부팅키=true cam-operate=active
+  V final 앱 pid=13687 경과=142s 실행=a2fcf3b4bda903d0 파일=a2fcf3b4bda903d0 추적 인자=0
+  V final 구성 isi=[fsl,imx8mp-isi fsl,imx8mn-isi ] max9296=2.12 src=49C44824EB06EE9938DB792 옵션파일=없음
+  V final 설정 파일=[1920,1080,15,"h265",[false,true,false,true],[[0,0],[0,0],[0,0],[0,0]],[2048,1024],5000,true] 내용=4c330985a7c86c14
+  V final 실행 사본=[1920,1080,15,"h265",[false,true,false,true],[[0,0],[0,0],[0,0],[0,0]],[2048,1024],5000,true] 내용=c06574eeac02ebee
+  V final Q final csi0=29.9 csi1=29.9 enc=29.9 isi0=14.9 isi1=14.9  err0=0 err1=0 des0312=00/00 app_age=150s lifecycle=ACTIVE hs_now= | 
+  V final SEQ 기동=2026-12-11 15:57:41 모드=1920x1080@15 계획=module_reload 첫준비=o 첫검사=통과 순서=o 매개변수csi_rate= 덮어쓰기줄=0
+  V final 상태 파일=[{"b":"gstreamer","id":"ch1","s":"OK","c":"NONE"},{"b":"recording","id":"ch1","s":"OK","c":"NONE"},{"b":"gstreamer","id":"ch3","s":"OK","c":"NONE"},{"b":"recording","id":"ch3","s":"OK","c":"NONE"}]
+  V final SEG ch1 codec=hevc profile=Main 1920x1080 avg=15/1 frames=873 dur=58.200000 size=14820332 닫힌 지 28초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V final SEG ch3 codec=hevc profile=Main 1920x1080 avg=15/1 frames=873 dur=58.200000 size=14818631 닫힌 지 28초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V final SEGSET 묶음=20261211_155900 채널=2 코덱=hevc,hevc
+  M state 적재 ver=2.12 src=49C44824EB06EE9938DB792 | 파일=12f4a5fe0d812b85 src=49C44824EB06EE9938DB792 | opt=12f4a5fe0d812b85 | 보관=ed0f2e54bb6b55ec | 부팅 뒤 경고 누적=0
+  CLK fix cpus=0 1 2 3 gov=ondemand min=1600000 max=1600000 cur=1600000
+  CLKREC orig-a tis=1200000 13476 1600000 8660 1800000 7670 temp=57000 cool=0 dram=1000000000
+  BRK orig-1 창 60.1초 | 보드 바쁨 11.2% (user 4.2 · nice 0.0 · system 6.2 · irq 0.5 · softirq 0.3) | 입출력 대기 0.9
+  BRK orig-1 상주 프로세스(자기+자식): chk_cam_operate 0.51(+3.11) · BG_Check_for_pi 0.15(+1.82) · gstApp 1.17(+0.00) · wifilog.sh 0.09(+0.96) · wifi_checker.sh 0.07(+0.62) · vcm 0.51(+0.02) · chk_disk_io.sh 0.02(+0.46) · ord 0.04(+0.18) · cron 0.00(+0.18) · automnt_sd_for_ 0.03(+0.14) · automnt_sd 0.05(+0.12) · systemd 0.08(+0.00)
+  BRK orig-1 커널 스레드 합 0.23% · 상위: kworker(22개) 0.13 · rcu_preempt(1개) 0.07 · max9296_enable_(2개) 0.02 · ksoftirqd(4개) 0.01 · max9296_fsync(1개) 0.00
+  BRK orig-1 나눔: 프로세스 자기 3.3 (그중 커널 스레드 0.2) + 자식 누적 7.8 + 창 안 새 프로세스 0.0(9개) + irq 0.5 + softirq 0.3 = 11.9, 바쁨과 차이 -0.7
+  BRK orig-1 서비스(cgroup): cam-operate 7.28 · cis 1.93 · rc-local 0.57 · ord-operate 0.22 · cron 0.17 · sd-mount 0.17 · systemd-udevd 0.07 · redis-server 0.07 · vsd-operate 0.04 · systemd-journald 0.04
+  BRK orig-1 인터럽트/초: 11 arch_timer 2691 · IPI0 interrupts 560 · 14 timer@306a0000 183 · IPI5 interrupts 97 · IPI1 interrupts 64 · IPI4 interrupts 39 · 79 hx280enc 30 · 60 32e40000.csi 30
+  BRK orig-1 softirq/초: TIMER 108 · NET_TX 0 · NET_RX 1 · BLOCK 12 · TASKLET 18 · SCHED 393 · RCU 559
+  BRKSUM orig-1 busy=11.22 user=4.16 sys=6.25 irq=0.53 sirq=0.29 app=1.17 mon=5.57 vcm=0.53 cis=1.93 meas=0.03 othsvc=1.40 kthr=0.23 rest=-0.47 isi_irq=30
+  BRK orig-2 창 60.1초 | 보드 바쁨 10.7% (user 4.0 · nice 0.0 · system 5.9 · irq 0.5 · softirq 0.3) | 입출력 대기 0.7
+  BRK orig-2 상주 프로세스(자기+자식): chk_cam_operate 0.44(+2.71) · BG_Check_for_pi 0.15(+1.82) · gstApp 1.17(+0.00) · wifilog.sh 0.10(+0.97) · wifi_checker.sh 0.07(+0.69) · vcm 0.51(+0.02) · chk_disk_io.sh 0.01(+0.45) · ord 0.03(+0.16) · automnt_sd_for_ 0.03(+0.15) · cron 0.00(+0.16) · automnt_sd 0.04(+0.11) · systemd 0.08(+0.00)
+  BRK orig-2 커널 스레드 합 0.23% · 상위: kworker(24개) 0.12 · rcu_preempt(1개) 0.08 · max9296_enable_(2개) 0.03 · max9296_fsync(1개) 0.01 · ksoftirqd(4개) 0.00 · jbd2(2개) 0.00
+  BRK orig-2 나눔: 프로세스 자기 3.2 (그중 커널 스레드 0.2) + 자식 누적 7.4 + 창 안 새 프로세스 0.0(12개) + irq 0.5 + softirq 0.3 = 11.4, 바쁨과 차이 -0.7
+  BRK orig-2 서비스(cgroup): cam-operate 6.79 · cis 2.01 · rc-local 0.56 · ord-operate 0.20 · sd-mount 0.17 · cron 0.16 · systemd-udevd 0.07 · redis-server 0.07 · vsd-operate 0.04 · containerd 0.04
+  BRK orig-2 인터럽트/초: 11 arch_timer 2698 · IPI0 interrupts 544 · 14 timer@306a0000 185 · IPI5 interrupts 97 · IPI1 interrupts 47 · 244 lrdmwl_pcie 40 · IPI4 interrupts 37 · 79 hx280enc 30
+  BRK orig-2 softirq/초: TIMER 112 · NET_TX 0 · NET_RX 1 · BLOCK 9 · TASKLET 23 · SCHED 393 · RCU 551
+  BRKSUM orig-2 busy=10.71 user=4.04 sys=5.87 irq=0.52 sirq=0.28 app=1.17 mon=5.09 vcm=0.53 cis=2.01 meas=0.02 othsvc=1.37 kthr=0.23 rest=-0.51 isi_irq=30
+  CLKREC orig-b tis=1200000 13476 1600000 20796 1800000 7670 temp=57000 cool=0 dram=1000000000
+  BENCH orig#1 fork=0.512 0.310 0.221 mem=0.141 0.005 0.134 comp=0.880 0.873 0.004 cur=1600000
+  BENCH orig#2 fork=0.509 0.292 0.243 mem=0.136 0.005 0.131 comp=0.880 0.878 0.000 cur=1600000
+  BENCH orig#3 fork=0.541 0.323 0.237 mem=0.141 0.001 0.139 comp=0.880 0.874 0.004 cur=1600000
+  CLK free cpus=0 1 2 3 gov=ondemand min=1200000 max=1800000 cur=1600000
+RESULT z ok=y boot=5fa35eb1
+ALLDONE 2026-12-12 01:03:08

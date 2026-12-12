@@ -34,6 +34,7 @@ def build_harness(source: str) -> str:
 #include <stdio.h>
 #include <errno.h>
 #include "max9296_exposure_policy.h"
+#include "max9296_csi_rate.h"
 typedef uint32_t u32;
 typedef uint64_t u64;
 struct reg_value { unsigned slave_addr, reg_addr, reg_byte, val, val_byte, delay_ms; };
@@ -87,6 +88,7 @@ struct max9296_dev {
 #define mutex_unlock(x) ((void)(x))
 #define mutex_trylock(x) ((void)(x), true)
 #define printk(...) ((void)0)
+#define printk_once(...) ((void)0)
 #define dev_err(...) ((void)0)
 #define WARN_ON(x) (x)
 #define MAX9296_STATE_IDLE 0
@@ -98,6 +100,7 @@ struct max9296_dev {
 #define MAX9296_PREP_FAILED 3
 #define HZ 100
 static int debug, max9296_power_lock, system_wq;
+static int csi_rate; /* #126: module parameter read by max9296_load_regs */
 static u64 max9296_hw_epoch = 7;
 static unsigned addresses[2], visible, writes, fail_write, fw_loads, fw_error;
 static unsigned preflight_error, post_error, crop_error, control_error;
