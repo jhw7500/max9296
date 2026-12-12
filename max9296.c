@@ -44,6 +44,7 @@
 
 #include "max9296_360p_policy.h"
 #include "max9296_fsync_grid.h"
+#include "max9296_csi_rate.h"
 #include "max9296_exposure_policy.h"
 #include "max9296_pair_health.h"
 
@@ -1736,6 +1737,16 @@ static int max9296_check_valid_mode(struct max9296_dev *sensor,
   return ret;
 }
 
+/* Deserializer CSI output rate (#126), mapping in max9296_csi_rate.h.
+ * 0 (default): the mode table.  10: 1000 Mbps per lane with 0x0331 = 0xA0.
+ * Any other value is reported once and treated as 0.  Load-time only, so every
+ * table load of a binding sees the same value. */
+static int csi_rate;
+module_param(csi_rate, int, 0444);
+MODULE_PARM_DESC(csi_rate,
+                 "Deserializer CSI output rate: 0 = mode table (default), "
+                 "10 = 1000 Mbps/lane with 0x0331 = 0xA0");
+
 static int max9296_load_regs(struct max9296_dev *sensor,
                              const struct max9296_mode_info *mode) {
   const struct reg_value *regs = mode->reg_data;
@@ -1757,9 +1768,17 @@ static int max9296_load_regs(struct max9296_dev *sensor,
   bool link_b_err = false;
   unsigned int shift = sensor->link_status.ch_shift;
   u32 slave_addr, reg_addr, reg_byte, val, val_byte, delay_ms;
+  int rate = csi_rate;
 
   printk(KERN_NOTICE "[%s:%d][%s:%d] %s", KEYWORD,
          sensor->i2c_client->adapter->nr, _FILE_, __LINE__, __FUNCTION__);
+
+  if (!max9296_csi_rate_supported(rate)) {
+    printk_once(KERN_WARNING
+                "[%s] csi_rate=%d is not supported (0 or 10), using the mode table",
+                KEYWORD, rate);
+    rate = MAX9296_CSI_RATE_TABLE;
+  }
 
   for (i = 0; i < mode->reg_data_size; ++i, ++regs) {
     slave_addr = regs->slave_addr;
@@ -1768,6 +1787,16 @@ static int max9296_load_regs(struct max9296_dev *sensor,
     val = regs->val;
     val_byte = regs->val_byte;
     delay_ms = regs->delay_ms;
+
+    if (slave_addr == 0x00) {
+      u32 table_val = val;
+
+      val = max9296_csi_rate_value(rate, reg_addr, val);
+      if (val != table_val)
+        printk(KERN_NOTICE "[%s:%d] csi_rate=%d: 0x%04x table 0x%02x -> 0x%02x",
+               KEYWORD, sensor->i2c_client->adapter->nr, rate, reg_addr,
+               table_val, val);
+    }
 
     ret = maxim_ops_i2c_write(sensor, slave_addr, reg_addr, val, reg_byte,
                               val_byte);

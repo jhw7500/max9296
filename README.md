@@ -165,6 +165,7 @@ bash tests/run_health_tests.sh
 | `debug` | `int` | `0644` | `0` | 디버그 메시지 |
 | `fsync_grid` | `bool` | `0444` | `1` | FSYNC 펄스의 다음 상승 에지를 절대 시각 격자(직전 예정 시각 + 주기)로 잡고 FSYNC 스레드를 실시간 우선순위로 돌린다. 상승 에지가 주기의 1/8 넘게 늦으면 그 에지부터 격자를 다시 잡아 간격이 주기의 7/8 아래로 줄지 않게 한다. `0` 이면 #120 이전의 상대 대기·일반 우선순위 |
 | `trigger_no_skip` | `bool` | `0444` | `1` | 모든 모드에서 AP1302 트리거 어긋남 한도 `0x6112`·`0x6116` 을 0 으로 쓴다. `0` 이면 #120 이전처럼 고 fps 창에서만 `0x6112` 를 0 으로 쓴다 |
+| `csi_rate` | `int` | `0444` | `0` | 역직렬화기 CSI 출력 속도. `0` 이면 모드 표 값을 쓴다. `10` 이면 레인당 1000 Mbps(`0x0320=0x2a`)로 내고, 같은 표 적재에서 `0x0331` 을 표 값 `0xF0` 대신 `0xA0`(데이터 레인 bits 7:6 = 10)으로 쓴다. 두 i.MX CSI 수신부 266 MHz dtb 와 ISP 펌웨어 450c 를 전제로 한다. 그 밖의 값은 경고를 한 번 남기고 `0` 으로 다룬다(#126) |
 | `fsync_pulses` | `ulong` | `0444` | `0` | 적재 뒤 낸 FSYNC 상승 에지 수(모든 인스턴스 합). 실제 펄스율 측정용 |
 | `fsync_late` | `ulong` | `0444` | `0` | 주기의 1/8 넘게 늦어 격자를 다시 잡은 펄스 수(모든 인스턴스 합). `fsync_grid=0` 이면 늘지 않는다 |
 | `fsync_spin_us` | `uint` | `0444` | `300` | `fsync_grid` 일 때 FSYNC 스레드가 격자 시각보다 이만큼(us) 일찍 깨어 `max9296_power_lock` 밖에서 기다린 뒤 상승 에지를 낸다. 타이머 깨어남 지연(수십 us)이 에지에 실리지 않게 한다. 주기의 1/8 을 넘으면 1/8 로 자른다. `0` 이면 끈다 |
@@ -172,6 +173,7 @@ bash tests/run_health_tests.sh
 
 `fsync_grid`·`trigger_no_skip` 은 적재할 때만 읽고, `fsync_spin_us` 는 적재할 때만 정할 수 있다. 이전 동작으로 돌아가려면
 `/etc/modprobe.d/` 에 `options max9296 fsync_grid=0 trigger_no_skip=0` 을 두고 모듈을 다시 올린다.
+`csi_rate` 도 적재할 때만 읽는다. 켜려면 `options max9296 csi_rate=10` 을 두고 모듈을 다시 올린다.
 
 > `modinfo`는 `debug`를 `default: 1`로 표시하지만 **실제 초기값은 0**이다
 > (`max9296.c:53` `static int debug;`, 다른 대입 없음). `MODULE_PARM_DESC` 문자열이
