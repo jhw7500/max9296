@@ -1,0 +1,45 @@
+#!/bin/bash
+# 보드 점유 안에서 돈다. #287 1.0.0.12 패키지 dtb(hs40·266 MHz) + .4 2채널 설정(ch1·ch3, 단일 채널 표)에서
+# 리뷰 반영 전 max9296 빌드(4e13555b: 모든 표의 0x0320 을 0x2a 로)로 프레임이 나오는지 본다 → 패키지 드라이버(a204056e)로 되돌려 대조.
+set -u
+export B_HOST=<board>
+T=/root/camtest/fhd4
+bx() { timeout "${BXT:-120}" <pim-package>/.omc/research/192/board-merged-2026-11-24/bx.sh "$@"; }
+r() { BXT=${RT:-60} bx run "$1" 2>&1 | tr -d '\r'; }
+fd() { BXT=${RT:-200} bx run "bash $T/r-direct.sh $*" 2>&1 | tr -d '\r'; }
+MP='/lib/modules/$(uname -r)/kernel/drivers/media/i2c/max9296.ko'
+wait_ready() {
+  local t1 ok=""; t1=$(date +%s)
+  until [ "$ok" = y ]; do
+    ok=$(RT=20 r '[ "$(cam-recoveryctl status 2>/dev/null | jq -r .owner.lifecycle)" = ACTIVE ] && p=$(pidof gstApp | cut -d" " -f1) && [ -n "$p" ] && [ "$(ps -o etimes= -p "$p" | tr -d " ")" -ge 60 ] && echo y' | tail -1)
+    [ "$ok" = y ] && return 0
+    [ $(( $(date +%s) - t1 )) -gt "$1" ] && return 1
+    sleep 10
+  done
+}
+look() {
+  r "for b in 1 2; do echo des\$b 0331=\$(i2ctransfer -f -y -a \$b w2@0x48 0x03 0x31 r1) 0320=\$(i2ctransfer -f -y -a \$b w2@0x48 0x03 0x20 r1); done | tr '\n' ' '; echo file=\$(sha256sum $MP | cut -c1-16) src=\$(cat /sys/module/max9296/srcversion) rate=\$(cat /sys/module/max9296/parameters/csi_rate)" | sed "s/^/  REG $1 /"
+  r "dmesg | grep -a 'csi_rate' | tail -2 | cut -c1-160" | sed "s/^/  KMSG $1 /"
+  for k in a b; do RT=40 r "bash $T/r-fhd.sh quick $1-$k 4" | grep -a '^Q ' | cut -c1-300 | sed 's/^/  /'; done
+  r "find /mnt/sd_cam -type f -newermt '-60 seconds' 2>/dev/null | grep -c -E '\.(mp4|ts|mkv|h265|h264)'" | tail -1 | sed "s/^/  FILES60s $1 /"
+}
+swap() {   # swap <name> <boardsrc> <sha>
+  RT=120 fd stop | grep -aE 'stop rc=' | cut -c1-120
+  r "cp -p $2 $MP && sync && echo SWAP $1 file=\$(sha256sum $MP | cut -c1-16)" | tail -1 | sed 's/^/  /'
+  RT=150 fd reset | grep -aE 'ABORT|FAIL|modprobe max9296|kernel errors' | cut -c1-200
+  RT=200 fd start | grep -aE 'start rc=' | cut -c1-120
+  t0=$(date +%s); wait_ready 300 || echo "  (300초 안에 준비 안 됨)"; echo "  준비 대기 $(( $(date +%s) - t0 ))s"
+}
+echo "XS 시작 $(date '+%F %T')"
+r "echo pkg=\$(dpkg-query -W -f='\${Version}' pim-mp) cfg=\$(jq -c '.VHL_CAM | [.cam_width,.cam_height,.fps]' /root/shared_v/edgeconf_pim.json) pkgko=\$(sha256sum /opt/pim/driver/max9296.ko | cut -c1-16) boot=\$(cut -c1-8 /proc/sys/kernel/random/boot_id) up=\$(cut -d' ' -f1 /proc/uptime)" | sed 's/^/  전제 /'
+look base
+BXT=60 bx put <pim-package>/.omc/research/fhd60-2026-12-09/drv126/max9296.ko /root/b287-ko126.ko > /dev/null 2>&1
+o=$(r "sha256sum /root/b287-ko126.ko | cut -c1-16" | tail -1); echo "  시험 ko 보드 사본 $o"
+if [ "$o" = 4e13555b8c0dc2ff ]; then
+  echo "### 리뷰 반영 전 빌드(4e13555b)"; swap pre /root/b287-ko126.ko 4e13555b8c0dc2ff; look pre
+else
+  echo "  시험 ko 복사 확인 실패 → 바꾸지 않음"
+fi
+echo "### 패키지 드라이버(a204056e)로 되돌림"; swap pkg /opt/pim/driver/max9296.ko a204056ebf170c51; look pkg
+r 'rm -f /root/b287-ko126.ko; echo rbkey=$(bash /root/camtest/rel1009/r-1010.sh rbkey show 2>/dev/null | tail -1)' | sed 's/^/  /'
+echo "XS 끝 $(date '+%F %T')"

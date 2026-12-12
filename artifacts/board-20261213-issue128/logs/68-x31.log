@@ -1,0 +1,48 @@
+X31 시작 2026-12-13 01:33:01
+  시험 ko 보드 사본 4e13555b8c0dc2ff
+### 리뷰 반영 전 빌드(4e13555b)
+[16:33:09] stop rc=0 took=7s active=inactive apps=[]
+  SWAP pre file=4e13555b8c0dc2ff
+  rc=0 : modprobe max9296
+  kernel errors: 0
+  start rc=0
+  준비 대기 1s
+  REG pre0 des1 0331=0x00 0320=0x2a des2 0331=0x00 0320=0x2a file=4e13555b8c0dc2ff src=0E9C18E890173AE40893521 rate=10
+  KMSG pre0 [ 1010.031175] [I2C:1] csi_rate=10: 0x0320 table 0x24 -> 0x2a
+  KMSG pre0 [ 1010.037969] [I2C:2] csi_rate=10: 0x0320 table 0x24 -> 0x2a
+  Q pre0-a csi0=2885.4 csi1=4891.4 enc=30.1 isi0=14.0 isi1=11.7  err0=175059 err1=284706 des0312=00/00 app_age=86s lifecycle=ACTIVE hs_now= | csi2.1: Lost Frame Start Error: 152034;csi2.1: ECC Error: 128049;csi2.0: CRC Error: 96283;
+  Q pre0-b csi0=3225.8 csi1=4213.6 enc=30.4 isi0=13.7 isi1=12.4  err0=192751 err1=311712 des0312=00/00 app_age=92s lifecycle=ACTIVE hs_now= | csi2.1: Lost Frame Start Error: 168279;csi2.1: ECC Error: 138411;csi2.0: CRC Error: 104128;
+  FILES60s pre0 2
+### 흐르는 중 0x0331=0xA0
+  W31 0xa0 des1 rc=0 0331=0xa0 des2 rc=0 0331=0xa0   REG live des1 0331=0xa0 0320=0x2a des2 0331=0xa0 0320=0x2a file=4e13555b8c0dc2ff src=0E9C18E890173AE40893521 rate=10
+  KMSG live [ 1010.031175] [I2C:1] csi_rate=10: 0x0320 table 0x24 -> 0x2a
+  KMSG live [ 1010.037969] [I2C:2] csi_rate=10: 0x0320 table 0x24 -> 0x2a
+  Q live-a csi0=29.9 csi1=29.9 enc=30.1 isi0=14.9 isi1=14.9  err0=199848 err1=318624 des0312=00/00 app_age=114s lifecycle=ACTIVE hs_now= | csi2.1: Lost Frame Start Error: 171310;csi2.1: ECC Error: 142109;csi2.0: CRC Error: 107102;
+  Q live-b csi0=30.1 csi1=30.1 enc=30.1 isi0=14.9 isi1=15.2  err0=199848 err1=318624 des0312=00/00 app_age=120s lifecycle=ACTIVE hs_now= | csi2.1: Lost Frame Start Error: 171310;csi2.1: ECC Error: 142109;csi2.0: CRC Error: 107102;
+  FILES60s live 2
+### 앱만 다시 시작(드라이버 재적재 없음)
+[16:35:55] stop rc=0 took=5s active=inactive apps=[]
+  정지 뒤 des1 0331=0xa0 des2 0331=0xa0   start rc=0
+  준비 대기 45s
+  REG restart des1 0331=0x00 0320=0x2a des2 0331=0x00 0320=0x2a file=4e13555b8c0dc2ff src=0E9C18E890173AE40893521 rate=10
+  KMSG restart [ 1155.697104] [I2C:1] csi_rate=10: 0x0320 table 0x24 -> 0x2a
+  KMSG restart [ 1155.700376] [I2C:2] csi_rate=10: 0x0320 table 0x24 -> 0x2a
+  Q restart-a csi0=3088.7 csi1=518.1 enc=29.9 isi0=13.7 isi1=14.9  err0=140615 err1=26182 des0312=00/00 app_age=69s lifecycle=ACTIVE hs_now= | csi2.0: CRC Error: 71606;csi2.0: Lost Frame Start Error: 45203;csi2.1: ECC Error: 26182;
+  Q restart-b csi0=2036.3 csi1=519.0 enc=30.1 isi0=14.7 isi1=14.9  err0=152317 err1=29155 des0312=00/00 app_age=75s lifecycle=ACTIVE hs_now= | csi2.0: CRC Error: 79497;csi2.0: Lost Frame Start Error: 46355;csi2.1: ECC Error: 29155;
+  FILES60s restart 2
+### 패키지 드라이버(a204056e)로 되돌림
+[16:37:36] stop rc=0 took=5s active=inactive apps=[]
+  SWAP pkg file=a204056ebf170c51
+  rc=0 : modprobe max9296
+  kernel errors: 0
+  start rc=0
+  (300초 안에 준비 안 됨)
+  준비 대기 310s
+  REG pkg des1 0331=0x00 0320=0x24 des2 0331=0x00 0320=0x24 file=a204056ebf170c51 src=FE2609D8C08FF0190576F55 rate=10
+  KMSG pkg [ 1547.356874] [I2C:2] csi_rate=10: this mode table does not write 0x0331, using the mode table
+  KMSG pkg [ 1547.356881] [I2C:1] csi_rate=10: this mode table does not write 0x0331, using the mode table
+  Q pkg-a csi0=16715.5 csi1=17614.1 enc=0.0 isi0=0.0 isi1=0.0  err0=858053 err1=1097436 des0312=22/22 app_age=62s lifecycle=ACTIVE hs_now= | csi2.0: SOT Error: 596097;csi2.1: ECC Error: 583348;csi2.1: SOT Error: 485874;
+  Q pkg-b csi0=17744.8 csi1=18116.0 enc=0.0 isi0=0.0 isi1=0.0  err0=972674 err1=1239314 des0312=22/22 app_age=68s lifecycle=ACTIVE hs_now= | csi2.0: SOT Error: 672366;csi2.1: ECC Error: 659269;csi2.1: SOT Error: 548326;
+  FILES60s pkg 0
+  boot=79dd1917 rbkey=null
+X31 끝 2026-12-13 01:43:57
