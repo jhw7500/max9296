@@ -1,0 +1,96 @@
+#!/bin/bash
+# 호스트에서 돈다(분리 실행). 시험 dtb 로 떠 있는 .6 에서 fps 만 바꿔 가며 "앱이 실제로 받은 프레임"을 센다.
+#   속도마다: 정지 → 설정(fps) → QP 26 고정 → 모듈 재적재 → 시작 → ISP 네 개 확인 → CPU·인터럽트 2×61초 → 앱 추적 240초 요약 수집.
+#   추적 옵션은 /usr/local/bin/gstApp 을 잠깐 래퍼로 바꿔 붙이고, 끝나면 시험 실행 파일로 되돌린다. 재부팅하지 않는다.
+# 사용: run-dot6-fpsreal.sh <fps> [<fps> ...]
+set -u
+# 12-11 #287 판: TRSEC(추적 초, 기본 600)·ERROK(y 면 수신 오류가 있어도 흐르면 올라옴으로 침)·추적 중 1분마다 ERRTS(수신 계수) 기록.
+TRSEC=${TRSEC:-600}; ERROK=${ERROK:-n}
+L=<pim-package>/.omc/research/fhd-4ch-limit-2026-12-02
+BX=<pim-package>/.omc/research/192/board-merged-2026-11-24/bx.sh
+export B_HOST=${B_HOST:-<board>}   # .4 는 B_HOST·BOOT(지금 부팅 ID 앞 8자)·EXP·CODEC 를 준다(점유 래퍼 안에서는 env 로 넘긴다)
+T=/root/camtest/fhd4; TF=/root/camtest/fwtest; TEST_SHA=${TEST_SHA:-4778067ab9ecc57b}; BOOT=${BOOT:-2efd5293}
+# GSDIR·GSSHA = 래퍼가 띄울 실제 실행 파일이 든 보드 폴더와 그 해시(기본은 시험 판 사본). 끝나면 /usr/local/bin/gstApp 은 늘 시험 판으로 되돌린다.
+# ENC="<kbps> <qp_min> <qp_max>"(기본 60000 26 26) 또는 ENC=orig(원본 설정의 비트레이트·QP 그대로). RAWP = 원시 추적 줄 파일 이름 앞부분.
+ENC=${ENC:-60000 26 26}; ENC=${ENC//,/ }; RAWP=${RAWP:-78-fpsreal-raw}; GSDIR=${GSDIR:-$T/gsreal}; GSSHA=${GSSHA:-$TEST_SHA}; W=${W:-1920}; H=${H:-1080}   # ENC 는 쉼표로도 받는다(1024,0,0)
+# EN = 켤 채널(ch0 ch1 ch2 ch3 순서의 0/1 네 자리, 기본 1111). 포트 대응: csi1·isi1 = ch0·ch1, csi0·isi0 = ch2·ch3. TRIES = 올리기 시도 횟수(기본 5).
+EN=${EN:-1111}; TRIES=${TRIES:-5}
+[[ "$EN" =~ ^[01]{4}$ ]] || { echo "ALLDONE ABORT: EN 형식이 틀렸다[$EN]"; exit 2; }
+NEN=$(printf %s "$EN" | tr -cd 1 | wc -c); P1=n; [[ "${EN:0:2}" == *1* ]] && P1=y; P0=n; [[ "${EN:2:2}" == *1* ]] && P0=y
+portok() { [ "$2" = y ] || return 0; echo "$iq" | grep -qE "csi$1=[1-9]" && echo "$iq" | grep -qE "isi$1=[1-9]" && { [ "$ERROK" = y ] || echo "$iq" | grep -qE "err$1=0( |\$)"; }; }   # 켠 포트만 본다
+bx() { timeout "${BXT:-120}" "$BX" "$@"; }
+fh() { BXT=${RT:-120} bx run "bash $T/r-fhd.sh $*"; }
+fx() { BXT=${RT:-120} bx run "bash $TF/r-fwx.sh $*"; }
+fd() { BXT=${RT:-120} bx run "bash $T/r-direct.sh $*"; }
+wait_ready() {
+  local t1 ok=""; t1=$(date +%s)
+  until [ "$ok" = y ]; do
+    ok=$(BXT=20 bx run '[ "$(cam-recoveryctl status 2>/dev/null | jq -r .owner.lifecycle)" = ACTIVE ] && p=$(pidof gstApp | cut -d" " -f1) && [ -n "$p" ] && [ "$(ps -o etimes= -p "$p" | tr -d " ")" -ge 60 ] && echo y' 2>/dev/null | tr -d '\r')
+    [ "$ok" = y ] && return 0
+    [ $(( $(date +%s) - t1 )) -gt "$1" ] && return 1
+    sleep 10
+  done
+}
+state() { BXT=25 bx run 'q="[.VHL_CAM.fps,.VHL_CAM.i2c2.exp_time,.VHL_CAM.i2c2.ch0.bps[0],.VHL_CAM.i2c2.ch0.qp_min[0]]"; echo "boot=$(cut -c1-8 /proc/sys/kernel/random/boot_id) 설정[fps,노출,bps,qp_min]=$(jq -c "$q" /root/shared_v/edgeconf_pim.json) 실행 사본=$(jq -c "$q" /run/pim-camera/config/edgeconf_pim.json 2>/dev/null) 재부팅키=$(jq -c .ETC.file_check_reboot /root/shared_v/ord_vcm_conf.json) 모듈=$(cat /sys/module/max9296/version 2>/dev/null) 실행 파일=$(sha256sum /usr/local/bin/gstApp | cut -c1-16) gstApp=[$(pidof gstApp)]"' 2>/dev/null | tr -d '\r' | cut -c1-420; }
+unwrap() { BXT=30 bx run "A=/usr/local/bin/gstApp; G=$T/gsreal/gstApp; [ \"\$(sha256sum \$G | cut -c1-16)\" = $TEST_SHA ] && cp -p \$G \$A.back && mv \$A.back \$A && sync; echo \"실행 파일 원복: \$(sha256sum \$A | cut -c1-16) (시험 판 $TEST_SHA)\"" 2>&1 | tr -d '\r' | cut -c1-200; }
+echo "### 실제 프레임 연속 측정 시작 $(date '+%F %T') KST · 보드 .${B_HOST##*.} · fps: $* · 인코더 설정: $ENC · 코덱: ${CODEC:-그대로} · 띄울 앱: $GSSHA · 해상도: ${W}x${H} · 켠 채널: $EN(${NEN}개)"
+s=$(state); echo "시작 상태: $s"
+echo "$s" | grep -q '재부팅키=false' || { echo "ALLDONE ABORT: 재부팅 키가 false 가 아니다"; exit 2; }
+echo "$s" | grep -q "boot=$BOOT" || { echo "ALLDONE ABORT: 부팅이 바뀌었다(시험 dtb 상태가 아닐 수 있다)"; exit 2; }
+EXP=${EXP:-$(BXT=20 bx run 'jq -c .VHL_CAM.i2c2.exp_time /root/shared_v/edgeconf_pim.json' 2>/dev/null | tr -d '\r')}
+[[ "$EXP" =~ ^[0-9]+$ ]] || { echo "ALLDONE ABORT: 노출 값을 읽지 못했다[$EXP]"; exit 2; }
+BXT=30 bx put "$L/r-encset.sh" "$T/r-encset.sh" || { echo "ALLDONE ABORT: 복사 실패"; exit 2; }
+w=$(BXT=40 bx run "G=$T/gsreal; A=/usr/local/bin/gstApp; cur=\$(sha256sum \$A | cut -c1-16); [ \"\$cur\" = $TEST_SHA ] || { echo \"ABORT: 지금 실행 파일이 시험 판이 아니다(\$cur)\"; exit 3; }; mkdir -p \$G; [ \"\$(sha256sum \$G/gstApp 2>/dev/null | cut -c1-16)\" = $TEST_SHA ] || cp -p \$A \$G/gstApp; [ \"\$(sha256sum \$G/gstApp | cut -c1-16)\" = $TEST_SHA ] || { echo 'ABORT: 사본 불일치'; exit 4; }; X=$GSDIR; [ \"\$(sha256sum \$X/gstApp 2>/dev/null | cut -c1-16)\" = $GSSHA ] || { echo 'ABORT: 띄울 실행 파일 해시 불일치'; exit 5; }; printf '#!/bin/sh\n# 시험 전용: 프레임 추적 옵션을 붙여 실제 실행 파일을 띄운다\nexec %s/gstApp \"\$@\" --v4l2-sync-trace-sec $TRSEC --channel-sync-trace-sec $TRSEC\n' \"\$X\" > \$A.wrap && chown --reference=\$A \$A.wrap && chmod --reference=\$A \$A.wrap && mv \$A.wrap \$A && sync; echo \"wrapper: \$(sed -n 3p \$A)\"" 2>&1 | tr -d '\r')
+echo "$w" | cut -c1-220
+echo "$w" | grep -q '^wrapper: exec ' || { echo "ALLDONE ABORT: 래퍼를 놓지 못했다"; exit 2; }
+for fps in "$@"; do
+  echo "## fps=$fps 노출 ${EXP}us  ($(date '+%T'))"
+  up=n; iq=""; o=""
+  for try in $(seq 1 "$TRIES"); do
+    RT=120 fd stop | grep -aE 'stop rc=' | cut -c1-120
+    if [ "$try" = 1 ]; then
+      fh cfg "$W" "$H" "$fps" "$EXP" "${AE:-false}" "$EN" | cut -c1-200
+      if [ "$ENC" = orig ]; then echo "encset: 건너뜀(원본 설정의 비트레이트·QP 그대로)"; else BXT=30 bx run "bash $T/r-encset.sh $ENC" | tr -d '\r' | cut -c1-200; fi
+      [ -n "${CODEC:-}" ] && BXT=30 bx run "bash $T/r-codec.sh $CODEC" | tr -d '\r' | cut -c1-200
+    fi
+    RT=150 fd reset | grep -aE 'ABORT|FAIL' | cut -c1-200
+    RT=200 fd start | grep -aE 'start rc=' | cut -c1-120
+    wait_ready 240 || echo "  (240초 안에 준비 안 됨)"
+    o=$(RT=60 fx isp "fr$fps-up$try" | grep -aE 'i2c-[12] 0x(1[12]|3c)')   # 0x3c = 포트에 카메라 한 대만 켰을 때의 ISP 주소
+    iq=$(RT=40 fh quick "up$try" 5 | grep -a '^Q ')
+    nok=$(echo "$o" | grep -a "출력 ${W}x${H}" | grep -avc '= 0.0 fps')
+    if [ "$nok" -ge "$NEN" ] && portok 0 "$P0" && portok 1 "$P1"; then up=y; break; fi   # 12-04: CSI 오류 폭주(isi=0, err>0)로 올라온 것을 "올라옴"으로 세지 않는다. 12-05: 켠 채널 수·켠 포트 기준
+    echo "  (시도 $try: 켠 채널이 다 올라오지 않았다 — $nok/$NEN ISP, $(echo "$iq" | grep -o 'csi0=[0-9.]* csi1=[0-9.]*.*err1=[0-9]*'))"
+  done
+  if [ "$up" != y ]; then
+    echo "RESULT fps=$fps ${W}x${H} EN=$EN up=n ($TRIES 번 올려도 켠 채널이 안 올라옴)"
+    BXT=40 bx run 'journalctl --since "-6min" --no-pager 2>/dev/null | grep -a "gstApp\[" | grep -avE "passw|rtsp_id|rtsp://" | grep -aE "max fps over|not supported|invalid request|NO DATA|CRIT|ERROR" | tail -n 6' 2>&1 | tr -d '\r' | sed -E 's/[0-9]+\.[0-9]+\.[0-9]+\.([0-9]+)/x.x.x.\1/g' | cut -c1-260 | sed 's/^/  앱 로그: /'
+    continue
+  fi
+  echo "  ISP: $(echo "$o" | sed -E 's/.*= ([0-9.]+ fps).*/\1/' | tr '\n' ' ')"
+  echo "  $iq" | cut -c1-200
+  echo "  $(state)"
+  BXT=200 bx run "$(cat "$L/r-soak-status.sh")" 2>&1 | tr -d '\r' | grep -a -E '^#(APP|IRQ|CPU|TEMP)' | cut -c1-330 | sed 's/^/  /'
+  fsq='echo "#FSYNC $(cut -d" " -f1 /proc/uptime) $(cd /sys/module/max9296/parameters 2>/dev/null && for x in fsync_mode trig_nolimit csi_rate firmware fsync_cnt; do printf "%s=%s " $x "$(cat $x 2>/dev/null)"; done)"'
+  F0=$(BXT=20 bx run "$fsq" 2>&1 | tr -d '\r' | grep -a '^#FSYNC'); echo "  $F0"
+  while :; do
+    age=$(BXT=20 bx run 'p=$(pidof gstApp | cut -d" " -f1); [ -n "$p" ] && ps -o etimes= -p $p | tr -d " "' 2>/dev/null | tr -d '\r' | tail -1)
+    [[ "$age" =~ ^[0-9]+$ ]] || { echo "  ERRTS 앱 없음 $(date '+%T')"; break; }
+    [ "$age" -ge $((TRSEC+22)) ] && break
+    q=$(RT=40 fh quick "ts$age" 3 | grep -a '^Q ' | sed -E 's/hs_now=[^|]*\|//' | cut -c1-320)
+    echo "  ERRTS age=${age}s $q"
+    sleep 50
+  done
+  raw=$(BXT=$((TRSEC+300)) bx run 'p=$(pidof gstApp | cut -d" " -f1); [ -n "$p" ] || { echo "#AGE 앱 없음"; exit 0; }; until [ "$(ps -o etimes= -p $p 2>/dev/null | tr -d " ")" -ge '"$((TRSEC+22))"' ] 2>/dev/null; do sleep 5; [ -d /proc/$p ] || break; done; echo "#AGE pid=$p 경과=$(ps -o etimes= -p $p 2>/dev/null | tr -d " ")s 지금 pid=[$(pidof gstApp)] 실행=$(sha256sum /proc/$p/exe 2>/dev/null | cut -c1-16)"; a=$(awk "/hx280enc/{e=\$2+\$3+\$4+\$5} /galcore:2d/{g=\$2+\$3+\$4+\$5} END{print e, g}" /proc/interrupts); sleep 20; b=$(awk "/hx280enc/{e=\$2+\$3+\$4+\$5} /galcore:2d/{g=\$2+\$3+\$4+\$5} END{print e, g}" /proc/interrupts); echo "$a $b" | awk "{printf \"#IRQ20 인코더 %.1f/s 변환(G2D) %.1f/s\n\", (\$3-\$1)/20, (\$4-\$2)/20}"; journalctl --since "-'"$((TRSEC/60+6))"'min" --no-pager 2>/dev/null | grep -a "gstApp\[$p\]" | grep -a -E "V4L2_SYNC.*summary|stage=rate_out summary"' 2>&1 | tr -d '\r')
+  echo "$raw" > "$L/$RAWP-$fps.log"
+  F1=$(BXT=20 bx run "$fsq" 2>&1 | tr -d '\r' | grep -a '^#FSYNC'); echo "  $F1"
+  echo "$F0 | $F1" | awk '{for(i=1;i<=NF;i++){if($i=="|")m=i}; split($0,h,"\\|"); n0=h[1]; n1=h[2]; t0=$2; t1=$(m+2); c0=n0; sub(/.*fsync_cnt=/,"",c0); c1=n1; sub(/.*fsync_cnt=/,"",c1); if (t1>t0 && c1+0>0) printf "  FSYNC 펄스 %.2f/s (%d 개 / %.1f 초)\n", (c1-c0)/(t1-t0), c1-c0, t1-t0}'
+  BXT=40 bx run "bash $T/r-link.sh link" 2>&1 | tr -d '\r' | grep -a -E '^(RATE|LINK|link|0x0320)' | head -3 | cut -c1-220 | sed 's/^/  /' 
+  echo "$raw" | grep -E '^#(AGE|IRQ20)' | sed 's/^/  /'
+  echo "$raw" | sed -nE 's/.*\[V4L2_SYNC\].*csi=([0-9]+) summary duration_us=([0-9]+).* frames=([0-9]+) lost=([0-9]+).*/  소스 csi\1: 받음 \3 건너뜀 \4 (\2 us)/p'
+  echo "$raw" | sed -nE 's/.*ch=([0-9]) stage=rate_out summary.*vr_in=([0-9]+) vr_out=([0-9]+) vr_drop=([0-9]+) vr_duplicate=([0-9]+).*/  ch\1 videorate in=\2 out=\3 drop=\4 dup=\5/p'
+  echo "RESULT fps=$fps ${W}x${H} EN=$EN up=y 시도=$try $(date '+%T')"
+done
+unwrap
+echo "끝 상태: $(state)"
+echo "ALLDONE $(date '+%F %T')"

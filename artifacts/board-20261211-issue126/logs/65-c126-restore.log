@@ -1,0 +1,22 @@
+### .4 시험 구성 걷어내기 시작 2026-12-12 00:55:18 KST
+  boot=e5991096 pkg=1.0.0.11 lifecycle=ACTIVE 재부팅키=false
+  dt isi=[cantops,imx8mp-isi-ext cantops,imx8mn-isi-ext ] csi클럭=266000000 ISI드라이버=mxc-isi-ext
+  max9296 적재=2.12 파일=4e13555b8c0dc2ff 옵션=[options max9296 firmware=v4l-ap1302-ar0234-450c.fw csi_rate=10] 외부ISI=ec5a4aaf48ec563f
+  앱 파일=a2fcf3b4bda903d0 실행 중=a2fcf3b4bda903d0 복구 스크립트=8d9c95d02c5503dc
+  설정=[30,"h265",8000,8000,[2048,1024],[true,true,true,true]] sha=1ae7f44cc4acf160 최근 2분 mp4=[ch0 ch1 ch2 ch3 ]
+  p1: evk=10b46b0c6f912f52 evk-test=03f872af2de80b88 보관=10b46b0c6f912f52 여유KB=53898
+[15:55:29] stop rc=0 took=7s active=inactive apps=[]
+  restored: file=734dc8be19312753 backup=734dc8be19312753
+  restored files: ko=12f4a5fe0d812b85 app=a2fcf3b4bda903d0 edgeconf=85e3e9c3a93fa5fc opt=none
+    file_check_reboot now: true sha=018154af5a7288e3 (original 018154af5a7288e3)
+  외부 ISI·펌웨어 사본 제거: extra=[mlan.ko moal.ko sc16is7xx_ext.ko sensor video vvcam-dwe.ko vvcam-isp.ko ] fw=[/lib/firmware/v4l-ap1302-ar0234.fw ]
+  p1 복원: evk=10b46b0c6f912f52 evk-test=10b46b0c6f912f52 보관 남음=n
+  재부팅 뒤 준비됨: boot e5991096 → 5fa35eb1 (101초)
+  boot=5fa35eb1 pkg=1.0.0.11 lifecycle=ACTIVE 재부팅키=true
+  dt isi=[fsl,imx8mp-isi fsl,imx8mn-isi ] csi클럭=266000000 ISI드라이버=mxc-isi
+  max9296 적재=2.12 파일=12f4a5fe0d812b85 옵션=[] 외부ISI=
+  앱 파일=a2fcf3b4bda903d0 실행 중=a2fcf3b4bda903d0 복구 스크립트=734dc8be19312753
+  설정=[15,"h265",5000,20000,[2048,1024],[false,true,false,true]] sha=85e3e9c3a93fa5fc 최근 2분 mp4=[ch1 ch3 ]
+  p1: evk=10b46b0c6f912f52 evk-test=10b46b0c6f912f52 보관= 여유KB=53962
+RESULT restore ok=y boot=5fa35eb1
+ALLDONE 2026-12-12 00:57:27

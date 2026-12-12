@@ -27,12 +27,22 @@ int main(void) {
          "rate 10 writes 0x0331 = 0xA0");
   expect(((max9296_csi_rate_value(10, 0x0331, 0xF0) >> 6) & 0x3) == 0x2,
          "rate 10 sets 0x0331 bits 7:6 to 10");
-  expect((max9296_csi_rate_value(10, 0x0331, 0xF0) & 0x0F) == (0xF0 & 0x0F),
-         "rate 10 keeps the clock lane field 0x0331 bits 3:0");
+  expect(max9296_csi_rate_value(10, 0x0331, 0xF5) == 0xA5,
+         "rate 10 keeps 0x0331 bits 3:0 of the table value");
+  expect(max9296_csi_rate_value(10, 0x0331, 0x3F) == 0xAF,
+         "rate 10 replaces 0x0331 bits 7:4 whatever the table holds");
   expect(max9296_csi_rate_value(10, 0x031D, 0xEF) == 0xEF,
          "rate 10 keeps 0x031D");
   expect(max9296_csi_rate_value(10, 0x0330, 0x04) == 0x04,
          "rate 10 keeps 0x0330");
+
+  /* Rate 10 applies only to a table that writes 0x0331. */
+  expect(max9296_csi_rate_for_table(10, 1) == 10,
+         "rate 10 stays 10 for a table that writes 0x0331");
+  expect(max9296_csi_rate_for_table(10, 0) == 0,
+         "rate 10 falls back to 0 for a table without 0x0331");
+  expect(max9296_csi_rate_for_table(0, 1) == 0, "rate 0 stays 0");
+  expect(max9296_csi_rate_for_table(0, 0) == 0, "rate 0 stays 0 without 0x0331");
 
   /* Only 0 and 10 are supported; the driver treats the rest as 0. */
   expect(max9296_csi_rate_supported(0), "0 is supported");

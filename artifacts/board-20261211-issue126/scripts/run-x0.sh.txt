@@ -1,0 +1,144 @@
+#!/bin/bash
+# 호스트에서 돈다(보드 점유 래퍼 run-x0-chain.sh 안에서). 시험 전용. 2026-12-11 #287 x0: 펌웨어 448 + 역직렬화기 출력 1000(csi_rate=10) + 두 수신부 266 MHz 에서 스트림 시작부터 0x0331=0xA0(t6 모듈 옵션 xov=0331=A0) — (1) 시작 N번(A,A,F 교대, F = 옵션 없음 = 드라이버 값 0xF0 대조) (2) A 시작에서 두 포트가 6/8 이상 깨끗하면 A1 앱 4채널 FHD 50 600초 3점(xov 유지).
+#   + 두 수신부 266 MHz(i.MX 두 카메라 동시 사용 상한) 변형 시험 dtb 로, (B) 정지·재적재·시작 14번의 첫 기동 실패(3.25 기준 7/14)와 (A) A1 앱 4채널 FHD 50 손실·CPU 를 잰다.
+#   환경: BKS(보관 폴더 접미사) N(시도 수, 기본 14) TDTB·DTB_TEST(변형 dtb). 추가 옵션 fsync_mode=2;trig_nolimit=1. 시도마다 r-fix.sh(판정 + 토글 + 측정).
+set -u
+R=<pim-package>
+L=$R/.omc/research/fhd-4ch-limit-2026-12-02
+O=$R/.omc/research/284/gitlab-1.0.0.11/dot4
+BX=$R/.omc/research/192/board-merged-2026-11-24/bx.sh
+export B_HOST=<board>
+T=/root/camtest/fhd4; FW=v4l-ap1302-ar0234-580c.fw
+PROD=a2fcf3b4bda903d0; KO=12f4a5fe0d812b85; SCTL=e81af17f50a6c333; SA1=47028722e6d4207e
+bx() { timeout "${BXT:-120}" "$BX" "$@"; }
+r() { BXT=${RT:-60} bx run "$1" 2>&1 | tr -d '\r'; }
+opts() { r "bash $T/r-fhd.sh opts $1 $2 '$3'" | grep -a '^opts:' | sed 's/^/  /'; }
+clk() {   # clk fix|free|show
+  r "d=/sys/devices/system/cpu/cpufreq/policy0; case $1 in fix) echo 1600000 > \$d/scaling_min_freq; echo 1600000 > \$d/scaling_max_freq ;; free) echo 1800000 > \$d/scaling_max_freq; echo 1200000 > \$d/scaling_min_freq ;; esac; echo \"CLK $1 cpus=\$(cat \$d/affected_cpus) gov=\$(cat \$d/scaling_governor) min=\$(cat \$d/scaling_min_freq) max=\$(cat \$d/scaling_max_freq) cur=\$(cat \$d/scaling_cur_freq)\"" | grep -a '^CLK'
+}
+clkrec() {   # clkrec <표시> : 클럭별 누적 시간(10ms)·온도·온도 제한 상태·DDR 클럭
+  r "d=/sys/devices/system/cpu/cpufreq/policy0; echo \"CLKREC $1 tis=\$(tr '\\n' ' ' < \$d/stats/time_in_state)temp=\$(cat /sys/class/thermal/thermal_zone0/temp) cool=\$(cat /sys/class/thermal/cooling_device2/cur_state) dram=\$(cat /sys/kernel/debug/clk/dram_core_clk/clk_rate 2>/dev/null)\"" | grep -a '^CLKREC' | sed 's/^/  /'
+}
+echo "X0 시작 $(date '+%F %T')"
+
+TF=/root/camtest/fwtest; F=$R/.omc/research/fhd60-2026-12-09; N=${N:-12}
+FW4=v4l-ap1302-ar0234-450c.fw; FW4_SHA=6d7a471e26f9ab5d; FW4SRC=$L/dtb/v4l-ap1302-ar0234-450c.fw; FW_580=410b231de9a33900
+ts8() { env FW="$FW4" FW_SHA="$FW4_SHA" FWSRC="$FW4SRC" CSI_RATE=10 CSICLK=266000000 bash "$L/run-dot4-teststack8.sh" "$@"; }
+fh() { BXT=${RT:-120} bx run "bash $T/r-fhd.sh $*"; }
+fx() { BXT=${RT:-120} bx run "bash $TF/r-fwx.sh $*"; }
+fd() { BXT=${RT:-120} bx run "bash $T/r-direct.sh $*"; }
+wait_ready() {
+  local t1 ok=""; t1=$(date +%s)
+  until [ "$ok" = y ]; do
+    ok=$(BXT=20 bx run '[ "$(cam-recoveryctl status 2>/dev/null | jq -r .owner.lifecycle)" = ACTIVE ] && p=$(pidof gstApp | cut -d" " -f1) && [ -n "$p" ] && [ "$(ps -o etimes= -p "$p" | tr -d " ")" -ge 60 ] && echo y' 2>/dev/null | tr -d '\r')
+    [ "$ok" = y ] && return 0
+    [ $(( $(date +%s) - t1 )) -gt "$1" ] && return 1
+    sleep 10
+  done
+}
+portok() { echo "$iq" | grep -qE "csi$1=[1-9]" && echo "$iq" | grep -qE "isi$1=[1-9]" && echo "$iq" | grep -qE "err$1=0( |\$)"; }
+
+# pt <이름> <EN> <노출> <ae> <앱폴더> <앱해시> <시도> <fps>
+pt() {
+  local n=$1 en=$2 x=$3 ae=$4 gd=$5 gs=$6 tr=$7 f=$8
+  echo; echo "#### $n · EN=$en · FHD ${f}fps · 노출 ${x}us ae=$ae · 앱 ${gs} ($(date '+%T'))"
+  clkrec "$n-a"
+  env TEST_SHA=$PROD BOOT=$BOOT EN=$en W=1920 H=1080 EXP=$x AE=$ae CODEC=h265 ENC=2048,0,0 GSDIR=$gd GSSHA=$gs RAWP=60-x0-$n TRIES=$tr \
+    env TRSEC=600 ERROK=y bash "$L/run-imp-fpslong.sh" "$f" > "$O/60-x0-$n.log" 2>&1
+  clkrec "$n-b"
+  grep -a -E '^RESULT|ALLDONE ABORT|시도 [0-9]+:|소스 csi|videorate|ERRTS|FSYNC 펄스|^  ISP:|#IRQ20|#CPU|LINK' "$O/60-x0-$n.log" | cut -c1-260 | sed 's/^/  /'
+}
+
+# 12-08 낮 개선 구성 설치가 만든 보관 폴더가 남아 있으면 설치가 멈춘다. 내용이 지금 제품판일 때만 이름을 바꿔 둔다(지우지 않음).
+o=$(r "cd /root/camtest && [ ! -e fhd4/bk.old-$BKS ] && [ ! -e fwtest/bk.old-$BKS ] && [ \"\$(sha256sum fhd4/bk/gstApp.orig 2>/dev/null | cut -c1-16)\" = $PROD ] && [ \"\$(sha256sum fhd4/bk/max9296.ko.orig 2>/dev/null | cut -c1-16)\" = $KO ] && mv fhd4/bk fhd4/bk.old-$BKS && { [ ! -d fwtest/bk ] || mv fwtest/bk fwtest/bk.old-$BKS; } && sync; ls -d fhd4/bk* fwtest/bk* 2>/dev/null | tr '\n' ' '")
+echo "  보관 폴더: $o"
+ts8 install > "$O/60-x0-install.log" 2>&1
+res=$(grep -a -E '^RESULT install|^ABORT' "$O/60-x0-install.log" | tail -1); echo "  설치: $res"
+if ! echo "$res" | grep -q '^RESULT install up=y'; then
+  if grep -q -a '^## 5) 부팅 dtb 교체' "$O/60-x0-install.log"; then
+    echo "  설치가 dtb 교체 뒤 실패 → 걷어내기"
+    ts8 restore > "$O/60-x0-restore.log" 2>&1
+    grep -a -E '^RESULT|^ABORT' "$O/60-x0-restore.log" | sed 's/^/  /'
+  else
+    echo "  dtb 교체 전 실패 — 설치 스크립트가 되돌렸다(dtb·재부팅 없음)"
+  fi
+  echo "X0 끝(설치 실패) $(date '+%F %T')"; exit 1
+fi
+BOOT=$(r 'cut -c1-8 /proc/sys/kernel/random/boot_id' | tail -1); echo "  부팅 ID $BOOT"
+
+BXT=30 bx run 'mkdir -p /root/camtest/fhd60' > /dev/null 2>&1
+r "dmesg | grep -a -E 'lanes: [0-9]+, hs_settle' | tail -2 | cut -c1-160" | sed 's/^/  전제 /'
+BXT=30 bx put "$F/r-catch.sh" /root/camtest/fhd60/r-catch.sh > /dev/null 2>&1 || echo "  r-catch 복사 실패"
+BXT=30 bx put "$F/r-fix.sh" /root/camtest/fhd60/r-fix.sh > /dev/null 2>&1 || echo "  r-fix 복사 실패"
+echo "  r-fix 보드 사본 $(r "sha256sum /root/camtest/fhd60/r-fix.sh | cut -c1-16") (호스트 $(sha256sum "$F/r-fix.sh" | cut -c1-16))"
+o=$(r "sha256sum /root/camtest/fhd60/r-catch.sh | cut -c1-16; rm -f /root/camtest/fhd60/catch-k*.txt"); echo "  r-catch 보드 사본 $o (호스트 $(sha256sum "$F/r-catch.sh" | cut -c1-16))"
+r "jq -c '.VHL_CAM | [.cam_width,.cam_height,.fps,.enc,.i2c2.exp_time]' /root/shared_v/edgeconf_pim.json" | sed 's/^/  설정 /'
+o=$(r "echo fw=\$(sha256sum /lib/firmware/$FW4 | cut -c1-16) opt=[\$(cat /etc/modprobe.d/zz-ap1302-fwtest.conf 2>/dev/null)]"); echo "  펌웨어 설치(설치 스크립트): $o"
+echo "$o" | grep -q "fw=$FW4_SHA opt=\[options max9296 firmware=$FW4 csi_rate=10 " || { echo "  450c·출력 1000 설치 확인 실패 → 측정 없이 걷어낸다"; N=0; }
+echo "  수신 클럭 $(RT=20 r "mountpoint -q /sys/kernel/debug || mount -t debugfs none /sys/kernel/debug 2>/dev/null; for c in media_cam1_pix media_cam2_pix; do echo \$c=\$(cat /sys/kernel/debug/clk/\$c/clk_rate 2>/dev/null)/\$(cat /sys/kernel/debug/clk/\$c/clk_parent 2>/dev/null); done" | tr '\n' ' ')"
+# 12-11 x0: (1) 스트림 시작부터 0x0331=0xA0 — 시작 N번(기본 12), A,A,F 교대. 다시 묶기는 하지 않는다.
+XA="fsync_mode=2;trig_nolimit=1;xov=0331=A0"; XF="fsync_mode=2;trig_nolimit=1"
+na=0; nf=0; ca=0; cf=0; sta=0; stf=0; runst=0; LOCKOK=n
+qv() { echo "$1" | grep -o "$2=[0-9.]*" | head -1 | cut -d= -f2 | cut -d. -f1; }
+if [ "$N" -gt 0 ]; then
+  for i in $(seq 1 "$N"); do
+    if [ $(( i % 3 )) = 0 ]; then k=F; ex=$XF; else k=A; ex=$XA; fi
+    echo; echo "#### 시작 $i ($k) ($(date '+%T'))"
+    opts "$FW4" 10 "$ex"
+    RT=120 fd stop | grep -aE 'stop rc=' | cut -c1-120
+    cur=$(r "journalctl -n 0 --show-cursor 2>/dev/null | tail -1 | sed 's/^-- cursor: //'" | tail -1)
+    r "rm -f /root/camtest/fhd60/catch-x$i.txt; setsid nohup bash /root/camtest/fhd60/r-catch.sh x$i > /dev/null 2>&1 < /dev/null & echo launched" | tail -1 | sed 's/^/  catch /'
+    RT=150 fd reset | grep -aE 'ABORT|FAIL' | cut -c1-200
+    RT=200 fd start | grep -aE 'start rc=' | cut -c1-120
+    t0=$(date +%s); wait_ready 300 || echo "  (300초 안에 준비 안 됨)"; echo "  준비 대기 $(( $(date +%s) - t0 ))s"
+    c=$(RT=30 r "cat /root/camtest/fhd60/catch-x$i.txt"); v=$(echo "$c" | grep -a '^VERDICT' | awk '{print $3}')
+    echo "  REG $(RT=20 r "for b in 1 2; do echo des\$b 0331=\$(i2ctransfer -f -y -a \$b w2@0x48 0x03 0x31 r1) 0320=\$(i2ctransfer -f -y -a \$b w2@0x48 0x03 0x20 r1); done; echo xov=[\$(cat /sys/module/max9296/parameters/xov)] xovlog=\$(dmesg | grep -a -c 'TEST xov: 0x0331')" | tr '\n' ' ')"
+    j=$(RT=40 r "journalctl --after-cursor='$cur' -o cat --no-pager 2>/dev/null | grep -a -c -E 'file chk fail'" | tail -1)
+    q1=$(RT=40 fh quick "x$i-a" 4 | grep -a '^Q ' | cut -c1-300); q2=$(RT=40 fh quick "x$i-b" 4 | grep -a '^Q ' | cut -c1-300)
+    echo "  지금 $q1"; echo "  지금 $q2"
+    c0=$(qv "$q2" csi0); c1=$(qv "$q2" csi1); f0=$(qv "$q2" isi0); f1=$(qv "$q2" isi1)
+    k0=n; k1=n; [ "${c0:-99999}" -lt 400 ] && [ "${f0:-0}" -ge 24 ] && k0=y; [ "${c1:-99999}" -lt 400 ] && [ "${f1:-0}" -ge 24 ] && k1=y
+    st=n; { [ "${c0:-0}" -gt 100000 ] || [ "${c1:-0}" -gt 100000 ]; } && st=y
+    both=n; [ "$k0$k1" = yy ] && both=y
+    if [ "$k" = A ]; then na=$((na+1)); [ "$both" = y ] && ca=$((ca+1)); [ "$st" = y ] && sta=$((sta+1)); else nf=$((nf+1)); [ "$both" = y ] && cf=$((cf+1)); [ "$st" = y ] && stf=$((stf+1)); fi
+    echo "TRY x$i $k catch=${v:-none} clean0=$k0 clean1=$k1 both=$both storm=$st chk_fail=${j:-?} $(date '+%T')"
+    echo "$c" | grep -a -E '^VERDICT' | sed 's/^/  /'
+    if [ "$st" = y ]; then runst=$((runst+1)); else runst=0; fi
+    [ "$runst" -ge 3 ] && { echo "  폭주가 시작 3번 연속 → 시작 시험을 멈춘다"; break; }
+  done
+  echo "RESULT x0 A: n=$na both_clean=$ca storm=$sta | F: n=$nf both_clean=$cf storm=$stf"
+  [ "$na" -ge 8 ] && [ "$ca" -ge 6 ] && LOCKOK=y
+  [ "$LOCKOK" = y ] || echo "  A 시작에서 두 포트 깨끗이 8번 중 6번 미만(또는 시작 미완료) → FHD 50 점을 건너뛴다"
+  opts "$FW4" 10 "$XA"
+fi
+
+# (A) A1 앱 4채널 FHD 50 — 3.20 과 같은 측정(H.265 2048, 추적 240초, CPU 1.6 GHz 고정)
+if [ "$N" -gt 0 ] && [ "${LOCKOK:-y}" = y ]; then
+  o=$(r "sha256sum $T/gctl/gstApp $T/ga1/gstApp | cut -c1-16 | tr '\n' ' '"); echo; echo "  시험 앱 해시: $o"
+  APPS=y; echo "$o" | grep -q "$SCTL $SA1" || { APPS=n; echo "  시험 앱 해시가 기대($SCTL $SA1)와 다르다 → FHD 50 점을 건너뛴다"; }
+  o=$(clk fix); echo "  $o"; echo "$o" | grep -q 'min=1600000 max=1600000' || { APPS=n; echo "  CPU 클럭을 묶지 못했다 → FHD 50 점을 건너뛴다"; }
+  if [ "$APPS" = y ]; then
+    echo; echo "### FHD 50, 펌웨어 450c + 출력 1000 + 수신 266 MHz + 시작부터 0x0331=0xA0(xov), A1, H.265 2048, 추적 600초·오류 허용 ($(date '+%T'))"
+    pt X50a   1111 10000 true  "$T/ga1" $SA1 5 50
+    pt X50e15 1111 15000 false "$T/ga1" $SA1 5 50
+    pt X50b   1111 10000 true  "$T/ga1" $SA1 5 50
+    RT=90 fx isp x0-z50 | grep -a -E "  ISP |i2c-" | cut -c1-260 | sed "s/^/  /"
+    r "grep -a -E 'A1 prototype|not-negotiated|A1 pin' /var/log/cantops/local0.log | tail -4" | cut -c1-220 | sed 's/^/  앱 로그 /'
+  fi
+  r "bash $T/r-fhd.sh cfg 1920 1080 30 8000 false 1111" | cut -c1-200 | sed 's/^/  설정 내림 /'
+  o=$(clk free); echo "  $o"
+fi
+opts "$FW4" 10 "fsync_mode=2;trig_nolimit=1"
+echo; echo "### 걷어내기 ($(date '+%T'))"
+ts8 restore > "$O/60-x0-restore.log" 2>&1
+grep -a -E '^RESULT|^ABORT' "$O/60-x0-restore.log" | sed 's/^/  /'
+echo "  걷어낸 뒤 펌웨어 $(r "ls /lib/firmware | grep ap1302 | tr '\\n' ' '; ls /etc/modprobe.d | tr '\\n' ' '")"
+if grep -q -a 'RESULT restore ok=y' "$O/60-x0-restore.log"; then
+  bash "$L/run-284-meas-s.sh" z > "$O/60-x0-z.log" 2>&1
+  grep -a -h -E '^ *RESULT|^ABORT' "$O/60-x0-z.log" | cut -c1-200 | sed 's/^/  /'
+else
+  echo "  걷어내기가 확인되지 않아 원래 설정 복원을 건너뛴다 — 손으로 확인 필요"
+fi
+o=$(timeout 40 "$BX" run 'd=/sys/devices/system/cpu/cpufreq/policy0; echo 1800000 > $d/scaling_max_freq; echo 1200000 > $d/scaling_min_freq; echo "CLK final min=$(cat $d/scaling_min_freq) max=$(cat $d/scaling_max_freq) drv=$(cat /sys/module/max9296/version) file=$(sha256sum /lib/modules/$(uname -r)/kernel/drivers/media/i2c/max9296.ko | cut -c1-16) opt=[$(cat /etc/modprobe.d/zz-ap1302-fwtest.conf 2>/dev/null)] boot=$(cut -c1-8 /proc/sys/kernel/random/boot_id)"' 2>&1 | tr -d '\r' | grep -a '^CLK')
+echo "  $o"
+echo "X0 끝 $(date '+%F %T')"

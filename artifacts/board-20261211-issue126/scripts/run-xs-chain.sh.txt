@@ -1,0 +1,27 @@
+#!/bin/bash
+# 호스트에서 돈다(분리 실행). #287 0x0331 값별 시작 시험 두 개를 차례로, 각각 보드 점유(.4, 배타 150분) 안에서 돌린다.
+#  (1) 61-u0: 올린 링크(펌웨어 580c + 출력 1200 + 500 MHz 시험 dtb)에서 0x0331 A0·F0 번갈아 시작 16번 — 3.21~3.28 의 csi1 기동 실패가 0xA0 으로 사라지는가
+#  (2) 62-x1: 펌웨어 450c + 출력 1000 + 266 MHz 에서 A0·B0·E0·F0 돌아가며 시작 16번 — 0x0331 의 어느 필드(HS prepare / prepare+zero)가 가르는가
+#  (2) 는 (1) 의 원래 설정 복원(RESULT z ok=y)이 확인될 때만 돈다.
+set -u
+F=<pim-package>/.omc/research/fhd60-2026-12-09
+O=<pim-package>/.omc/research/284/gitlab-1.0.0.11/dot4
+JH="$HOME/.local/bin/jhw-control-host"
+SES=<session>
+for t in 61-u0 62-x1; do [ -e "$O/$t.log" ] && { echo "CHAIN 중단: 측정 로그 $t.log 가 이미 있다"; exit 5; }; done
+free_board() { h=$("$JH" board status pim 2>&1 | grep -o '"holders":\[[^]]*\]' | cut -c1-14); [ "$h" = '"holders":[]' ]; }
+free_board || { echo "CHAIN 중단: 보드 점유가 비어 있지 않다"; exit 4; }
+echo "CHAIN u0 시작 $(date '+%F %T')"
+"$JH" board with pim --mode exclusive --for 150m --session $SES \
+  --purpose "pim-package-jhw #287 올린 링크(580c·1200·500MHz)에서 0x0331 A0/F0 번갈아 시작 16번: 설치 → 시작 시험 → 걷어내기·복원" \
+  -- env B_HOST=<board> env BKS=1211k CFG=u0 VALS=A0,F0 TAG=61-u0 P=u N=16 bash "$F/run-xs.sh" > "$O/61-u0.log" 2>&1 < /dev/null
+echo "CHAIN u0 끝 rc=$? $(date '+%F %T')"
+grep -a -E '설치:|TRY u|RESULT|ABORT|CLK final|폭주가' "$O/61-u0.log" | cut -c1-200
+grep -a -q 'RESULT z ok=y' "$O/61-u0-z.log" 2>/dev/null || { echo "CHAIN 중단: u0 뒤 원래 설정 복원(z ok)이 확인되지 않아 x1 을 돌리지 않는다"; exit 6; }
+free_board || { echo "CHAIN 중단: u0 뒤 보드 점유가 비어 있지 않다"; exit 4; }
+echo "CHAIN x1 시작 $(date '+%F %T')"
+"$JH" board with pim --mode exclusive --for 150m --session $SES \
+  --purpose "pim-package-jhw #287 450c·출력1000·266MHz 에서 0x0331 A0/B0/E0/F0 돌아가며 시작 16번: 설치 → 시작 시험 → 걷어내기·복원" \
+  -- env B_HOST=<board> env BKS=1211l CFG=x1 VALS=A0,B0,E0,F0 TAG=62-x1 P=y N=16 TDTB=imx8mp-evk-isiext-c01-500-c01clk266.dtb DTB_TEST=03f872af2de80b88 bash "$F/run-xs.sh" > "$O/62-x1.log" 2>&1 < /dev/null
+echo "CHAIN x1 끝 rc=$? $(date '+%F %T')"
+grep -a -E '설치:|TRY y|RESULT|ABORT|CLK final|폭주가' "$O/62-x1.log" | cut -c1-200
