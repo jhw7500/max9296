@@ -1,0 +1,340 @@
+[보드 점유 래퍼 응답 줄 — 내부 좌표라 뺐다]
+M6T 시작 2026-12-11 21:37:37
+  보관 폴더: fhd4/bk.old-1201 fhd4/bk.old-1208 fhd4/bk.old-1209 fhd4/bk.old-1210 fhd4/bk.old-1210b fhd4/bk.old-1210c fhd4/bk.old-1210d fhd4/bk.old-1210e fhd4/bk.old-1210f fhd4/bk.old-1210g fhd4/bk.old-1210h fhd4/bk.old-1210i fhd4/bk.old-1210j fhd4/bk.old-1210s fhd4/bk.old-1210t fhd4/bk.old-1211a fhd4/bk.old-1211b fhd4/bk.old-1211c fhd4/bk.old-1211d fhd4/bk.old-1211e fhd4/bk.old-1211f fhd4/bk.old-1211g fhd4/bk.old-1211h fhd4/bk.old-1211i fhd4/bk.old-1211j fhd4/bk.old-1211k fhd4/bk.old-1211l fhd4/bk.old-1211m fwtest/bk.old-1201 fwtest/bk.old-1208 fwtest/bk.old-1209 fwtest/bk.old-1210 fwtest/bk.old-1210b fwtest/bk.old-1210c fwtest/bk.old-1210d fwtest/bk.old-1210e fwtest/bk.old-1210f fwtest/bk.old-1210g fwtest/bk.old-1210h fwtest/bk.old-1210i fwtest/bk.old-1210j fwtest/bk.old-1210s fwtest/bk.old-1210t fwtest/bk.old-1211a fwtest/bk.old-1211b fwtest/bk.old-1211c fwtest/bk.old-1211d fwtest/bk.old-1211e fwtest/bk.old-1211f fwtest/bk.old-1211g fwtest/bk.old-1211h fwtest/bk.old-1211i fwtest/bk.old-1211j fwtest/bk.old-1211k fwtest/bk.old-1211l fwtest/bk.old-1211m 
+  설치: RESULT install up=y boot=0c5be977
+  부팅 ID 0c5be977
+  전제 [    2.882149] mxc-mipi-csi2-sam 32e40000.csi: lanes: 4, hs_settle: 40, clk_settle: 0, wclk: 0, freq: 266000000
+  전제 [    2.907293] mxc-mipi-csi2-sam 32e50000.csi: lanes: 4, hs_settle: 40, clk_settle: 0, wclk: 0, freq: 266000000
+  r-fix 보드 사본 9a25f3dd968d66cf (호스트 9a25f3dd968d66cf)
+  r-catch 보드 사본 16c251a4c9e076fa (호스트 16c251a4c9e076fa)
+  설정 [1920,1080,30,"h264",8000]
+  펌웨어 설치(설치 스크립트): fw=6d7a471e26f9ab5d opt=[options max9296 firmware=v4l-ap1302-ar0234-450c.fw csi_rate=10 fsync_mode=2 trig_nolimit=1]
+  수신 클럭 media_cam1_pix=266666666/sys_pll1_266m media_cam2_pix=266666666/sys_pll1_266m 
+
+#### 시작 1 (A) (21:40:21)
+  opts: options max9296 firmware=v4l-ap1302-ar0234-450c.fw csi_rate=10 fsync_mode=2 trig_nolimit=1 xov=0331=A0
+[12:40:47] stop rc=0 took=26s active=inactive apps=[]
+  catch launched
+  start rc=0
+  준비 대기 1s
+  REG des1 0331=0xa0 0320=0x2a des2 0331=0xa0 0320=0x2a xov=[0331=A0] xovlog=4 
+  지금 Q m1-a csi0=59.9 csi1=59.9 enc=120.4 isi0=29.8 isi1=29.8  err0=0 err1=0 des0312=00/00 app_age=90s lifecycle=ACTIVE hs_now= | 
+  지금 Q m1-b csi0=60.1 csi1=60.1 enc=120.9 isi0=30.0 isi1=30.0  err0=0 err1=0 des0312=00/00 app_age=97s lifecycle=ACTIVE hs_now= | 
+TRY m1 A catch=ok clean0=y clean1=y both=y storm=n chk_fail=0 21:43:25
+  VERDICT m1 ok first_part_up=216.13 now=216.22 got=[ch0 ch1 ch2 ch3 ]
+
+#### 시작 2 (A) (21:43:25)
+  opts: options max9296 firmware=v4l-ap1302-ar0234-450c.fw csi_rate=10 fsync_mode=2 trig_nolimit=1 xov=0331=A0
+[12:43:33] stop rc=0 took=8s active=inactive apps=[]
+  catch launched
+  start rc=0
+  준비 대기 36s
+  REG des1 0331=0xa0 0320=0x2a des2 0331=0xa0 0320=0x2a xov=[0331=A0] xovlog=8 
+  지금 Q m2-a csi0=59.8 csi1=59.8 enc=120.2 isi0=30.0 isi1=30.0  err0=0 err1=0 des0312=00/00 app_age=70s lifecycle=ACTIVE hs_now= | 
+  지금 Q m2-b csi0=60.0 csi1=60.0 enc=119.7 isi0=30.1 isi1=30.1  err0=0 err1=0 des0312=00/00 app_age=77s lifecycle=ACTIVE hs_now= | 
+TRY m2 A catch=ok clean0=y clean1=y both=y storm=n chk_fail=0 21:45:31
+  VERDICT m2 ok first_part_up=362.78 now=362.86 got=[ch0 ch1 ch2 ch3 ]
+
+#### 시작 3 (A) (21:45:31)
+  opts: options max9296 firmware=v4l-ap1302-ar0234-450c.fw csi_rate=10 fsync_mode=2 trig_nolimit=1 xov=0331=A0
+[12:45:39] stop rc=0 took=7s active=inactive apps=[]
+  catch launched
+  start rc=0
+  준비 대기 13s
+  REG des1 0331=0xa0 0320=0x2a des2 0331=0xa0 0320=0x2a xov=[0331=A0] xovlog=8 
+  지금 Q m3-a csi0=60.0 csi1=60.0 enc=119.4 isi0=30.0 isi1=30.0  err0=0 err1=0 des0312=00/00 app_age=69s lifecycle=ACTIVE hs_now= | 
+  지금 Q m3-b csi0=60.1 csi1=60.1 enc=120.2 isi0=30.0 isi1=30.0  err0=0 err1=0 des0312=00/00 app_age=76s lifecycle=ACTIVE hs_now= | 
+TRY m3 A catch=ok clean0=y clean1=y both=y storm=n chk_fail=0 21:47:36
+  VERDICT m3 ok first_part_up=489.09 now=489.18 got=[ch0 ch1 ch2 ch3 ]
+
+#### 시작 4 (A) (21:47:36)
+  opts: options max9296 firmware=v4l-ap1302-ar0234-450c.fw csi_rate=10 fsync_mode=2 trig_nolimit=1 xov=0331=A0
+[12:47:45] stop rc=0 took=7s active=inactive apps=[]
+  catch launched
+  start rc=0
+  준비 대기 37s
+  REG des1 0331=0xa0 0320=0x2a des2 0331=0xa0 0320=0x2a xov=[0331=A0] xovlog=8 
+  지금 Q m4-a csi0=59.9 csi1=59.9 enc=119.8 isi0=29.8 isi1=29.8  err0=0 err1=0 des0312=00/00 app_age=70s lifecycle=ACTIVE hs_now= | 
+  지금 Q m4-b csi0=59.9 csi1=59.9 enc=120.2 isi0=30.1 isi1=30.1  err0=0 err1=0 des0312=00/00 app_age=76s lifecycle=ACTIVE hs_now= | 
+TRY m4 A catch=ok clean0=y clean1=y both=y storm=n chk_fail=0 21:49:42
+  VERDICT m4 ok first_part_up=614.09 now=614.18 got=[ch0 ch1 ch2 ch3 ]
+
+#### 시작 5 (A) (21:49:42)
+  opts: options max9296 firmware=v4l-ap1302-ar0234-450c.fw csi_rate=10 fsync_mode=2 trig_nolimit=1 xov=0331=A0
+[12:49:50] stop rc=0 took=7s active=inactive apps=[]
+  catch launched
+  start rc=0
+  준비 대기 36s
+  REG des1 0331=0xa0 0320=0x2a des2 0331=0xa0 0320=0x2a xov=[0331=A0] xovlog=8 
+  지금 Q m5-a csi0=60.1 csi1=59.8 enc=119.9 isi0=30.0 isi1=30.0  err0=0 err1=0 des0312=00/00 app_age=69s lifecycle=ACTIVE hs_now= | 
+  지금 Q m5-b csi0=59.9 csi1=59.9 enc=120.2 isi0=30.1 isi1=30.1  err0=0 err1=0 des0312=00/00 app_age=76s lifecycle=ACTIVE hs_now= | 
+TRY m5 A catch=ok clean0=y clean1=y both=y storm=n chk_fail=0 21:51:47
+  VERDICT m5 ok first_part_up=739.92 now=740.00 got=[ch0 ch1 ch2 ch3 ]
+
+#### 시작 6 (A) (21:51:47)
+  opts: options max9296 firmware=v4l-ap1302-ar0234-450c.fw csi_rate=10 fsync_mode=2 trig_nolimit=1 xov=0331=A0
+[12:51:56] stop rc=0 took=7s active=inactive apps=[]
+  catch launched
+  start rc=0
+  준비 대기 36s
+  REG des1 0331=0xa0 0320=0x2a des2 0331=0xa0 0320=0x2a xov=[0331=A0] xovlog=8 
+  지금 Q m6-a csi0=60.1 csi1=60.1 enc=119.9 isi0=30.0 isi1=30.0  err0=0 err1=0 des0312=00/00 app_age=73s lifecycle=ACTIVE hs_now= | 
+  지금 Q m6-b csi0=60.0 csi1=60.0 enc=119.7 isi0=29.9 isi1=29.9  err0=0 err1=0 des0312=00/00 app_age=80s lifecycle=ACTIVE hs_now= | 
+TRY m6 A catch=ok clean0=y clean1=y both=y storm=n chk_fail=0 21:53:57
+  VERDICT m6 ok first_part_up=865.61 now=865.70 got=[ch0 ch1 ch2 ch3 ]
+
+#### 시작 7 (A) (21:53:57)
+  opts: options max9296 firmware=v4l-ap1302-ar0234-450c.fw csi_rate=10 fsync_mode=2 trig_nolimit=1 xov=0331=A0
+[12:54:05] stop rc=0 took=8s active=inactive apps=[]
+  catch launched
+  start rc=0
+  준비 대기 48s
+  REG des1 0331=0xa0 0320=0x2a des2 0331=0xa0 0320=0x2a xov=[0331=A0] xovlog=8 
+  지금 Q m7-a csi0=60.1 csi1=60.1 enc=120.5 isi0=30.1 isi1=30.1  err0=0 err1=0 des0312=00/00 app_age=74s lifecycle=ACTIVE hs_now= | 
+  지금 Q m7-b csi0=59.8 csi1=59.8 enc=119.9 isi0=30.0 isi1=30.0  err0=0 err1=0 des0312=00/00 app_age=81s lifecycle=ACTIVE hs_now= | 
+TRY m7 A catch=ok clean0=y clean1=y both=y storm=n chk_fail=0 21:56:07
+  VERDICT m7 ok first_part_up=994.58 now=994.67 got=[ch0 ch1 ch2 ch3 ]
+
+#### 시작 8 (A) (21:56:07)
+  opts: options max9296 firmware=v4l-ap1302-ar0234-450c.fw csi_rate=10 fsync_mode=2 trig_nolimit=1 xov=0331=A0
+[12:56:16] stop rc=0 took=8s active=inactive apps=[]
+  catch launched
+  start rc=0
+  준비 대기 2s
+  REG des1 0331=0xa0 0320=0x2a des2 0331=0xa0 0320=0x2a xov=[0331=A0] xovlog=8 
+  지금 Q m8-a csi0=59.9 csi1=59.9 enc=119.3 isi0=29.8 isi1=29.8  err0=0 err1=0 des0312=00/00 app_age=81s lifecycle=ACTIVE hs_now= | 
+  지금 Q m8-b csi0=59.9 csi1=59.9 enc=120.1 isi0=29.8 isi1=29.8  err0=0 err1=0 des0312=00/00 app_age=88s lifecycle=ACTIVE hs_now= | 
+TRY m8 A catch=ok clean0=y clean1=y both=y storm=n chk_fail=0 21:58:24
+  VERDICT m8 ok first_part_up=1125.25 now=1125.33 got=[ch0 ch1 ch2 ch3 ]
+
+#### 시작 9 (A) (21:58:24)
+  opts: options max9296 firmware=v4l-ap1302-ar0234-450c.fw csi_rate=10 fsync_mode=2 trig_nolimit=1 xov=0331=A0
+[12:58:32] stop rc=0 took=7s active=inactive apps=[]
+  catch launched
+  start rc=0
+  준비 대기 13s
+  REG des1 0331=0xa0 0320=0x2a des2 0331=0xa0 0320=0x2a xov=[0331=A0] xovlog=8 
+  지금 Q m9-a csi0=59.9 csi1=59.9 enc=119.8 isi0=30.1 isi1=30.1  err0=0 err1=0 des0312=00/00 app_age=76s lifecycle=ACTIVE hs_now= | 
+  지금 Q m9-b csi0=59.8 csi1=60.1 enc=120.4 isi0=30.0 isi1=30.0  err0=0 err1=0 des0312=00/00 app_age=82s lifecycle=ACTIVE hs_now= | 
+TRY m9 A catch=ok clean0=y clean1=y both=y storm=n chk_fail=0 22:00:36
+  VERDICT m9 ok first_part_up=1262.33 now=1262.43 got=[ch0 ch1 ch2 ch3 ]
+
+#### 시작 10 (A) (22:00:36)
+  opts: options max9296 firmware=v4l-ap1302-ar0234-450c.fw csi_rate=10 fsync_mode=2 trig_nolimit=1 xov=0331=A0
+[13:00:44] stop rc=0 took=7s active=inactive apps=[]
+  catch launched
+  start rc=0
+  준비 대기 25s
+  REG des1 0331=0xa0 0320=0x2a des2 0331=0xa0 0320=0x2a xov=[0331=A0] xovlog=8 
+  지금 Q m10-a csi0=60.1 csi1=60.1 enc=119.9 isi0=30.0 isi1=30.0  err0=0 err1=0 des0312=00/00 app_age=74s lifecycle=ACTIVE hs_now= | 
+  지금 Q m10-b csi0=59.9 csi1=59.9 enc=119.5 isi0=30.1 isi1=30.1  err0=0 err1=0 des0312=00/00 app_age=81s lifecycle=ACTIVE hs_now= | 
+TRY m10 A catch=ok clean0=y clean1=y both=y storm=n chk_fail=0 22:02:47
+  VERDICT m10 ok first_part_up=1393.70 now=1393.79 got=[ch0 ch1 ch2 ch3 ]
+
+#### 시작 11 (A) (22:02:47)
+  opts: options max9296 firmware=v4l-ap1302-ar0234-450c.fw csi_rate=10 fsync_mode=2 trig_nolimit=1 xov=0331=A0
+[13:02:55] stop rc=0 took=7s active=inactive apps=[]
+  catch launched
+  start rc=0
+  준비 대기 37s
+  REG des1 0331=0xa0 0320=0x2a des2 0331=0xa0 0320=0x2a xov=[0331=A0] xovlog=8 
+  지금 Q m11-a csi0=60.1 csi1=60.1 enc=119.8 isi0=30.1 isi1=30.1  err0=0 err1=0 des0312=00/00 app_age=70s lifecycle=ACTIVE hs_now= | 
+  지금 Q m11-b csi0=59.9 csi1=60.2 enc=120.1 isi0=30.1 isi1=30.1  err0=0 err1=0 des0312=00/00 app_age=77s lifecycle=ACTIVE hs_now= | 
+TRY m11 A catch=ok clean0=y clean1=y both=y storm=n chk_fail=0 22:04:54
+  VERDICT m11 ok first_part_up=1525.24 now=1525.33 got=[ch0 ch1 ch2 ch3 ]
+
+#### 시작 12 (A) (22:04:54)
+  opts: options max9296 firmware=v4l-ap1302-ar0234-450c.fw csi_rate=10 fsync_mode=2 trig_nolimit=1 xov=0331=A0
+[13:05:02] stop rc=0 took=7s active=inactive apps=[]
+  catch launched
+  start rc=0
+  준비 대기 1s
+  REG des1 0331=0xa0 0320=0x2a des2 0331=0xa0 0320=0x2a xov=[0331=A0] xovlog=8 
+  지금 Q m12-a csi0=60.1 csi1=60.1 enc=120.7 isi0=30.1 isi1=30.1  err0=0 err1=0 des0312=00/00 app_age=97s lifecycle=ACTIVE hs_now= | 
+  지금 Q m12-b csi0=59.9 csi1=59.9 enc=120.3 isi0=29.8 isi1=29.8  err0=0 err1=0 des0312=00/00 app_age=104s lifecycle=ACTIVE hs_now= | 
+TRY m12 A catch=ok clean0=y clean1=y both=y storm=n chk_fail=0 22:07:28
+  VERDICT m12 ok first_part_up=1652.42 now=1652.51 got=[ch0 ch1 ch2 ch3 ]
+
+#### 시작 13 (A) (22:07:28)
+  opts: options max9296 firmware=v4l-ap1302-ar0234-450c.fw csi_rate=10 fsync_mode=2 trig_nolimit=1 xov=0331=A0
+[13:07:36] stop rc=0 took=7s active=inactive apps=[]
+  catch launched
+  start rc=0
+  준비 대기 37s
+  REG des1 0331=0xa0 0320=0x2a des2 0331=0xa0 0320=0x2a xov=[0331=A0] xovlog=8 
+  지금 Q m13-a csi0=59.9 csi1=59.9 enc=119.5 isi0=29.8 isi1=29.8  err0=0 err1=0 des0312=00/00 app_age=70s lifecycle=ACTIVE hs_now= | 
+  지금 Q m13-b csi0=60.0 csi1=59.7 enc=119.7 isi0=30.0 isi1=30.0  err0=0 err1=0 des0312=00/00 app_age=77s lifecycle=ACTIVE hs_now= | 
+TRY m13 A catch=ok clean0=y clean1=y both=y storm=n chk_fail=0 22:09:34
+  VERDICT m13 ok first_part_up=1806.41 now=1806.50 got=[ch0 ch1 ch2 ch3 ]
+
+#### 시작 14 (A) (22:09:34)
+  opts: options max9296 firmware=v4l-ap1302-ar0234-450c.fw csi_rate=10 fsync_mode=2 trig_nolimit=1 xov=0331=A0
+[13:09:43] stop rc=0 took=8s active=inactive apps=[]
+  catch launched
+  start rc=0
+  준비 대기 14s
+  REG des1 0331=0xa0 0320=0x2a des2 0331=0xa0 0320=0x2a xov=[0331=A0] xovlog=8 
+  지금 Q m14-a csi0=60.1 csi1=60.1 enc=120.2 isi0=30.1 isi1=30.1  err0=0 err1=0 des0312=00/00 app_age=67s lifecycle=ACTIVE hs_now= | 
+  지금 Q m14-b csi0=60.3 csi1=60.1 enc=120.2 isi0=30.0 isi1=30.0  err0=0 err1=0 des0312=00/00 app_age=73s lifecycle=ACTIVE hs_now= | 
+TRY m14 A catch=ok clean0=y clean1=y both=y storm=n chk_fail=0 22:11:37
+  VERDICT m14 ok first_part_up=1932.71 now=1932.81 got=[ch0 ch1 ch2 ch3 ]
+
+#### 시작 15 (A) (22:11:37)
+  opts: options max9296 firmware=v4l-ap1302-ar0234-450c.fw csi_rate=10 fsync_mode=2 trig_nolimit=1 xov=0331=A0
+[13:11:45] stop rc=0 took=7s active=inactive apps=[]
+  catch launched
+  start rc=0
+  준비 대기 37s
+  REG des1 0331=0xa0 0320=0x2a des2 0331=0xa0 0320=0x2a xov=[0331=A0] xovlog=8 
+  지금 Q m15-a csi0=60.1 csi1=60.1 enc=120.3 isi0=30.1 isi1=30.1  err0=0 err1=0 des0312=00/00 app_age=70s lifecycle=ACTIVE hs_now= | 
+  지금 Q m15-b csi0=59.9 csi1=60.1 enc=120.3 isi0=29.8 isi1=29.8  err0=0 err1=0 des0312=00/00 app_age=77s lifecycle=ACTIVE hs_now= | 
+TRY m15 A catch=ok clean0=y clean1=y both=y storm=n chk_fail=0 22:13:44
+  VERDICT m15 ok first_part_up=2054.97 now=2055.06 got=[ch0 ch1 ch2 ch3 ]
+
+#### 시작 16 (A) (22:13:44)
+  opts: options max9296 firmware=v4l-ap1302-ar0234-450c.fw csi_rate=10 fsync_mode=2 trig_nolimit=1 xov=0331=A0
+[13:13:52] stop rc=0 took=7s active=inactive apps=[]
+  catch launched
+  start rc=0
+  준비 대기 37s
+  REG des1 0331=0xa0 0320=0x2a des2 0331=0xa0 0320=0x2a xov=[0331=A0] xovlog=8 
+  지금 Q m16-a csi0=60.1 csi1=60.1 enc=120.2 isi0=30.1 isi1=30.1  err0=0 err1=0 des0312=00/00 app_age=70s lifecycle=ACTIVE hs_now= | 
+  지금 Q m16-b csi0=60.2 csi1=60.2 enc=120.6 isi0=30.1 isi1=30.1  err0=0 err1=0 des0312=00/00 app_age=77s lifecycle=ACTIVE hs_now= | 
+TRY m16 A catch=ok clean0=y clean1=y both=y storm=n chk_fail=0 22:15:51
+  VERDICT m16 ok first_part_up=2182.19 now=2182.27 got=[ch0 ch1 ch2 ch3 ]
+RESULT m6t A: n=16 both_clean=16 storm=0 | F: n=0 both_clean=0 storm=0
+  opts: options max9296 firmware=v4l-ap1302-ar0234-450c.fw csi_rate=10 fsync_mode=2 trig_nolimit=1 xov=0331=A0
+
+  시험 앱 해시: e81af17f50a6c333 47028722e6d4207e 
+  CLK fix cpus=0 1 2 3 gov=ondemand min=1600000 max=1600000 cur=1600000
+
+### 기존 모드 6개, 사양 안 구성 + 시작부터 0x0331=0xA0(xov), A1, H.265 2048, 자동 노출 시드 10000, 추적 240초·오류 허용 (22:15:52)
+
+#### M6H30 · EN=1111 · 1280x720 30fps · 노출 10000us ae=true · 앱 47028722e6d4207e (22:15:52)
+  CLKREC M6H30-a tis=1200000 88468 1600000 50082 1800000 85641 temp=60000 cool=0 dram=1000000000
+  CLKREC M6H30-b tis=1200000 88468 1600000 87238 1800000 85641 temp=59000 cool=0 dram=1000000000
+    ISP: 30.0 fps 30.0 fps 30.0 fps 30.0 fps 30.0 fps 30.0 fps 
+    #CPU soak1 61s 4코어=100% | 보드 바쁨 16.6% (user 7.0 · system 8.4 · irq 0.8 · softirq 0.4 · 입출력 대기 0.9 · nice 0.0) | 코어별 16 17 17 16 | gstApp 5.0% | 설정 [1280,720,30] | 상위: gstApp 5.0% · chk_cam_operate 0.5(+자식:3.5)% �
+    #CPU soak2 61s 4코어=100% | 보드 바쁨 16.7% (user 7.3 · system 8.2 · irq 0.8 · softirq 0.4 · 입출력 대기 0.9 · nice 0.0) | 코어별 17 16 16 17 | gstApp 5.0% | 설정 [1280,720,30] | 상위: gstApp 5.0% · chk_cam_operate 0.5(+자식:3.5)% �
+    ERRTS age=215s Q ts215 csi0=60.3 csi1=60.3 enc=119.4 isi0=30.2 isi1=30.2  err0=0 err1=0 des0312=00/00 app_age=220s lifecycle=ACTIVE  
+    FSYNC 펄스 30.00/s (2307 개 / 76.9 초)
+    LINK 매개변수firmware=[v4l-ap1302-ar0234-450c.fw] 매개변수csi_rate=10 역직렬화기0320=2a/2a 적재=[1:v4l-ap1302-ar0234-450c.fw 2:v4l-ap1302-ar0234-450c.fw]
+    #IRQ20 인코더 120.0/s 변환(G2D) 180.1/s
+    소스 csi0: 받음 7201 건너뜀 0 (240030859 us)
+    소스 csi1: 받음 7201 건너뜀 0 (240030859 us)
+    ch1 videorate in=7200 out=7200 drop=1 dup=1
+    ch0 videorate in=7200 out=7200 drop=1 dup=1
+    ch3 videorate in=7200 out=7200 drop=1 dup=1
+    ch2 videorate in=7200 out=7200 drop=1 dup=1
+  RESULT fps=30 1280x720 EN=1111 up=y 시도=1 22:22:02
+
+#### M6F15 · EN=1111 · 1920x1080 15fps · 노출 10000us ae=true · 앱 47028722e6d4207e (22:22:04)
+  CLKREC M6F15-a tis=1200000 88468 1600000 87266 1800000 85641 temp=59000 cool=0 dram=1000000000
+  CLKREC M6F15-b tis=1200000 88468 1600000 123484 1800000 85641 temp=59000 cool=0 dram=1000000000
+    ISP: 15.0 fps 15.0 fps 15.0 fps 15.0 fps 14.9 fps 15.0 fps 
+    #CPU soak1 61s 4코어=100% | 보드 바쁨 14.9% (user 6.0 · system 7.8 · irq 0.7 · softirq 0.4 · 입출력 대기 2.8 · nice 0.0) | 코어별 15 15 15 15 | gstApp 3.1% | 설정 [1920,1080,15] | 상위: chk_cam_operate 0.5(+자식:3.5)% · gstApp 3.1% 
+    #CPU soak2 61s 4코어=100% | 보드 바쁨 14.4% (user 5.8 · system 7.5 · irq 0.7 · softirq 0.4 · 입출력 대기 1.9 · nice 0.0) | 코어별 15 14 14 15 | gstApp 3.1% | 설정 [1920,1080,15] | 상위: chk_cam_operate 0.5(+자식:3.3)% · gstApp 3.1% 
+    ERRTS age=210s Q ts210 csi0=30.2 csi1=30.2 enc=59.7 isi0=15.3 isi1=15.3  err0=0 err1=0 des0312=00/00 app_age=214s lifecycle=ACTIVE  
+    FSYNC 펄스 15.00/s (1150 개 / 76.7 초)
+    LINK 매개변수firmware=[v4l-ap1302-ar0234-450c.fw] 매개변수csi_rate=10 역직렬화기0320=2a/2a 적재=[1:v4l-ap1302-ar0234-450c.fw 2:v4l-ap1302-ar0234-450c.fw]
+    #IRQ20 인코더 60.0/s 변환(G2D) 90.0/s
+    소스 csi1: 받음 3601 건너뜀 0 (240064138 us)
+    소스 csi0: 받음 3601 건너뜀 0 (240064404 us)
+    ch2 videorate in=3601 out=3600 drop=1 dup=0
+    ch3 videorate in=3601 out=3600 drop=1 dup=0
+    ch0 videorate in=3601 out=3600 drop=1 dup=0
+    ch1 videorate in=3601 out=3600 drop=1 dup=0
+  RESULT fps=15 1920x1080 EN=1111 up=y 시도=1 22:28:04
+
+#### M6F30 · EN=1111 · 1920x1080 30fps · 노출 10000us ae=true · 앱 47028722e6d4207e (22:28:07)
+  CLKREC M6F30-a tis=1200000 88468 1600000 123512 1800000 85641 temp=59000 cool=0 dram=1000000000
+  CLKREC M6F30-b tis=1200000 88468 1600000 160084 1800000 85641 temp=61000 cool=0 dram=1000000000
+    ISP: 30.0 fps 30.0 fps 30.0 fps 30.0 fps 30.0 fps 30.0 fps 
+    #CPU soak1 61s 4코어=100% | 보드 바쁨 18.5% (user 7.8 · system 9.3 · irq 0.9 · softirq 0.5 · 입출력 대기 1.1 · nice 0.0) | 코어별 19 19 18 19 | gstApp 5.7% | 설정 [1920,1080,30] | 상위: gstApp 5.7% · chk_cam_operate 0.6(+자식:3.9)% 
+    #CPU soak2 61s 4코어=100% | 보드 바쁨 19.0% (user 8.3 · system 9.3 · irq 0.9 · softirq 0.5 · 입출력 대기 1.1 · nice 0.0) | 코어별 19 19 19 19 | gstApp 5.6% | 설정 [1920,1080,30] | 상위: gstApp 5.6% · chk_cam_operate 0.6(+자식:3.8)% 
+    ERRTS age=213s Q ts213 csi0=60.0 csi1=60.0 enc=120.6 isi0=30.2 isi1=30.2  err0=0 err1=0 des0312=00/00 app_age=218s lifecycle=ACTIVE  
+    FSYNC 펄스 30.00/s (2313 개 / 77.1 초)
+    LINK 매개변수firmware=[v4l-ap1302-ar0234-450c.fw] 매개변수csi_rate=10 역직렬화기0320=2a/2a 적재=[1:v4l-ap1302-ar0234-450c.fw 2:v4l-ap1302-ar0234-450c.fw]
+    #IRQ20 인코더 120.2/s 변환(G2D) 179.2/s
+    소스 csi0: 받음 7200 건너뜀 0 (240030824 us)
+    소스 csi1: 받음 7200 건너뜀 0 (240031609 us)
+    ch0 videorate in=7199 out=7200 drop=1 dup=2
+    ch2 videorate in=7197 out=7200 drop=0 dup=3
+    ch3 videorate in=7197 out=7200 drop=0 dup=3
+    ch1 videorate in=7199 out=7200 drop=1 dup=2
+  RESULT fps=30 1920x1080 EN=1111 up=y 시도=1 22:34:10
+
+#### M6H60 · EN=1111 · 1280x720 60fps · 노출 10000us ae=true · 앱 47028722e6d4207e (22:34:13)
+  CLKREC M6H60-a tis=1200000 88468 1600000 160116 1800000 85641 temp=61000 cool=0 dram=1000000000
+  CLKREC M6H60-b tis=1200000 88468 1600000 196758 1800000 85641 temp=62000 cool=0 dram=1000000000
+    ISP: 60.3 fps 59.8 fps 60.0 fps 60.1 fps 60.1 fps 60.2 fps 
+    #CPU soak1 61s 4코어=100% | 보드 바쁨 22.5% (user 10.8 · system 10.1 · irq 1.1 · softirq 0.5 · 입출력 대기 1.5 · nice 0.0) | 코어별 23 23 22 22 | gstApp 9.1% | 설정 [1280,720,60] | 상위: gstApp 9.1% · chk_cam_operate 0.5(+자식:3.6)%
+    #CPU soak2 61s 4코어=100% | 보드 바쁨 22.4% (user 10.6 · system 10.2 · irq 1.1 · softirq 0.5 · 입출력 대기 1.0 · nice 0.0) | 코어별 23 23 22 23 | gstApp 9.1% | 설정 [1280,720,60] | 상위: gstApp 9.1% · chk_cam_operate 0.6(+자식:3.7)%
+    ERRTS age=213s Q ts213 csi0=119.9 csi1=119.9 enc=239.7 isi0=59.9 isi1=59.9  err0=0 err1=0 des0312=00/00 app_age=217s lifecycle=ACTIVE  
+    FSYNC 펄스 60.01/s (4634 개 / 77.2 초)
+    LINK 매개변수firmware=[v4l-ap1302-ar0234-450c.fw] 매개변수csi_rate=10 역직렬화기0320=2a/2a 적재=[1:v4l-ap1302-ar0234-450c.fw 2:v4l-ap1302-ar0234-450c.fw]
+    #IRQ20 인코더 240.2/s 변환(G2D) 360.4/s
+    소스 csi1: 받음 14397 건너뜀 4 (240005801 us)
+    소스 csi0: 받음 14399 건너뜀 2 (240005659 us)
+    ch2 videorate in=14396 out=14400 drop=1 dup=5
+    ch1 videorate in=14398 out=14400 drop=1 dup=3
+    ch0 videorate in=14398 out=14400 drop=1 dup=3
+    ch3 videorate in=14396 out=14400 drop=1 dup=5
+  RESULT fps=60 1280x720 EN=1111 up=y 시도=1 22:40:17
+
+#### M6S60 · EN=1111 · 640x360 60fps · 노출 10000us ae=true · 앱 47028722e6d4207e (22:40:19)
+  CLKREC M6S60-a tis=1200000 88468 1600000 196791 1800000 85641 temp=62000 cool=0 dram=1000000000
+  CLKREC M6S60-b tis=1200000 88468 1600000 237765 1800000 85641 temp=59000 cool=0 dram=1000000000
+    ISP: 59.7 fps 60.0 fps 60.1 fps 60.1 fps 60.0 fps 60.0 fps 
+    #CPU soak1 61s 4코어=100% | 보드 바쁨 20.4% (user 9.7 · system 9.4 · irq 0.9 · softirq 0.4 · 입출력 대기 1.1 · nice 0.0) | 코어별 21 20 20 20 | gstApp 8.1% | 설정 [640,360,60] | 상위: gstApp 8.1% · chk_cam_operate 0.5(+자식:3.6)% ·
+    #CPU soak2 61s 4코어=100% | 보드 바쁨 20.2% (user 9.7 · system 9.2 · irq 0.9 · softirq 0.4 · 입출력 대기 1.0 · nice 0.0) | 코어별 21 20 19 21 | gstApp 8.1% | 설정 [640,360,60] | 상위: gstApp 8.1% · chk_cam_operate 0.5(+자식:3.6)% ·
+    ERRTS age=219s Q ts219 csi0=120.0 csi1=120.0 enc=240.0 isi0=60.0 isi1=60.0  err0=0 err1=0 des0312=00/00 app_age=224s lifecycle=ACTIVE  
+    FSYNC 펄스 60.00/s (4617 개 / 76.9 초)
+    LINK 매개변수firmware=[v4l-ap1302-ar0234-450c.fw] 매개변수csi_rate=10 역직렬화기0320=2a/2a 적재=[1:v4l-ap1302-ar0234-450c.fw 2:v4l-ap1302-ar0234-450c.fw]
+    #IRQ20 인코더 240.1/s 변환(G2D) 360.9/s
+    소스 csi1: 받음 14401 건너뜀 0 (240007027 us)
+    소스 csi0: 받음 14401 건너뜀 0 (240007115 us)
+    ch3 videorate in=14401 out=14400 drop=23 dup=22
+    ch0 videorate in=14401 out=14400 drop=22 dup=21
+    ch2 videorate in=14401 out=14400 drop=23 dup=22
+    ch1 videorate in=14401 out=14400 drop=22 dup=21
+  RESULT fps=60 640x360 EN=1111 up=y 시도=1 22:47:07
+
+#### M6Q120 · EN=1111 · 640x360 120fps · 노출 10000us ae=true · 앱 47028722e6d4207e (22:47:09)
+  CLKREC M6Q120-a tis=1200000 88468 1600000 237797 1800000 85641 temp=59000 cool=0 dram=1000000000
+  CLKREC M6Q120-b tis=1200000 88468 1600000 278097 1800000 85641 temp=60000 cool=0 dram=1000000000
+    ISP: 119.7 fps 120.0 fps 119.7 fps 119.6 fps 120.3 fps 119.3 fps 
+    #CPU soak1 61s 4코어=100% | 보드 바쁨 29.4% (user 15.7 · system 12.0 · irq 1.3 · softirq 0.5 · 입출력 대기 0.7 · nice 0.0) | 코어별 30 29 29 29 | gstApp 15.4% | 설정 [640,360,120] | 상위: gstApp 15.4% · chk_cam_operate 0.6(+자식:3.9
+    #CPU soak2 61s 4코어=100% | 보드 바쁨 29.1% (user 15.5 · system 11.8 · irq 1.3 · softirq 0.5 · 입출력 대기 0.7 · nice 0.0) | 코어별 29 29 29 30 | gstApp 15.3% | 설정 [640,360,120] | 상위: gstApp 15.3% · chk_cam_operate 0.6(+자식:3.9
+    ERRTS age=212s Q ts212 csi0=240.6 csi1=240.6 enc=480.8 isi0=120.3 isi1=120.3  err0=0 err1=0 des0312=00/00 app_age=217s lifecycle=ACTIVE  
+    FSYNC 펄스 120.01/s (9266 개 / 77.2 초)
+    LINK 매개변수firmware=[v4l-ap1302-ar0234-450c.fw] 매개변수csi_rate=10 역직렬화기0320=2a/2a 적재=[1:v4l-ap1302-ar0234-450c.fw 2:v4l-ap1302-ar0234-450c.fw]
+    #IRQ20 인코더 480.2/s 변환(G2D) 720.1/s
+    소스 csi0: 받음 28778 건너뜀 23 (240007042 us)
+    소스 csi1: 받음 28781 건너뜀 20 (240008015 us)
+    ch0 videorate in=28777 out=28800 drop=24 dup=47
+    ch2 videorate in=28780 out=28800 drop=20 dup=40
+    ch1 videorate in=28777 out=28800 drop=24 dup=47
+    ch3 videorate in=28780 out=28800 drop=20 dup=40
+  RESULT fps=120 640x360 EN=1111 up=y 시도=1 22:53:50
+    ISP m6-z @13:53:53 up=4524s fw_param=[v4l-ap1302-ar0234-450c.fw] gstApp=[374820]
+      i2c-2 0x11: 출력 640x360 · ISP 출력 242프레임/2.02s = 120.1 fps · MIPI 448.0 Mbps/lane (목표 R0x6034=450.0) · HINF 112.0 MHz · 한 줄 6.80 us · 프레임 판독 7344 us · 전체 주기 8422 us(= 118.7 fps) · MAX_FPS 120.0 · ERROR 0x0000
+      i2c-2 0x12: 출력 640x360 · ISP 출력 242프레임/2.02s = 120.1 fps · MIPI 448.0 Mbps/lane (목표 R0x6034=450.0) · HINF 112.0 MHz · 한 줄 6.80 us · 프레임 판독 7344 us · 전체 주기 8325 us(= 120.1 fps) · MAX_FPS 120.0 · ERROR 0x0000
+      i2c-2 0x3c: 출력 640x360 · ISP 출력 242프레임/2.02s = 120.1 fps · MIPI 448.0 Mbps/lane (목표 R0x6034=450.0) · HINF 112.0 MHz · 한 줄 6.80 us · 프레임 판독 7344 us · 전체 주기 8337 us(= 119.9 fps) · MAX_FPS 120.0 · ERROR 0x0000
+      i2c-1 0x11: 출력 640x360 · ISP 출력 242프레임/2.02s = 120.0 fps · MIPI 448.0 Mbps/lane (목표 R0x6034=450.0) · HINF 112.0 MHz · 한 줄 6.80 us · 프레임 판독 7344 us · 전체 주기 8333 us(= 120.0 fps) · MAX_FPS 120.0 · ERROR 0x0000
+      i2c-1 0x12: 출력 640x360 · ISP 출력 242프레임/2.02s = 120.1 fps · MIPI 448.0 Mbps/lane (목표 R0x6034=450.0) · HINF 112.0 MHz · 한 줄 6.80 us · 프레임 판독 7344 us · 전체 주기 8335 us(= 120.0 fps) · MAX_FPS 120.0 · ERROR 0x0000
+      i2c-1 0x3c: 출력 640x360 · ISP 출력 242프레임/2.02s = 120.1 fps · MIPI 448.0 Mbps/lane (목표 R0x6034=450.0) · HINF 112.0 MHz · 한 줄 6.80 us · 프레임 판독 7344 us · 전체 주기 8308 us(= 120.4 fps) · MAX_FPS 120.0 · ERROR 0x0000
+  앱 로그 2026-12-11 13:42:22.905 gstApp[notice] [GST][videoBin.cpp:1043] csi1 A1 prototype: camera YUY2 labelled RGB16, G2D batch copies without colour conversion
+  앱 로그 2026-12-11 13:48:35.739 gstApp[notice] [GST][videoBin.cpp:1043] csi1 A1 prototype: camera YUY2 labelled RGB16, G2D batch copies without colour conversion
+  앱 로그 2026-12-11 13:49:13.340 gstApp[notice] [GST][videoBin.cpp:1043] csi0 A1 prototype: camera YUY2 labelled RGB16, G2D batch copies without colour conversion
+  앱 로그 2026-12-11 13:49:13.391 gstApp[notice] [GST][videoBin.cpp:1043] csi1 A1 prototype: camera YUY2 labelled RGB16, G2D batch copies without colour conversion
+  설정 내림 cfg: {"w":1920,"h":1080,"fps":30,"en":[true,true,true,true],"exp":[8000,8000],"ae":[false,false,false,false]} sha=1ae7f44cc4acf160
+  CLK free cpus=0 1 2 3 gov=ondemand min=1200000 max=1800000 cur=1600000
+  opts: options max9296 firmware=v4l-ap1302-ar0234-450c.fw csi_rate=10 fsync_mode=2 trig_nolimit=1
+
+### 걷어내기 (22:54:10)
+  RESULT restore ok=y boot=4a834904
+  걷어낸 뒤 펌웨어 v4l-ap1302-ar0234.fw v4l-ap1302-ar0234.fw.mipi500 v4l-ap1302-ar0234.fw.orig alsa-base.conf blacklist-ath_pci.conf blacklist-firewire.conf blacklist-framebuffer.conf blacklist-modem.conf blacklist-oss.conf blacklist-rare-network.conf blacklist.conf cfg80211.conf iim42652-manual.conf iwlwifi.conf 
+  RESULT z ok=y boot=4a834904
+  CLK final min=1200000 max=1800000 drv=2.12 file=12f4a5fe0d812b85 opt=[] boot=4a834904
+M6T 끝 2026-12-11 23:05:17

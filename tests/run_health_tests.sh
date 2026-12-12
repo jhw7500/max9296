@@ -5,6 +5,7 @@ cd "$(dirname "$0")/.."
 bash tests/run_360p_policy_test.sh
 bash tests/run_exposure_policy_test.sh
 bash tests/run_fsync_grid_test.sh
+bash tests/run_csi_rate_test.sh
 python3 tests/max9296_exposure_replay_binding_test.py
 python3 tests/max9296_exposure_failure_test.py
 python3 tests/max9296_cold_init_epoch_test.py

@@ -1,0 +1,45 @@
+### .4 시험 구성 올리기 시작 2026-12-11 21:37:37 KST
+## 1) 사전 확인(읽기만) (21:37:37)
+  boot=507c3952 pkg=1.0.0.11 lifecycle=ACTIVE 재부팅키=true
+  dt isi=[fsl,imx8mp-isi fsl,imx8mn-isi ] csi클럭=266000000 ISI드라이버=mxc-isi
+  max9296 적재=2.12 파일=12f4a5fe0d812b85 옵션=[] 외부ISI=
+  앱 파일=a2fcf3b4bda903d0 실행 중=a2fcf3b4bda903d0 복구 스크립트=734dc8be19312753
+  설정=[15,"h265",5000,20000,[2048,1024],[false,true,false,true]] sha=85e3e9c3a93fa5fc 최근 2분 mp4=[ch1 ch3 ]
+  p1: evk=10b46b0c6f912f52 evk-test=10b46b0c6f912f52 보관= 여유KB=53962
+## 2) 파일 복사 (21:37:40)
+  복사 확인: dtb=03f872af2de80b88 isi=ec5a4aaf48ec563f ko=84deb27ffd8aa1a6 app=a2fcf3b4bda903d0 fw=6d7a471e26f9ab5d
+## 3) 재부팅 키 끔 → 서비스 정지 → 외부 ISI 모듈 시험 적재 (21:37:45)
+    original saved: 018154af5a7288e3
+    file_check_reboot now: false sha=8b8391589f3db7c6 (original 018154af5a7288e3)
+[12:37:52] stop rc=0 took=5s active=inactive apps=[]
+  insmod rc=0
+    taint=5120 refcnt=0 srcversion=A2CD7A395E317B150ACC7B3
+  rmmod rc=0
+    내린 뒤 drv mxc-isi-ext: 없음 · 내장 mxc-isi: [32e00000.isi 32e02000.isi ] isi-capture: [32e00000.isi:cap_device 32e02000.isi:cap_device ]
+## 4) 보관 + 설치 (21:37:53)
+  backup: ko=12f4a5fe0d812b85 app=a2fcf3b4bda903d0 edgeconf=85e3e9c3a93fa5fc | 설정 {"w":1920,"h":1080,"fps":15,"en":[false,true,false,true],"exp":[5000,20000],"ae":[true,true,true,true]}
+  외부 ISI 설치=ec5a4aaf48ec563f alias 줄=6 fw=6d7a471e26f9ab5d
+  installed: ko=84deb27ffd8aa1a6 version=2.12-fhdtest6 srcversion=07F7F21CDD0E6542B26F72D app=a2fcf3b4bda903d0
+  opts: options max9296 firmware=v4l-ap1302-ar0234-450c.fw csi_rate=10 fsync_mode=2 trig_nolimit=1
+  patched: file=8d9c95d02c5503dc backup=734dc8be19312753
+  cfg: {"w":1920,"h":1080,"fps":30,"en":[true,true,true,true],"exp":[8000,8000],"ae":[false,false,false,false]} sha=1ae7f44cc4acf160
+  encset: [bps,qp_min,qp_max]=[[1024,0,0]] fps=30 sha=71b7d88f0b351bdb 시험 전 보관=1ae7f44cc4acf160
+  codec: enc="h264" sha=51d1f0b2e3e2e629
+  설정: [1920,1080,30,"h264",8000,8000,1024,1024,[true,true,true,true]]
+## 5) 부팅 dtb 교체 (21:38:11)
+  p1 교체: evk=10b46b0c6f912f52 evk-test=03f872af2de80b88 보관=10b46b0c6f912f52
+  다시 읽음: p1: evk=10b46b0c6f912f52 evk-test=03f872af2de80b88 보관=10b46b0c6f912f52 여유KB=53898
+## 6) 재부팅 → 확인 (21:38:11)
+  재부팅 뒤 준비됨: boot 507c3952 → 0c5be977 (101초)
+  boot=0c5be977 pkg=1.0.0.11 lifecycle=ACTIVE 재부팅키=false
+  dt isi=[cantops,imx8mp-isi-ext cantops,imx8mn-isi-ext ] csi클럭=266000000 ISI드라이버=mxc-isi-ext
+  max9296 적재=2.12-fhdtest6 파일=84deb27ffd8aa1a6 옵션=[options max9296 firmware=v4l-ap1302-ar0234-450c.fw csi_rate=10 fsync_mode=2 trig_nolimit=1] 외부ISI=ec5a4aaf48ec563f
+  앱 파일=a2fcf3b4bda903d0 실행 중=a2fcf3b4bda903d0 복구 스크립트=8d9c95d02c5503dc
+  설정=[30,"h264",8000,8000,[1024,1024],[true,true,true,true]] sha=67195b6e1eaf32da 최근 2분 mp4=[]
+      i2c-2 0x11: 출력 1920x1080 · ISP 출력 60프레임/2.01s = 29.9 fps
+      i2c-2 0x12: 출력 1920x1080 · ISP 출력 60프레임/2.01s = 29.8 fps
+      i2c-1 0x11: 출력 1920x1080 · ISP 출력 61프레임/2.03s = 30.0 fps
+      i2c-1 0x12: 출력 1920x1080 · ISP 출력 61프레임/2.02s = 30.3 fps
+  Q up csi0=197545.3 csi1=197722.1 enc=0.0 isi0=0.0 isi1=0.0  err0=4959099 err1=21094408 des0312=00/00 app_age=89s lifecycle=ACTIVE hs_now= | csi2.1: FIFO Overflow Error: 21088607;csi2.0: FIFO Overflow Error: 4624658;csi2.0: CRC Error: 166624;
+RESULT install up=y boot=0c5be977
+ALLDONE 2026-12-11 21:40:17

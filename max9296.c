@@ -44,6 +44,7 @@
 
 #include "max9296_360p_policy.h"
 #include "max9296_fsync_grid.h"
+#include "max9296_csi_rate.h"
 #include "max9296_exposure_policy.h"
 #include "max9296_pair_health.h"
 
@@ -1736,6 +1737,10 @@ static int max9296_check_valid_mode(struct max9296_dev *sensor,
   return ret;
 }
 
+/* Deserializer CSI output rate (#126).  Module parameter, registered with the
+ * other module parameters further down (see csi_rate there). */
+static int csi_rate;
+
 static int max9296_load_regs(struct max9296_dev *sensor,
                              const struct max9296_mode_info *mode) {
   const struct reg_value *regs = mode->reg_data;
@@ -1757,9 +1762,32 @@ static int max9296_load_regs(struct max9296_dev *sensor,
   bool link_b_err = false;
   unsigned int shift = sensor->link_status.ch_shift;
   u32 slave_addr, reg_addr, reg_byte, val, val_byte, delay_ms;
+  int rate = csi_rate;
 
   printk(KERN_NOTICE "[%s:%d][%s:%d] %s", KEYWORD,
          sensor->i2c_client->adapter->nr, _FILE_, __LINE__, __FUNCTION__);
+
+  if (!max9296_csi_rate_supported(rate)) {
+    printk_once(KERN_WARNING
+                "[%s] csi_rate=%d is not supported (0 or 10), using the mode table",
+                KEYWORD, rate);
+    rate = MAX9296_CSI_RATE_TABLE;
+  }
+
+  if (rate != MAX9296_CSI_RATE_TABLE) {
+    bool writes_timing = false;
+
+    for (i = 0; i < mode->reg_data_size; ++i)
+      if (regs[i].slave_addr == 0x00 &&
+          regs[i].reg_addr == MAX9296_REG_DATA_LANE_HS_TIMING)
+        writes_timing = true;
+    if (max9296_csi_rate_for_table(rate, writes_timing) != rate) {
+      printk(KERN_NOTICE "[%s:%d] csi_rate=%d: this mode table does not write 0x%04x, using the mode table",
+             KEYWORD, sensor->i2c_client->adapter->nr, rate,
+             MAX9296_REG_DATA_LANE_HS_TIMING);
+      rate = MAX9296_CSI_RATE_TABLE;
+    }
+  }
 
   for (i = 0; i < mode->reg_data_size; ++i, ++regs) {
     slave_addr = regs->slave_addr;
@@ -1768,6 +1796,16 @@ static int max9296_load_regs(struct max9296_dev *sensor,
     val = regs->val;
     val_byte = regs->val_byte;
     delay_ms = regs->delay_ms;
+
+    if (slave_addr == 0x00) {
+      u32 table_val = val;
+
+      val = max9296_csi_rate_value(rate, reg_addr, val);
+      if (val != table_val)
+        printk(KERN_NOTICE "[%s:%d] csi_rate=%d: 0x%04x table 0x%02x -> 0x%02x",
+               KEYWORD, sensor->i2c_client->adapter->nr, rate, reg_addr,
+               table_val, val);
+    }
 
     ret = maxim_ops_i2c_write(sensor, slave_addr, reg_addr, val, reg_byte,
                               val_byte);
@@ -4698,6 +4736,19 @@ static bool trigger_no_skip = true;
 module_param(trigger_no_skip, bool, 0444);
 MODULE_PARM_DESC(trigger_no_skip,
                  "Write AP1302 trigger mismatch limits 0x6112/0x6116 to 0 for every mode (default: 1)");
+
+/* Deserializer CSI output rate (#126), mapping in max9296_csi_rate.h.
+ * Declared above max9296_load_regs(), which reads it.  0 (default): the mode
+ * table.  10: 1000 Mbps per lane with 0x0331 bits 7:4 = 1010 (0xA0 for the
+ * dual-channel table), only for a mode table that writes 0x0331; a table
+ * without that row keeps its own values.  Any other value is reported once
+ * and treated as 0.  Load-time only, so every table load of a binding sees the
+ * same value. */
+module_param(csi_rate, int, 0444);
+MODULE_PARM_DESC(csi_rate,
+                 "Deserializer CSI output rate: 0 = mode table (default), "
+                 "10 = 1000 Mbps/lane with 0x0331 = 0xA0, only for mode tables "
+                 "that write 0x0331");
 
 /* Rising FSYNC edges driven since the module loaded, all instances together.
  * Incremented under max9296_power_lock.  For measuring the real pulse rate. */

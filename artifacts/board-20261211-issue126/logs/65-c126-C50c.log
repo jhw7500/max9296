@@ -1,0 +1,35 @@
+### 실제 프레임 연속 측정 시작 2026-12-12 00:18:46 KST · 보드 .4 · fps: 50 · 인코더 설정: 2048 0 0 · 코덱: h265 · 띄울 앱: 47028722e6d4207e · 해상도: 1920x1080 · 켠 채널: 1111(4개)
+시작 상태: boot=e5991096 설정[fps,노출,bps,qp_min]=[50,10000,2048,0] 실행 사본=[50,10000,2048,0] 재부팅키=false 모듈=2.12 실행 파일=a2fcf3b4bda903d0 gstApp=[193855]
+wrapper: exec /root/camtest/fhd4/ga1/gstApp "$@" --v4l2-sync-trace-sec 240 --channel-sync-trace-sec 240
+## fps=50 노출 10000us  (00:18:50)
+[15:19:00] stop rc=0 took=9s active=inactive apps=[]
+cfg: {"w":1920,"h":1080,"fps":50,"en":[true,true,true,true],"exp":[10000,10000],"ae":[true,true,true,true]} sha=75a418e5a79af306
+encset: [bps,qp_min,qp_max]=[[2048,0,0]] fps=50 sha=75a418e5a79af306 시험 전 보관=1ae7f44cc4acf160
+codec: enc="h265" sha=75a418e5a79af306
+  start rc=0
+  ISP: 50.1 fps 50.0 fps 50.0 fps 50.0 fps 49.9 fps 50.1 fps 
+  Q up1 csi0=99.9 csi1=99.9 enc=200.2 isi0=50.0 isi1=50.0  err0=0 err1=0 des0312=00/00 app_age=84s lifecycle=ACTIVE hs_now= | 
+  boot=e5991096 설정[fps,노출,bps,qp_min]=[50,10000,2048,0] 실행 사본=[50,10000,2048,0] 재부팅키=false 모듈=2.12 실행 파일=c554ac69bf24b657 gstApp=[228602]
+  #APP pid=228602 시작=Fri Dec 11 15:20:33 2026 경과=89s
+  #IRQ1 32e00000.isi=50.0/s 32e02000.isi=50.0/s 32e40000.csi=100.0/s 32e50000.csi=100.0/s hantrodec=0.0/s hantrodec=0.0/s hx280enc=200.0/s 
+  #CPU soak1 62s 4코어=100% | 보드 바쁨 32.5% (user 13.7 · system 16.0 · irq 1.8 · softirq 1.0 · 입출력 대기 0.6 · nice 0.0) | 코어별 33 32 32 33 | gstApp 12.6% | 설정 [1920,1080,50] | 상위: gstApp 12.6% · chk_cam_operate 1.0(+자식:5.7)% · BG_Check_for_pi 0.3(+자식:3.0)% ·
+  #TEMP1 65 67 
+  #IRQ2 32e00000.isi=50.0/s 32e02000.isi=50.0/s 32e40000.csi=100.0/s 32e50000.csi=100.0/s hantrodec=0.0/s hantrodec=0.0/s hx280enc=200.0/s 
+  #CPU soak2 62s 4코어=100% | 보드 바쁨 32.9% (user 14.0 · system 16.2 · irq 1.8 · softirq 1.0 · 입출력 대기 0.6 · nice 0.0) | 코어별 34 33 32 34 | gstApp 12.5% | 설정 [1920,1080,50] | 상위: gstApp 12.5% · chk_cam_operate 1.0(+자식:6.1)% · BG_Check_for_pi 0.3(+자식:3.0)% ·
+  #TEMP2 65 68 
+  #FSYNC 2776.55 fsync_mode= trig_nolimit= csi_rate=10 firmware=v4l-ap1302-ar0234-450c.fw fsync_cnt= 
+  ERRTS age=225s Q ts225 csi0=99.7 csi1=99.7 enc=200.7 isi0=49.9 isi1=49.9  err0=0 err1=0 des0312=00/00 app_age=229s lifecycle=ACTIVE  
+  #FSYNC 2854.84 fsync_mode= trig_nolimit= csi_rate=10 firmware=v4l-ap1302-ar0234-450c.fw fsync_cnt= 
+  LINK 매개변수firmware=[v4l-ap1302-ar0234-450c.fw] 매개변수csi_rate=10 역직렬화기0320=2a/2a 적재=[1:v4l-ap1302-ar0234-450c.fw 2:v4l-ap1302-ar0234-450c.fw]
+  #AGE pid=228602 경과=282s 지금 pid=[228602] 실행=47028722e6d4207e
+  #IRQ20 인코더 200.2/s 변환(G2D) 300.4/s
+  소스 csi1: 받음 11925 건너뜀 63 (240020071 us)
+  소스 csi0: 받음 11930 건너뜀 58 (240021196 us)
+  ch0 videorate in=11929 out=12000 drop=1 dup=72
+  ch2 videorate in=11924 out=12000 drop=1 dup=77
+  ch3 videorate in=11924 out=12000 drop=1 dup=77
+  ch1 videorate in=11929 out=12000 drop=1 dup=72
+RESULT fps=50 1920x1080 EN=1111 up=y 시도=1 00:25:36
+실행 파일 원복: a2fcf3b4bda903d0 (시험 판 a2fcf3b4bda903d0)
+끝 상태: boot=e5991096 설정[fps,노출,bps,qp_min]=[50,10000,2048,0] 실행 사본=[50,10000,2048,0] 재부팅키=false 모듈=2.12 실행 파일=a2fcf3b4bda903d0 gstApp=[228602]
+ALLDONE 2026-12-12 00:25:40
