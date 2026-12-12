@@ -1,0 +1,17 @@
+#!/bin/bash
+# 호스트에서 돈다(분리 실행). max9296#126 보드 확인: 사양 안 구성 + #126 빌드(csi_rate=10) → 시작 12번 → A1 FHD 50 6점 → csi_rate 0·7 → 걷어내기·복원 — run-c126.sh
+set -u
+F=<pim-package>/.omc/research/fhd60-2026-12-09
+O=<pim-package>/.omc/research/284/gitlab-1.0.0.11/dot4
+JH="$HOME/.local/bin/jhw-control-host"
+SES=<session>
+[ -e "$O/65-c126.log" ] && { echo "CHAIN 중단: 측정 로그 65-c126.log 가 이미 있다"; exit 5; }
+[ "$(sha256sum "$F/drv126/max9296.ko" | cut -c1-16)" = 4e13555b8c0dc2ff ] || { echo "CHAIN 중단: drv126 모듈 해시가 다르다"; exit 7; }
+free_board() { h=$("$JH" board status pim 2>&1 | grep -o '"holders":\[[^]]*\]' | cut -c1-14); [ "$h" = '"holders":[]' ]; }
+free_board || { echo "CHAIN 중단: 보드 점유가 비어 있지 않다"; exit 4; }
+echo "CHAIN c126 시작 $(date '+%F %T')"
+"$JH" board with pim --mode exclusive --for 170m --session $SES \
+  --purpose "max9296#126 보드 확인: 사양 안 구성(450c·266MHz) + #126 빌드 csi_rate=10 → 시작 12번 → FHD 50 6점 → csi_rate 0·7 → 걷어내기·복원" \
+  -- env B_HOST=<board> env BKS=1211n N=12 TDTB=imx8mp-evk-isiext-c01-500-c01clk266.dtb DTB_TEST=03f872af2de80b88 bash "$F/run-c126.sh" > "$O/65-c126.log" 2>&1 < /dev/null
+echo "CHAIN c126 끝 rc=$? $(date '+%F %T')"
+grep -a -E '설치:|TRY c|RESULT|RATE|FSYNCP|ABORT|CLK final|폭주가|건너뛴다' "$O/65-c126.log" | cut -c1-240

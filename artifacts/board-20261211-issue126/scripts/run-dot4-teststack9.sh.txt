@@ -1,0 +1,166 @@
+#!/bin/bash
+# (teststack8 = teststack7 사본, 12-10 밤: FW·FW_SHA·FWSRC·CSI_RATE·CSICLK 도 환경 변수로 덮어쓸 수 있다. 기본값은 같다)
+# (teststack7 = teststack6 사본, 12-10: TDTB·DTB_TEST 를 환경 변수로 덮어쓸 수 있다. 기본값은 같다)
+# 호스트에서 돈다(보드 점유 래퍼 안에서, 분리 실행). 기준 보드 .4 에 .6 과 같은 시험 구성을 올리거나 걷어낸다(시험 전용, 사용자 승인 2026-12-04).
+#   install : 시험 dtb(부팅 파티션 mmcblk2p1 의 imx8mp-evk-test.dtb 자리)·외부 ISI 모듈·시험 max9296·펌웨어 580·시험 앱·복구 스크립트 패치를
+#             올리고 4채널 FHD 30fps(H.264, 1024 kbps, 노출 8000us)로 재부팅해 확인한다. 재부팅 키는 꺼 둔다.
+#             부팅 파티션의 imx8mp-evk.dtb 는 건드리지 않는다 — 안 뜨면 U-Boot 에서 `setenv fdtfile imx8mp-evk.dtb; boot` 로 원본 부팅.
+#   restore : 전부 보관본으로 되돌리고 재부팅해 확인한다.
+#   state   : 지금 상태(부팅 파티션은 읽기 전용으로 잠깐 마운트)
+# 환경: FWSRC = 펌웨어 580 사본(.6 에서 가져온 것)의 호스트 경로(install 에만 필요).
+set -u
+# 12-11: teststack9 = teststack8 복사. 드라이버 파일·해시·버전·추가 옵션을 환경으로 받는다(KOSRC·KO_TEST·KOVER·OPTXS). 기본은 max9296#126 빌드(출력 1000 제품 옵션 csi_rate, fsync 옵션 없음).
+# 12-08: 1.0.0.11 판. 시험 드라이버는 출하 2ef82e5 + 시험 옵션(2.12-fhdtest6), 앱은 제품 앱 그대로(시험 앱 없음).
+SCR=<scratch>
+R=<pim-package>
+L=$R/.omc/research/fhd-4ch-limit-2026-12-02
+G=$R/.omc/research/gstlaunch-direct-2026-11-27
+FWL=$R/.omc/research/ap1302-fw-speed-test-2026-12-02
+BX=$R/.omc/research/192/board-merged-2026-11-24/bx.sh
+FWSRC=${FWSRC:-$L/dtb/${FW:-v4l-ap1302-ar0234-580c.fw}}
+export B_HOST=<board>
+T=/root/camtest/fhd4; TF=/root/camtest/fwtest; BP=/root/boot; DEV=/dev/mmcblk2p1
+FW=${FW:-v4l-ap1302-ar0234-580c.fw}; TDTB=${TDTB:-imx8mp-evk-isiext-c01-500.dtb}; BDTB=imx8mp-evk-test.dtb; BKDTB=imx8mp-evk-test.dtb.orig-fhdtest
+DTB_ORIG=10b46b0c6f912f52; DTB_TEST=${DTB_TEST:-e1ff6add80b1f9ee}; ISI_SHA=ec5a4aaf48ec563f; KO_TEST=${KO_TEST:?KO_TEST}; KOSRC=${KOSRC:?KOSRC}; KOVER=${KOVER:?KOVER}; OPTXS=${OPTXS:--}; KO_ORIG=12f4a5fe0d812b85
+APP_TEST=a2fcf3b4bda903d0; APP_ORIG=a2fcf3b4bda903d0; FW_580=${FW_SHA:-410b231de9a33900}; CSI_RATE=${CSI_RATE:-12}; CSICLK=${CSICLK:-500000000}; HR_ORIG=734dc8be19312753; HR_TEST=8d9c95d02c5503dc
+OPTLINE="options max9296 firmware=$FW csi_rate=$CSI_RATE"; [ "$OPTXS" != - ] && OPTLINE="$OPTLINE $(echo "$OPTXS" | tr ';' ' ')"
+bx() { timeout "${BXT:-120}" "$BX" "$@"; }
+r() { BXT=${RT:-60} bx run "$1" 2>&1 | tr -d '\r'; }
+fh() { r "bash $T/r-fhd.sh $*"; }
+fx() { r "bash $TF/r-fwx.sh $*"; }
+fd() { r "bash $T/r-direct.sh $*"; }
+s16() { sha256sum "$1" 2>/dev/null | cut -c1-16; }
+die() { echo "ABORT: $*"; echo "ALLDONE ABORT $(date '+%F %T')"; exit 2; }
+bootid() { BXT=12 bx run 'cut -c1-8 /proc/sys/kernel/random/boot_id' 2>/dev/null | tr -d '\r'; }
+STATE_Q='K=$(uname -r); B=/sys/firmware/devicetree/base; p=$(pidof gstApp | cut -d" " -f1);
+echo "boot=$(cut -c1-8 /proc/sys/kernel/random/boot_id) pkg=$(dpkg-query -W -f="\${Version}" pim-mp) lifecycle=$(cam-recoveryctl status 2>/dev/null | jq -r .owner.lifecycle) 재부팅키=$(jq -c .ETC.file_check_reboot /root/shared_v/ord_vcm_conf.json)";
+echo "dt isi=[$(tr "\0" " " < $(find $B -name "isi@32e00000")/compatible)] csi클럭=$(od -An -tu4 --endian=big $(find $B -name "csi@32e40000")/assigned-clock-rates | tr -d " ") ISI드라이버=$(basename "$(readlink /sys/bus/platform/devices/32e00000.isi/driver 2>/dev/null)")";
+echo "max9296 적재=$(cat /sys/module/max9296/version 2>/dev/null) 파일=$(sha256sum /lib/modules/$K/kernel/drivers/media/i2c/max9296.ko | cut -c1-16) 옵션=[$(cat /etc/modprobe.d/zz-ap1302-fwtest.conf 2>/dev/null)] 외부ISI=$(sha256sum /lib/modules/$K/extra/imx8_isi_ext.ko 2>/dev/null | cut -c1-16)";
+echo "앱 파일=$(sha256sum /usr/local/bin/gstApp | cut -c1-16) 실행 중=$( [ -n "$p" ] && sha256sum /proc/$p/exe | cut -c1-16) 복구 스크립트=$(sha256sum /opt/pim/lib/cam_recovery_actions.sh | cut -c1-16)";
+echo "설정=$(jq -c ".VHL_CAM | [.fps,.enc,.i2c2.exp_time,.i2c1.exp_time,.i2c2.ch0.bps,[.i2c2.ch0.enable,.i2c2.ch1.enable,.i2c1.ch2.enable,.i2c1.ch3.enable]]" /root/shared_v/edgeconf_pim.json) sha=$(sha256sum /root/shared_v/edgeconf_pim.json | cut -c1-16) 최근 2분 mp4=[$(find /mnt/sd_cam -name "*.mp4" -mmin -2 2>/dev/null | sed -E "s/.*-(ch[0-9]).*/\1/" | sort -u | tr "\n" " ")]"'
+BOOTP_Q='m=/root/boot; mkdir -p $m; grep -q "^/dev/mmcblk2p1 " /proc/mounts && { echo "ABORT: 부팅 파티션이 이미 마운트돼 있다"; exit 3; }; mount -o ro /dev/mmcblk2p1 $m || { echo "ABORT: 마운트 실패"; exit 3; }; echo "p1: evk=$(sha256sum $m/imx8mp-evk.dtb | cut -c1-16) evk-test=$(sha256sum $m/imx8mp-evk-test.dtb 2>/dev/null | cut -c1-16) 보관=$(sha256sum $m/imx8mp-evk-test.dtb.orig-fhdtest 2>/dev/null | cut -c1-16) 여유KB=$(df -k $m | awk "NR==2{print \$4}")"; umount $m'
+state_() { r "$STATE_Q" | cut -c1-360 | sed 's/^/  /'; echo "  $(r "$BOOTP_Q")"; }
+reboot_wait() {   # 재부팅하고, 새 부팅에서 ACTIVE + 앱 60초 이상이 될 때까지 기다린다
+  local b0 b1="" t1 ok
+  b0=$(bootid); [ -n "$b0" ] || { echo "  (재부팅 전 부팅 ID 를 읽지 못함)"; return 1; }
+  BXT=20 bx run 'systemctl reboot' >/dev/null 2>&1
+  t1=$(date +%s)
+  while :; do
+    sleep 10
+    b1=$(bootid)
+    if [ -n "$b1" ] && [ "$b1" != "$b0" ]; then
+      ok=$(BXT=20 bx run '[ "$(cam-recoveryctl status 2>/dev/null | jq -r .owner.lifecycle)" = ACTIVE ] && p=$(pidof gstApp | cut -d" " -f1) && [ -n "$p" ] && [ "$(ps -o etimes= -p "$p" | tr -d " ")" -ge 60 ] && echo y' 2>/dev/null | tr -d '\r')
+      [ "$ok" = y ] && { echo "  재부팅 뒤 준비됨: boot $b0 → $b1 ($(( $(date +%s) - t1 ))초)"; return 0; }
+    fi
+    if [ $(( $(date +%s) - t1 )) -gt "${1:-600}" ]; then
+      [ -n "$b1" ] && [ "$b1" != "$b0" ] && { echo "  (새 부팅 $b1 은 떴지만 ${1:-600}초 안에 ACTIVE 가 아니다)"; return 2; }
+      echo "  (${1:-600}초 안에 보드 응답 없음)"; return 3
+    fi
+  done
+}
+restore_files() {   # 재부팅 없이 파일만 되돌린다(dtb 제외)
+  r "[ -s $T/r-hrpatch.py ] && python3 $T/r-hrpatch.py restore" | tail -2 | cut -c1-200 | sed 's/^/  /'
+  fh restore | cut -c1-260 | sed 's/^/  /'
+  fx noreboot off | cut -c1-200 | sed 's/^/  /'
+  r "K=\$(uname -r); rm -f /lib/modules/\$K/extra/imx8_isi_ext.ko /lib/firmware/$FW; depmod -a; sync; echo \"외부 ISI·펌웨어 사본 제거: extra=[\$(ls /lib/modules/\$K/extra | tr '\n' ' ')] fw=[\$(ls /lib/firmware/v4l-ap1302-ar0234*.fw | tr '\n' ' ')]\"" | cut -c1-300 | sed 's/^/  /'
+}
+undo() {   # dtb 를 바꾸기 전 단계에서 실패했을 때: 파일을 되돌리고 서비스를 다시 올린다
+  echo "## 되돌리기(dtb 교체 전 실패) ($(date '+%T'))"
+  restore_files
+  RT=200 fd start | grep -aE 'start rc=' | cut -c1-120
+  die "$*"
+}
+install_() {
+  local st bp c t b o d rc
+  echo "### .4 시험 구성 올리기 시작 $(date '+%F %T') KST"
+  [ -s "${FWSRC:-}" ] || die "FWSRC(펌웨어 580 사본)가 없다"
+  [ "$(s16 "$L/dtb/$TDTB")" = "$DTB_TEST" ] && [ "$(s16 "$L/isi-ext/imx8_isi_ext.ko")" = "$ISI_SHA" ] && [ "$(s16 "$KOSRC")" = "$KO_TEST" ] \
+    && [ "$(s16 "$FWSRC")" = "$FW_580" ] || die "호스트 파일 해시가 기대와 다르다"
+  echo "## 1) 사전 확인(읽기만) ($(date '+%T'))"
+  st=$(r "$STATE_Q"); echo "$st" | cut -c1-360 | sed 's/^/  /'
+  echo "$st" | grep -q 'pkg=1.0.0.11 lifecycle=ACTIVE' || die "패키지·상태가 기대와 다르다"
+  echo "$st" | grep -q 'dt isi=\[fsl,imx8mp-isi ' || die "지금 부팅이 원본 dtb 가 아니다"
+  echo "$st" | grep -q "max9296 적재=2.12 파일=$KO_ORIG " || die "max9296 이 제품 판이 아니다"
+  echo "$st" | grep -q "앱 파일=$APP_ORIG 실행 중=$APP_ORIG 복구 스크립트=$HR_ORIG" || die "앱·복구 스크립트가 제품 판이 아니다"
+  [ -z "$(r "ls $T/bk $TF/bk 2>/dev/null")" ] || die "보드에 예전 보관 폴더가 남아 있다"
+  bp=$(r "$BOOTP_Q"); echo "  $bp"
+  echo "$bp" | grep -q "p1: evk=$DTB_ORIG evk-test=$DTB_ORIG 보관= 여유KB=" || die "부팅 파티션의 dtb 가 기대와 다르다"
+  echo "## 2) 파일 복사 ($(date '+%T'))"
+  r "mkdir -p $T/bk $TF /root/camtest/gstlaunch-20261127" >/dev/null
+  put() { BXT=90 bx put "$1" "$2" >/dev/null 2>&1 || die "복사 실패: ${1##*/} (보드 설정은 바뀌지 않았다)"; }
+  put "$L/r-fhd.sh" "$T/r-fhd.sh"; put "$L/r-rx.sh" "$T/r-rx.sh"; put "$L/r-skip.sh" "$T/r-skip.sh"; put "$L/r-cpu.sh" "$T/r-cpu.sh"
+  put "$G/r-test.sh" "$T/r-direct.sh"; put "$FWL/r-fwx.sh" "$TF/r-fwx.sh"; put "$L/r-encset.sh" "$T/r-encset.sh"; put "$L/r-codec.sh" "$T/r-codec.sh"
+  put "$L/isi-ext/r-isiext.sh" "$T/r-isiext.sh"; put "$L/isi-ext/r-hrpatch.py" "$T/r-hrpatch.py"; put "$L/isi-ext/imx8_isi_ext.ko" "$T/imx8_isi_ext.ko"
+  put "$KOSRC" "$T/max9296-test.ko"; r "cp -p /usr/local/bin/gstApp $T/gstApp-test" >/dev/null; put "$L/dtb/$TDTB" "$T/$TDTB"; put "$FWSRC" "$T/$FW"
+  c=$(r "cd $T && echo \"복사 확인: dtb=\$(sha256sum $TDTB | cut -c1-16) isi=\$(sha256sum imx8_isi_ext.ko | cut -c1-16) ko=\$(sha256sum max9296-test.ko | cut -c1-16) app=\$(sha256sum gstApp-test | cut -c1-16) fw=\$(sha256sum $FW | cut -c1-16)\""); echo "  $c"
+  echo "$c" | grep -q "dtb=$DTB_TEST isi=$ISI_SHA ko=$KO_TEST app=$APP_TEST fw=$FW_580" || die "보드에 복사된 파일 해시가 다르다(보드 설정은 바뀌지 않았다)"
+  echo "## 3) 재부팅 키 끔 → 서비스 정지 → 외부 ISI 모듈 시험 적재 ($(date '+%T'))"
+  fx noreboot on | cut -c1-200 | sed 's/^/  /'
+  RT=120 fd stop | grep -aE 'stop rc=' | cut -c1-160
+  t=$(RT=90 r "bash $T/r-isiext.sh try"); echo "$t" | grep -aE 'insmod rc=|rmmod rc=|내린 뒤|taint=' | cut -c1-260 | sed 's/^/  /'
+  if ! echo "$t" | grep -q 'insmod rc=0' || ! echo "$t" | grep -q 'rmmod rc=0'; then echo "$t" | tail -14 | cut -c1-220; undo "외부 ISI 모듈이 이 커널에 올라가지 않는다"; fi
+  echo "## 4) 보관 + 설치 ($(date '+%T'))"
+  b=$(fh backup); echo "  $b" | cut -c1-280
+  echo "$b" | grep -q "backup: ko=$KO_ORIG app=$APP_ORIG " || undo "보관 해시가 제품 판이 아니다"
+  o=$(r "K=\$(uname -r); mkdir -p /lib/modules/\$K/extra && cp $T/imx8_isi_ext.ko /lib/modules/\$K/extra/imx8_isi_ext.ko && depmod -a && cp $T/$FW /lib/firmware/$FW && sync; echo \"외부 ISI 설치=\$(sha256sum /lib/modules/\$K/extra/imx8_isi_ext.ko | cut -c1-16) alias 줄=\$(grep -c 'isi-ext' /lib/modules/\$K/modules.alias) fw=\$(sha256sum /lib/firmware/$FW | cut -c1-16)\""); echo "  $o"
+  echo "$o" | grep -q "외부 ISI 설치=$ISI_SHA alias 줄=[1-9][0-9]* fw=$FW_580" || undo "외부 ISI·펌웨어 설치 확인 실패"
+  o=$(fh install "$T/max9296-test.ko" "$T/gstApp-test"); echo "  $o" | cut -c1-260
+  echo "$o" | grep -q "installed: ko=$KO_TEST version=$KOVER .* app=$APP_TEST" || undo "시험 모듈·앱 설치 확인 실패"
+  o=$(fh opts "$FW" $CSI_RATE "'$OPTXS'"); echo "  $o" | cut -c1-200
+  [ "$o" = "opts: $OPTLINE" ] || undo "모듈 옵션 파일이 기대와 다르다"
+  r "python3 $T/r-hrpatch.py apply" | tail -2 | cut -c1-200 | sed 's/^/  /'
+  o=$(r "sha256sum /opt/pim/lib/cam_recovery_actions.sh | cut -c1-16"); [ "$o" = "$HR_TEST" ] || undo "복구 스크립트 패치 결과가 .6 과 다르다($o)"
+  fh cfg 1920 1080 30 8000 false | cut -c1-220 | sed 's/^/  /'
+  r "bash $T/r-encset.sh 1024 0 0" | cut -c1-200 | sed 's/^/  /'
+  r "bash $T/r-codec.sh h264" | cut -c1-200 | sed 's/^/  /'
+  o=$(r "jq -c '.VHL_CAM | [.cam_width,.cam_height,.fps,.enc,.i2c2.exp_time,.i2c1.exp_time,.i2c2.ch0.bps[0],.i2c1.ch3.bps[0],[.i2c2.ch0.enable,.i2c2.ch1.enable,.i2c1.ch2.enable,.i2c1.ch3.enable]]' /root/shared_v/edgeconf_pim.json"); echo "  설정: $o"
+  [ "$o" = '[1920,1080,30,"h264",8000,8000,1024,1024,[true,true,true,true]]' ] || undo "시험 설정이 기대와 다르다"
+  echo "## 5) 부팅 dtb 교체 ($(date '+%T'))"
+  d=$(r "m=$BP; mount $DEV \$m || { echo 'ABORT: 마운트 실패'; exit 3; }; [ -e \$m/$BKDTB ] || cp \$m/$BDTB \$m/$BKDTB; sync; if [ \"\$(sha256sum \$m/$BKDTB | cut -c1-16)\" != $DTB_ORIG ]; then umount \$m; echo 'ABORT: 보관본 해시 불일치'; exit 3; fi; cp $T/$TDTB \$m/$BDTB.new && sync && mv \$m/$BDTB.new \$m/$BDTB; sync; echo \"p1 교체: evk=\$(sha256sum \$m/imx8mp-evk.dtb | cut -c1-16) evk-test=\$(sha256sum \$m/$BDTB | cut -c1-16) 보관=\$(sha256sum \$m/$BKDTB | cut -c1-16)\"; umount \$m"); echo "  $d"
+  bp=$(r "$BOOTP_Q"); echo "  다시 읽음: $bp"
+  if ! echo "$bp" | grep -q "p1: evk=$DTB_ORIG evk-test=$DTB_TEST 보관=$DTB_ORIG "; then
+    r "m=$BP; mount $DEV \$m && [ \"\$(sha256sum \$m/$BKDTB | cut -c1-16)\" = $DTB_ORIG ] && cp \$m/$BKDTB \$m/$BDTB && sync; echo \"dtb 되돌림: evk-test=\$(sha256sum \$m/$BDTB | cut -c1-16)\"; umount \$m" | sed 's/^/  /'
+    undo "부팅 dtb 교체 확인 실패"
+  fi
+  echo "## 6) 재부팅 → 확인 ($(date '+%T'))"
+  reboot_wait 600; rc=$?
+  if [ "$rc" = 3 ]; then echo "RESULT install up=n (보드 응답 없음 — U-Boot 에서 setenv fdtfile imx8mp-evk.dtb; boot 로 원본 부팅 가능)"; echo "ALLDONE FAIL $(date '+%F %T')"; exit 3; fi
+  st=$(r "$STATE_Q"); echo "$st" | cut -c1-360 | sed 's/^/  /'
+  o=$(RT=60 fx isp dot4-up | grep -aE 'i2c-[12] 0x1[12]'); echo "$o" | sed -E 's/ · MIPI.*//' | cut -c1-200 | sed 's/^/  /'
+  echo "  $(RT=40 fh quick up 5 | grep -a '^Q ' | cut -c1-260)"
+  if [ "$rc" = 0 ] && echo "$st" | grep -q 'dt isi=\[cantops,imx8mp-isi-ext ' && echo "$st" | grep -q "csi클럭=$CSICLK ISI드라이버=mxc-isi-ext" && echo "$st" | grep -q "max9296 적재=$KOVER 파일=$KO_TEST 옵션=\[$OPTLINE\]" \
+     && echo "$st" | grep -q "실행 중=$APP_TEST" && [ "$(echo "$o" | grep -c '출력 1920x1080')" = 4 ] && ! echo "$o" | grep -q '= 0.0 fps'; then
+    echo "RESULT install up=y boot=$(bootid)"
+  else
+    echo "RESULT install up=n (재부팅은 됐지만 시험 구성이 다 올라오지 않았다 — 위 상태 참고, 자동으로 되돌리지 않음)"
+  fi
+  echo "ALLDONE $(date '+%F %T')"
+}
+restore_() {
+  local d st rc
+  echo "### .4 시험 구성 걷어내기 시작 $(date '+%F %T') KST"
+  state_
+  RT=120 fd stop | grep -aE 'stop rc=' | cut -c1-160
+  restore_files
+  # 기본 이름(imx8mp-evk.dtb)도 시험 dtb 로 바꿔 둔 경우(run-dtbdef.sh swap, 12-04) 먼저 되돌린다
+  BXT=30 bx put "$L/r-dtbdef.sh" "$T/r-dtbdef.sh" >/dev/null 2>&1
+  if r "m=$BP; mount -o ro $DEV \$m && { [ -e \$m/imx8mp-evk.dtb.orig-fhdtest ] && echo 기본보관=y || echo 기본보관=n; umount \$m; }" | grep -q '기본보관=y'; then
+    r "bash $T/r-dtbdef.sh restore" | cut -c1-300 | sed 's/^/  /'
+  fi
+  d=$(r "m=$BP; mount $DEV \$m || { echo 'ABORT: 마운트 실패'; exit 3; }; if [ -e \$m/$BKDTB ] && [ \"\$(sha256sum \$m/$BKDTB | cut -c1-16)\" = $DTB_ORIG ]; then cp \$m/$BKDTB \$m/$BDTB.new && sync && mv \$m/$BDTB.new \$m/$BDTB && sync && [ \"\$(sha256sum \$m/$BDTB | cut -c1-16)\" = $DTB_ORIG ] && rm -f \$m/$BKDTB; sync; fi; echo \"p1 복원: evk=\$(sha256sum \$m/imx8mp-evk.dtb | cut -c1-16) evk-test=\$(sha256sum \$m/$BDTB | cut -c1-16) 보관 남음=\$([ -e \$m/$BKDTB ] && echo y || echo n)\"; umount \$m"); echo "  $d"
+  echo "$d" | grep -q "p1 복원: evk=$DTB_ORIG evk-test=$DTB_ORIG 보관 남음=n" || { echo "RESULT restore ok=n (부팅 dtb 가 원본으로 돌아가지 않았다 — 재부팅하지 않음)"; echo "ALLDONE FAIL $(date '+%F %T')"; exit 3; }
+  reboot_wait 600; rc=$?
+  st=$(r "$STATE_Q"); echo "$st" | cut -c1-360 | sed 's/^/  /'; echo "  $(r "$BOOTP_Q")"
+  if [ "$rc" = 0 ] && echo "$st" | grep -q 'dt isi=\[fsl,imx8mp-isi ' && echo "$st" | grep -q "max9296 적재=2.12 파일=$KO_ORIG 옵션=\[\] 외부ISI= *\$" && echo "$st" | grep -q "앱 파일=$APP_ORIG 실행 중=$APP_ORIG 복구 스크립트=$HR_ORIG" && echo "$st" | grep -q '재부팅키=true'; then
+    echo "RESULT restore ok=y boot=$(bootid)"
+  else
+    echo "RESULT restore ok=n (위 상태 참고)"
+  fi
+  echo "ALLDONE $(date '+%F %T')"
+}
+case "${1:-state}" in
+  install) install_ ;;
+  restore) restore_ ;;
+  state) state_ ;;
+  *) echo "사용: $0 install|restore|state"; exit 2 ;;
+esac

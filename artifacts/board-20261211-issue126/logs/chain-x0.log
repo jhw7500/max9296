@@ -1,0 +1,85 @@
+CHAIN x0 시작 2026-12-11 16:18:45
+CHAIN x0 끝 rc=0 2026-12-11 17:49:18
+  설치: RESULT install up=y boot=19513af5
+  전제 [    2.902595] mxc-mipi-csi2-sam 32e40000.csi: lanes: 4, hs_settle: 40, clk_settle: 0, wclk: 0, freq: 266000000
+  전제 [    2.931030] mxc-mipi-csi2-sam 32e50000.csi: lanes: 4, hs_settle: 40, clk_settle: 0, wclk: 0, freq: 266000000
+  펌웨어 설치(설치 스크립트): fw=6d7a471e26f9ab5d opt=[options max9296 firmware=v4l-ap1302-ar0234-450c.fw csi_rate=10 fsync_mode=2 trig_nolimit=1]
+  수신 클럭 media_cam1_pix=266666666/sys_pll1_266m media_cam2_pix=266666666/sys_pll1_266m 
+#### 시작 1 (A) (16:21:32)
+TRY x1 A catch=ok clean0=y clean1=y both=y storm=n chk_fail=0 16:23:45
+#### 시작 2 (A) (16:23:45)
+TRY x2 A catch=ok clean0=y clean1=y both=y storm=n chk_fail=0 16:25:50
+#### 시작 3 (F) (16:25:50)
+TRY x3 F catch=ok clean0=n clean1=n both=n storm=y chk_fail=2 16:32:27
+#### 시작 4 (A) (16:32:27)
+TRY x4 A catch=ok clean0=y clean1=y both=y storm=n chk_fail=0 16:35:22
+#### 시작 5 (A) (16:35:22)
+TRY x5 A catch=ok clean0=y clean1=y both=y storm=n chk_fail=0 16:37:29
+#### 시작 6 (F) (16:37:29)
+TRY x6 F catch=ok clean0=n clean1=n both=n storm=n chk_fail=0 16:39:43
+#### 시작 7 (A) (16:39:43)
+TRY x7 A catch=ok clean0=y clean1=y both=y storm=n chk_fail=0 16:41:49
+#### 시작 8 (A) (16:41:49)
+TRY x8 A catch=ok clean0=y clean1=y both=y storm=n chk_fail=0 16:43:55
+#### 시작 9 (F) (16:43:55)
+TRY x9 F catch=ok clean0=n clean1=n both=n storm=y chk_fail=0 16:46:03
+#### 시작 10 (A) (16:46:03)
+TRY x10 A catch=ok clean0=y clean1=y both=y storm=n chk_fail=0 16:48:25
+#### 시작 11 (A) (16:48:25)
+TRY x11 A catch=ok clean0=y clean1=y both=y storm=n chk_fail=0 16:50:35
+#### 시작 12 (F) (16:50:35)
+TRY x12 F catch=ok clean0=n clean1=n both=n storm=n chk_fail=0 16:52:39
+RESULT x0 A: n=8 both_clean=8 storm=0 | F: n=4 both_clean=0 storm=2
+  CLK fix cpus=0 1 2 3 gov=ondemand min=1600000 max=1600000 cur=1600000
+#### X50a · EN=1111 · FHD 50fps · 노출 10000us ae=true · 앱 47028722e6d4207e (16:52:40)
+  CLKREC X50a-a tis=1200000 67428 1600000 48878 1800000 81609 temp=62000 cool=0 dram=1000000000
+  CLKREC X50a-b tis=1200000 67428 1600000 122880 1800000 81609 temp=68000 cool=0 dram=1000000000
+    #CPU soak1 62s 4코어=100% | 보드 바쁨 33.1% (user 15.9 · system 14.6 · irq 1.7 · softirq 0.9 · 입출력 대기 0.8 · nice 0.0) | 코어별 34 33 32 33 | gstApp 12.5% | 설정 [1920,108
+    #CPU soak2 62s 4코어=100% | 보드 바쁨 32.7% (user 15.9 · system 14.3 · irq 1.7 · softirq 0.9 · 입출력 대기 0.8 · nice 0.0) | 코어별 33 32 32 33 | gstApp 12.4% | 설정 [1920,108
+    ERRTS age=235s Q ts235 csi0=99.8 csi1=99.8 enc=199.9 isi0=49.9 isi1=49.9  err0=0 err1=0 des0312=00/03 app_age=240s lifecycle=ACTIVE  
+    ERRTS age=292s Q ts292 csi0=99.8 csi1=99.8 enc=199.9 isi0=49.9 isi1=49.9  err0=0 err1=0 des0312=00/00 app_age=297s lifecycle=ACTIVE  
+    ERRTS age=349s Q ts349 csi0=97.7 csi1=97.7 enc=201.7 isi0=48.9 isi1=48.9  err0=0 err1=0 des0312=00/00 app_age=353s lifecycle=ACTIVE  
+    ERRTS age=406s Q ts406 csi0=99.7 csi1=99.7 enc=200.5 isi0=49.9 isi1=49.9  err0=0 err1=0 des0312=00/00 app_age=410s lifecycle=ACTIVE  
+    ERRTS age=463s Q ts463 csi0=99.7 csi1=99.7 enc=199.8 isi0=49.9 isi1=49.9  err0=0 err1=0 des0312=00/00 app_age=467s lifecycle=ACTIVE  
+    ERRTS age=520s Q ts520 csi0=100.3 csi1=100.3 enc=200.0 isi0=50.2 isi1=50.2  err0=0 err1=0 des0312=00/00 app_age=524s lifecycle=ACTIVE  
+    ERRTS age=577s Q ts577 csi0=100.2 csi1=100.2 enc=199.4 isi0=50.1 isi1=50.1  err0=0 err1=0 des0312=00/00 app_age=581s lifecycle=ACTIVE  
+    FSYNC 펄스 50.00/s (21020 개 / 420.4 초)
+  RESULT fps=50 1920x1080 EN=1111 up=y 시도=1 17:04:56
+#### X50e15 · EN=1111 · FHD 50fps · 노출 15000us ae=false · 앱 47028722e6d4207e (17:05:01)
+  CLKREC X50e15-a tis=1200000 67428 1600000 122934 1800000 81609 temp=68000 cool=0 dram=1000000000
+  CLKREC X50e15-b tis=1200000 67428 1600000 204610 1800000 81609 temp=69000 cool=0 dram=1000000000
+    #CPU soak1 62s 4코어=100% | 보드 바쁨 30.2% (user 13.0 · system 14.6 · irq 1.7 · softirq 0.9 · 입출력 대기 0.8 · nice 0.0) | 코어별 30 31 30 31 | gstApp 12.2% | 설정 [1920,108
+    #CPU soak2 62s 4코어=100% | 보드 바쁨 29.9% (user 12.6 · system 14.7 · irq 1.7 · softirq 0.9 · 입출력 대기 0.9 · nice 0.0) | 코어별 30 29 30 29 | gstApp 12.0% | 설정 [1920,108
+    ERRTS age=224s Q ts224 csi0=99.7 csi1=100.0 enc=200.7 isi0=49.9 isi1=49.9  err0=0 err1=0 des0312=03/03 app_age=229s lifecycle=ACTIVE  
+    ERRTS age=281s Q ts281 csi0=100.4 csi1=100.4 enc=199.8 isi0=50.2 isi1=50.2  err0=0 err1=0 des0312=00/00 app_age=286s lifecycle=ACTIVE  
+    ERRTS age=338s Q ts338 csi0=100.3 csi1=100.3 enc=201.9 isi0=50.1 isi1=50.1  err0=0 err1=0 des0312=00/00 app_age=342s lifecycle=ACTIVE  
+    ERRTS age=395s Q ts395 csi0=99.7 csi1=99.7 enc=199.8 isi0=49.9 isi1=49.9  err0=0 err1=0 des0312=00/00 app_age=399s lifecycle=ACTIVE  
+    ERRTS age=452s Q ts452 csi0=99.7 csi1=99.7 enc=201.5 isi0=49.9 isi1=49.9  err0=0 err1=0 des0312=00/00 app_age=457s lifecycle=ACTIVE  
+    ERRTS 앱 없음 17:16:24
+    FSYNC 펄스 50.00/s (21074 개 / 421.5 초)
+  RESULT fps=50 1920x1080 EN=1111 up=y 시도=1 17:18:33
+#### X50b · EN=1111 · FHD 50fps · 노출 10000us ae=true · 앱 47028722e6d4207e (17:18:38)
+  CLKREC X50b-a tis=1200000 67428 1600000 204652 1800000 81609 temp=69000 cool=0 dram=1000000000
+  CLKREC X50b-b tis=1200000 67428 1600000 319639 1800000 81609 temp=69000 cool=0 dram=1000000000
+    #CPU soak1 62s 4코어=100% | 보드 바쁨 30.8% (user 13.6 · system 14.6 · irq 1.7 · softirq 0.9 · 입출력 대기 0.7 · nice 0.0) | 코어별 32 30 30 31 | gstApp 12.2% | 설정 [1920,108
+    #CPU soak2 62s 4코어=100% | 보드 바쁨 31.0% (user 13.7 · system 14.7 · irq 1.7 · softirq 0.9 · 입출력 대기 0.8 · nice 0.0) | 코어별 32 31 31 31 | gstApp 12.3% | 설정 [1920,108
+    ERRTS age=221s Q ts221 csi0=99.8 csi1=99.8 enc=199.9 isi0=49.9 isi1=49.9  err0=0 err1=0 des0312=00/00 app_age=226s lifecycle=ACTIVE  
+    ERRTS age=278s Q ts278 csi0=99.7 csi1=99.7 enc=200.0 isi0=49.8 isi1=49.8  err0=0 err1=0 des0312=00/00 app_age=283s lifecycle=ACTIVE  
+    ERRTS age=335s Q ts335 csi0=100.4 csi1=100.4 enc=202.7 isi0=50.2 isi1=50.2  err0=0 err1=0 des0312=00/00 app_age=340s lifecycle=ACTIVE  
+    ERRTS age=392s Q ts392 csi0=100.3 csi1=100.3 enc=200.3 isi0=50.2 isi1=50.2  err0=0 err1=0 des0312=00/00 app_age=397s lifecycle=ACTIVE  
+    ERRTS age=449s Q ts449 csi0=100.3 csi1=100.3 enc=203.0 isi0=50.2 isi1=50.2  err0=0 err1=0 des0312=00/00 app_age=454s lifecycle=ACTIVE  
+    ERRTS age=506s Q ts506 csi0=100.4 csi1=100.7 enc=200.5 isi0=50.0 isi1=50.0  err0=0 err1=0 des0312=00/00 app_age=511s lifecycle=ACTIVE  
+    ERRTS age=564s Q ts564 csi0=99.5 csi1=99.5 enc=199.9 isi0=49.7 isi1=49.7  err0=0 err1=0 des0312=00/00 app_age=569s lifecycle=ACTIVE  
+    FSYNC 펄스 50.00/s (21100 개 / 422.0 초)
+  RESULT fps=50 1920x1080 EN=1111 up=y 시도=2 17:37:43
+    ISP x0-z50 @08:37:49 up=4689s fw_param=[v4l-ap1302-ar0234-450c.fw] gstApp=[357094]
+      i2c-2 0x11: 출력 1920x1080 · ISP 출력 102프레임/2.03s = 50.2 fps · MIPI 448.0 Mbps/lane (목표 R0x6034=450.0) · HINF 112.0 MHz · 한 줄 17.73 us · 프레임 판독 19152 us · 전�
+      i2c-2 0x12: 출력 1920x1080 · ISP 출력 102프레임/2.04s = 49.9 fps · MIPI 448.0 Mbps/lane (목표 R0x6034=450.0) · HINF 112.0 MHz · 한 줄 17.73 us · 프레임 판독 19152 us · 전�
+      i2c-2 0x3c: 출력 1920x1080 · ISP 출력 100프레임/2.03s = 49.3 fps · MIPI 448.0 Mbps/lane (목표 R0x6034=450.0) · HINF 112.0 MHz · 한 줄 17.73 us · 프레임 판독 19152 us · 전�
+      i2c-1 0x11: 출력 1920x1080 · ISP 출력 101프레임/2.03s = 49.8 fps · MIPI 448.0 Mbps/lane (목표 R0x6034=450.0) · HINF 112.0 MHz · 한 줄 17.73 us · 프레임 판독 19152 us · 전�
+      i2c-1 0x12: 출력 1920x1080 · ISP 출력 102프레임/2.03s = 50.2 fps · MIPI 448.0 Mbps/lane (목표 R0x6034=450.0) · HINF 112.0 MHz · 한 줄 17.73 us · 프레임 판독 19152 us · 전�
+      i2c-1 0x3c: 출력 1920x1080 · ISP 출력 102프레임/2.04s = 50.1 fps · MIPI 448.0 Mbps/lane (목표 R0x6034=450.0) · HINF 112.0 MHz · 한 줄 17.73 us · 프레임 판독 19152 us · 전�
+  CLK free cpus=0 1 2 3 gov=ondemand min=1200000 max=1800000 cur=1600000
+  RESULT restore ok=y boot=93466e20
+  RESULT z ok=y boot=93466e20
+  CLK final min=1200000 max=1800000 drv=2.12 file=12f4a5fe0d812b85 opt=[] boot=93466e20

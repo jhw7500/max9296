@@ -1,0 +1,28 @@
+CHAIN c126 시작 2026-12-11 23:37:07
+CHAIN c126 끝 rc=0 2026-12-12 01:03:09
+  설치: RESULT install up=y boot=e5991096
+TRY c1 catch=ok clean0=y clean1=y both=y storm=n chk_fail=0 23:42:09
+TRY c2 catch=ok clean0=y clean1=y both=y storm=n chk_fail=0 23:44:26
+TRY c3 catch=ok clean0=y clean1=y both=y storm=n chk_fail=0 23:46:35
+TRY c4 catch=ok clean0=y clean1=y both=y storm=n chk_fail=0 23:48:49
+TRY c5 catch=ok clean0=y clean1=y both=y storm=n chk_fail=0 23:50:55
+TRY c6 catch=ok clean0=y clean1=y both=y storm=n chk_fail=0 23:53:06
+TRY c7 catch=ok clean0=y clean1=y both=y storm=n chk_fail=0 23:55:24
+TRY c8 catch=ok clean0=y clean1=y both=y storm=n chk_fail=0 23:57:37
+TRY c9 catch=ok clean0=y clean1=y both=y storm=n chk_fail=0 23:59:40
+TRY c10 catch=ok clean0=y clean1=y both=y storm=n chk_fail=0 00:01:46
+TRY c11 catch=ok clean0=y clean1=y both=y storm=n chk_fail=0 00:03:53
+TRY c12 catch=ok clean0=y clean1=y both=y storm=n chk_fail=0 00:06:05
+RESULT c126 start: n=12 both_clean=12 storm=0
+  RESULT fps=50 1920x1080 EN=1111 up=y 시도=1 00:12:33
+  RESULT fps=50 1920x1080 EN=1111 up=y 시도=1 00:18:42
+  RESULT fps=50 1920x1080 EN=1111 up=y 시도=1 00:25:36
+  RESULT fps=50 1920x1080 EN=1111 up=y 시도=1 00:33:32
+  RESULT fps=50 1920x1080 EN=1111 up=y 시도=1 00:41:29
+  RESULT fps=50 1920x1080 EN=1111 up=y 시도=1 00:49:25
+  FSYNCP pulses=3001 late=0 per60s grid=Y noskip=Y hist=[17810,65,24,23,29,8,0,1]
+RATE csi_rate=0 des1 0331=0xf0 0320=0x27 des2 0331=0xf0 0320=0x27 param=0 maplog=4 warn=0 ver=2.12 file=4e13555b8c0dc2ff 
+RATE csi_rate=7 des1 0331=0xf0 0320=0x27 des2 0331=0xf0 0320=0x27 param=7 maplog=0 warn=1 ver=2.12 file=4e13555b8c0dc2ff 
+  RESULT restore ok=y boot=5fa35eb1
+  RESULT z ok=y boot=5fa35eb1
+  CLK final min=1200000 max=1800000 drv=2.12 file=12f4a5fe0d812b85 opt=[] boot=5fa35eb1
