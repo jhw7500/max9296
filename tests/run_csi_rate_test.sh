@@ -18,8 +18,8 @@ cc -std=c11 -Wall -Wextra -Werror \
 
 # #126: the mapping only matters if max9296_load_regs() applies it to every
 # deserializer table entry before the i2c write, and nothing else maps it.
-# #128: the 0x0331 write added for a table without that row comes after the
-# table's 0x0320 write.
+# #128: 0x0331 행이 없는 표에 더하는 0x0331 쓰기는 그 표의 0x0320 쓰기 뒤에
+# 온다.
 python3 - "$repo_dir/max9296.c" <<'PY'
 import re
 import sys
@@ -39,7 +39,7 @@ if write < 0 or call > write:
     sys.exit("FAIL: max9296_load_regs() maps csi_rate after the i2c write")
 if "slave_addr == 0x00" not in body[:call]:
     sys.exit("FAIL: csi_rate mapping is not limited to the deserializer (slave 0x00)")
-# #128: a table without a 0x0331 row gets 0x0331 after its 0x0320 row.
+# #128: 0x0331 행이 없는 표는 0x0320 행 뒤에 0x0331 을 받는다.
 table_check = body.find("max9296_csi_rate_adds_timing(")
 if table_check < 0 or table_check > call:
     sys.exit("FAIL: max9296_load_regs() does not decide the added 0x0331 write before mapping")
@@ -55,10 +55,9 @@ if not re.search(r"module_param\(csi_rate,\s*int,\s*0444\)", src):
     sys.exit("FAIL: csi_rate is not a load-time int module parameter")
 print("PASS: max9296_load_regs maps csi_rate before each deserializer write")
 
-# Which mode tables csi_rate=10 changes.  The product dual-channel table must
-# write both 0x0320 and 0x0331 on the deserializer; a table that writes 0x0320
-# without 0x0331 gets 0x0331 added after 0x0320 (#128).  Commented-out rows do
-# not count and hex literals may be written 0X.
+# csi_rate=10 이 바꾸는 모드 표. 제품 2채널 표는 역직렬화기에 0x0320 과 0x0331 을
+# 모두 써야 하고, 0x0331 없이 0x0320 만 쓰는 표는 0x0320 뒤에 0x0331 이 더해진다
+# (#128). 주석 처리된 행은 세지 않고, 16진 값은 0X 로도 쓸 수 있다.
 code = re.sub(r"/\*.*?\*/", "", src, flags=re.S)
 code = re.sub(r"//[^\n]*", "", code)
 tables = {}
