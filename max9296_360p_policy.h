@@ -165,7 +165,7 @@ static inline unsigned int max9296_preview_output_uses_high_fps(
 
 /*
  * The preview ceiling is one of the registers the driver derives from fps, not
- * the only one: max9296_exposure_fps_seed_route() carries the other, and the
+ * the only one: max9296_exposure_fps_seed_capped() carries the other, and the
  * enumeration above max9296_fingerprint_equal() lists the whole set.  This
  * helper models 0x2020 and the 0x6112 write that shares its predicate, so a
  * rate that programs neither returns 0.  Two hardware fingerprints differing

@@ -167,7 +167,7 @@ crop 캐시 전체를 다시 적용한다. 한쪽 채널에만 값이 적용된 
 세션에만 유효한 채널별 runtime override다. override는 같은 프로세스의 cached-control
 replay와 STREAMOFF/STREAMON을 지나도 유지되지만, 다음 gstApp 프로세스의 새 prepare
 generation 또는 드라이버 모듈 reload에서 폐기된다. 이후 replay는 공유 `exp_time`
-baseline과 AE-auto 고FPS seed-skip 정책을 따른다. 같은 값이더라도 공유 `exp_time`을
+baseline과 고FPS seed 상한 정책(아래)을 따른다. 같은 값이더라도 공유 `exp_time`을
 단독으로 쓰면 두 채널을 그 값으로 맞추고 모든 채널별 override를 즉시 해제한다. 하나의
 `S_EXT_CTRLS` 요청에 공유값과 채널값을 함께 명시하면 공유 baseline을 먼저 적용한 뒤 명시된
 `exp_time_chX`를 해당 세션의 override로 적용한다.
@@ -178,8 +178,9 @@ baseline과 AE-auto 고FPS seed-skip 정책을 따른다. 같은 값이더라도
 `-ESTALE`과 `camera hard reset required` 로그를 반환한다. serializer 주소 변경 표와
 AP1302 펌웨어 로더는 전원 리셋 이후의 상태를 전제로 하므로 warm 상태에서 다시 실행하지
 않는다. `cam_hard_reset.sh -s -S` 또는 `init_cam.sh`로 실제 전원 리셋을 거친 뒤 JSON
-설정을 다시 적용해야 한다. 이 절차는 고FPS AE-auto의 seed-skip이 이전 프로세스의 서로
-다른 `0x500c` 값을 보존하는 것을 방지한다.
+설정을 다시 적용해야 한다. 이 절차는 max9296 #124 이전에 고FPS AE-auto 의 seed-skip 이
+이전 프로세스의 서로 다른 `0x500c` 값을 남기던 것을 막으려고 생겼다. #124 이후 재생은
+seed 를 항상 쓰지만, 이 절차는 그대로 둔다.
 
 하드웨어가 준비되지 않은 동안 override를 해제한 경우도 동일하다. 콜드 초기화 도중
 레지스터·펌웨어·설정 적용이 실패한 경우 역시 같은 전원 주기에서 재시도하지 않는다.
@@ -245,10 +246,23 @@ frame period, `over_period` 여부, 안전 상한, `action=write` 가 기록된�
 > `0x2028` 을 auto-AE 전용 한계로 기술하지만 이 펌웨어는 manual 경로에도 적용한다.
 > 상한을 프레임 주기 가까이(주기의 99%) 올리면 노출은 늘지 않고 fps 만 무너진다.
 
-안전 상한을 넘겨도 AE auto이면 gstApp과 드라이버는 초기 `0x500c` exposure seed를
-생략하고 AE/gain/AWB/flip 등 나머지 제어를 유지한다. `ae_on=false`인 JSON 초기 수동
-노출과 런타임 `exp_time`/`exp_time_chX` 변경은 모두 적용된다. 30 FPS 이하에서는 기존
-노출·gain·AE 동작을 유지한다. SoC 정지 이력이 있는 수동 WB `0x510a` 쓰기는 이 구현에
+prepare 의 cached replay 는 AE auto·수동과 상관없이 초기 `0x500c` exposure seed 를
+항상 쓴다(max9296 #124). 보드 측정에서 제품 AE 모드도 seed 로 쓴 노출을 그대로 적용했고,
+예전처럼 seed 를 건너뛰면 설정 `exp_time` 대신 펌웨어 기본 노출이 남았다. 안전 상한을
+넘는 FPS 에서는 공유 `exp_time` baseline 을 프레임 주기의 80%(가장 가까운 정수, 120 FPS
+6667 · 60 FPS 13333 · 50 FPS 16000 us)로 잘라 쓰고, 잘랐으면 커널 로그에
+`exposure seed capped` 한 줄(채널 또는 `dual-pair`, FPS, 요청값, 적용값)을 남긴다.
+이 줄은 재생마다 남는다. 콜드 시작은 prepare 와 STREAMON 에서 두 번 재생하므로 두 번
+보인다. 안전 상한을 넘는 FPS 에서는 노출을 쓸 때마다 값과 상관없이
+`exposure write outside qualified range` 경고가 나므로, 재생마다 이 경고도 함께 남는다
+(쌍이면 ch0·ch1 차례마다 한 줄). 명시적 `exp_time_chX` override 는
+자르지 않고 그대로 복원한다. dual 에서는 override 가 하나라도 있으면 두 채널 모두 자르지
+않는다. 런타임 `exp_time`/`exp_time_chX` 쓰기의 경고 뒤 쓰기 정책도 그대로다. 30 FPS
+이하에서는 자르지 않는다. 따뜻한 재사용의 하드웨어 신원은 자른 값이 아니라 "상한이
+걸리는가"(30 FPS 위/아래)만 비교한다. 자른 `0x500c` 값은 STREAMON 재생이 매번 현재 FPS
+로 다시 쓴다.
+gstApp 도 같은 판에서 고FPS AE auto 의 `exp_time` 쓰기를 건너뛰지 않도록 함께 바꾼다
+(gstApp #167). SoC 정지 이력이 있는 수동 WB `0x510a` 쓰기는 이 구현에
 추가하지 않았다.
 
 ### 3.4 MCP4018 디지털 가변저항

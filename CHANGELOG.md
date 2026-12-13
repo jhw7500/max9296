@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 수정 — 30fps 를 넘는 모드에서도 노출 시드를 쓰고, 프레임 주기의 80% 로 자른다 (#124)
+
+- 30fps 를 넘는 모드에서 쌍의 두 채널이(단일 모드면 그 채널이) 자동 노출이면 prepare 의 캐시 재생이 노출
+  시드를 건너뛰었다. 보드에서는 자동 노출이어도 ISP 가 시드로 쓴 노출을 그대로 적용했으므로, 건너뛰면 설정
+  `exp_time` 대신 펌웨어 기본 노출 10000us 가 남았고 360p 120fps 에서는 받는 fps 가 떨어졌다(#124 본문의 측정).
+- 이제 캐시 재생은 자동·수동 노출과 상관없이 시드를 항상 쓴다. 모드의 `exposure_safe_max_fps`(30)를 넘으면
+  공유 `exp_time` 기준값을 프레임 주기의 80%(가장 가까운 정수)로 자른다 — 120fps 6667, 60fps 13333,
+  50fps 16000us. 잘랐으면 `exposure seed capped` 경고를 한 줄 남긴다(채널 또는 `dual-pair`, fps, 요청값,
+  적용값). 쌍 시드는 채널마다 같은 값을 다시 쓰므로 ch0 차례에서만 남긴다. 판정은
+  `max9296_exposure_replay_decision()`, 상한은 `max9296_exposure_seed_cap_us()`(`max9296_exposure_policy.h`).
+- 경고는 재생마다 남는다. 콜드 시작은 prepare 와 STREAMON 에서 두 번 재생한다. 30fps 를 넘는 fps 의 노출
+  쓰기는 원래 값과 상관없이 `exposure write outside qualified range` 경고를 내므로, 자동 노출에서도 이제 재생마다
+  이 경고가 쌍의 ch0·ch1 차례마다 한 줄씩 남는다.
+- 바뀌지 않는 것: 30fps 이하(자르지 않는다), 명시적 `exp_time_chX` 재정의의 복원(자르지 않는다. dual 에서는
+  재정의가 하나라도 있으면 두 채널 모두), 런타임 `exp_time`/`exp_time_chX` 쓰기의 경고 뒤 쓰기, 쌍 노출
+  불변식(#64, 브로드캐스트), 따뜻한 재사용의 하드웨어 신원 등급(30fps 위/아래,
+  `max9296_fingerprint_exposure_seed_capped()`). 자른 시드 값은 STREAMON 재생이 매번 현재 fps 로 다시 쓰므로
+  신원이 비교하지 않는다.
+- 30fps 를 넘는 수동 노출의 시드도 같은 상한으로 잘린다. 예전에는 설정값 그대로 썼다.
+- 80% 의 근거: #124 본문의 360p 120fps 수동 노출 측정에서 주기의 48%·84% 가 같은 fps 였고, 4채널 FHD 50fps
+  수동 노출 측정(2026-12-14, 패키지 1.0.0.13, jhw7500/pim-package-jhw#287 의 같은 날 댓글)에서
+  16000·17000us(주기의 80·85%)가 10000us 대조와 같은 받은 fps·건너뜀이었다.
+- gstApp 도 고fps 자동 노출에서 `exp_time` 쓰기를 건너뛴다(gstApp #167). 두 수정을 같은 패키지 판에 싣는다.
+
 ### 수정 — `csi_rate=10` 이 단일 채널 표에도 `0x0331=0xA0` 을 써서 출력 1000 으로 시작한다 (#128)
 
 - #126 의 리뷰 반영 커밋(a68dd48)은 `csi_rate=10` 을 `0x0331` 행이 있는 2채널 표로만 한정했다. 그래서 단일 채널
