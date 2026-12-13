@@ -36,13 +36,17 @@ int main(void) {
   expect(max9296_csi_rate_value(10, 0x0330, 0x04) == 0x04,
          "rate 10 keeps 0x0330");
 
-  /* Rate 10 applies only to a table that writes 0x0331. */
-  expect(max9296_csi_rate_for_table(10, 1) == 10,
-         "rate 10 stays 10 for a table that writes 0x0331");
-  expect(max9296_csi_rate_for_table(10, 0) == 0,
-         "rate 10 falls back to 0 for a table without 0x0331");
-  expect(max9296_csi_rate_for_table(0, 1) == 0, "rate 0 stays 0");
-  expect(max9296_csi_rate_for_table(0, 0) == 0, "rate 0 stays 0 without 0x0331");
+  /* #128: rate 10 also applies to a table without a 0x0331 row; the driver
+   * writes 0x0331 = 0xA0 after that table's 0x0320 row. */
+  expect(max9296_csi_rate_adds_timing(10, 0),
+         "rate 10 adds 0x0331 for a table without 0x0331");
+  expect(!max9296_csi_rate_adds_timing(10, 1),
+         "rate 10 adds nothing for a table that writes 0x0331");
+  expect(!max9296_csi_rate_adds_timing(0, 0), "rate 0 adds nothing");
+  expect(!max9296_csi_rate_adds_timing(0, 1),
+         "rate 0 adds nothing for a table that writes 0x0331");
+  expect(max9296_csi_rate_added_timing(10) == 0xA0,
+         "rate 10 adds 0x0331 = 0xA0, as the dual-channel table gets");
 
   /* Only 0 and 10 are supported; the driver treats the rest as 0. */
   expect(max9296_csi_rate_supported(0), "0 is supported");
