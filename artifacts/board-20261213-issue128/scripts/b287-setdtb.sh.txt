@@ -1,0 +1,16 @@
+#!/bin/bash
+# .4: point imx8mp-evk-test.dtb (the U-Boot fdtfile on this board) at one of the package dtbs.
+#   b287-setdtb.sh builtin|ext|orig
+set -u
+case "${1:-}" in
+  builtin) src=/opt/pim/boot/builtin-isi/imx8mp-evk.dtb ;;
+  ext) src=/opt/pim/boot/imx8mp-evk.dtb ;;
+  orig) src=/root/bk287/imx8mp-evk-test.dtb.orig; [ "$(sha256sum $src | cut -c1-16)" = 10b46b0c ] || [ "$(sha256sum $src | cut -c1-8)" = 10b46b0c ] || { echo "ERR backup sha mismatch"; exit 5; } ;;
+  *) echo "usage: $0 builtin|ext|orig"; exit 2 ;;
+esac
+mkdir -p /root/boot
+mountpoint -q /root/boot && { echo "ERR /root/boot already mounted"; exit 3; }
+mount /dev/mmcblk2p1 /root/boot || { echo "ERR mount"; exit 4; }
+cp "$src" /root/boot/imx8mp-evk-test.dtb && sync
+echo "SETDTB $1 test=$(sha256sum /root/boot/imx8mp-evk-test.dtb | cut -c1-16) evk=$(sha256sum /root/boot/imx8mp-evk.dtb | cut -c1-16) src=$(sha256sum $src | cut -c1-16)"
+umount /root/boot || echo "ERR umount"

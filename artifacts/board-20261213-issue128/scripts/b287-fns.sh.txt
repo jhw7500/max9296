@@ -1,0 +1,19 @@
+reboot_wait() {
+  local old now t0; old=$(r 'cut -c1-8 /proc/sys/kernel/random/boot_id' | tail -1)
+  r 'systemctl reboot' > /dev/null; t0=$(date +%s); sleep 30
+  while :; do
+    now=$(RT=15 r 'cut -c1-8 /proc/sys/kernel/random/boot_id' | tail -1)
+    if [ -n "$now" ] && [ "$now" != "$old" ]; then echo "REBOOT $old -> $now after $(( $(date +%s) - t0 ))s"; return 0; fi
+    [ $(( $(date +%s) - t0 )) -gt 420 ] && { echo "ERR board not back in 420s"; return 1; }
+    sleep 10
+  done
+}
+ready() {
+  local t0 ok=""; t0=$(date +%s)
+  until [ "$ok" = y ]; do
+    ok=$(RT=20 r '[ "$(cam-recoveryctl status 2>/dev/null | jq -r .owner.lifecycle)" = ACTIVE ] && p=$(pidof gstApp | cut -d" " -f1) && [ -n "$p" ] && [ "$(ps -o etimes= -p "$p" | tr -d " ")" -ge 60 ] && echo y' | tail -1)
+    [ "$ok" = y ] && { echo "READY after $(( $(date +%s) - t0 ))s"; return 0; }
+    [ $(( $(date +%s) - t0 )) -gt 600 ] && { echo "ERR not ready in 600s"; return 1; }
+    sleep 10
+  done
+}

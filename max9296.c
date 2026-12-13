@@ -1763,6 +1763,7 @@ static int max9296_load_regs(struct max9296_dev *sensor,
   unsigned int shift = sensor->link_status.ch_shift;
   u32 slave_addr, reg_addr, reg_byte, val, val_byte, delay_ms;
   int rate = csi_rate;
+  bool add_timing = false;
 
   printk(KERN_NOTICE "[%s:%d][%s:%d] %s", KEYWORD,
          sensor->i2c_client->adapter->nr, _FILE_, __LINE__, __FUNCTION__);
@@ -1781,12 +1782,7 @@ static int max9296_load_regs(struct max9296_dev *sensor,
       if (regs[i].slave_addr == 0x00 &&
           regs[i].reg_addr == MAX9296_REG_DATA_LANE_HS_TIMING)
         writes_timing = true;
-    if (max9296_csi_rate_for_table(rate, writes_timing) != rate) {
-      printk(KERN_NOTICE "[%s:%d] csi_rate=%d: this mode table does not write 0x%04x, using the mode table",
-             KEYWORD, sensor->i2c_client->adapter->nr, rate,
-             MAX9296_REG_DATA_LANE_HS_TIMING);
-      rate = MAX9296_CSI_RATE_TABLE;
-    }
+    add_timing = max9296_csi_rate_adds_timing(rate, writes_timing);
   }
 
   for (i = 0; i < mode->reg_data_size; ++i, ++regs) {
@@ -1839,6 +1835,23 @@ static int max9296_load_regs(struct max9296_dev *sensor,
       } else if (slave_addr == 0x60) {
         link_b_err = true;
       }
+    }
+
+    /* #128: a table without a 0x0331 row gets it right after its 0x0320 row,
+     * so rate 10 does not depend on what an earlier load left in 0x0331. */
+    if (add_timing && slave_addr == 0x00 && reg_addr == MAX9296_REG_CSI_RATE &&
+        ret >= 0) {
+      u32 timing = max9296_csi_rate_added_timing(rate);
+      int timing_ret = maxim_ops_i2c_write(sensor, 0x00,
+                                           MAX9296_REG_DATA_LANE_HS_TIMING,
+                                           timing, reg_byte, val_byte);
+
+      printk(KERN_NOTICE "[%s:%d] csi_rate=%d: table has no 0x%04x row, wrote 0x%02x after 0x%04x (ret %d)",
+             KEYWORD, sensor->i2c_client->adapter->nr, rate,
+             MAX9296_REG_DATA_LANE_HS_TIMING, timing, MAX9296_REG_CSI_RATE,
+             timing_ret);
+      if (timing_ret < 0 && !first_err)
+        first_err = timing_ret;
     }
 
     if (delay_ms)
@@ -4740,15 +4753,14 @@ MODULE_PARM_DESC(trigger_no_skip,
 /* Deserializer CSI output rate (#126), mapping in max9296_csi_rate.h.
  * Declared above max9296_load_regs(), which reads it.  0 (default): the mode
  * table.  10: 1000 Mbps per lane with 0x0331 bits 7:4 = 1010 (0xA0 for the
- * dual-channel table), only for a mode table that writes 0x0331; a table
- * without that row keeps its own values.  Any other value is reported once
- * and treated as 0.  Load-time only, so every table load of a binding sees the
+ * dual-channel table); a table without a 0x0331 row gets 0x0331 = 0xA0 written
+ * right after its 0x0320 row (#128).  Any other value is reported once and
+ * treated as 0.  Load-time only, so every table load of a binding sees the
  * same value. */
 module_param(csi_rate, int, 0444);
 MODULE_PARM_DESC(csi_rate,
                  "Deserializer CSI output rate: 0 = mode table (default), "
-                 "10 = 1000 Mbps/lane with 0x0331 = 0xA0, only for mode tables "
-                 "that write 0x0331");
+                 "10 = 1000 Mbps/lane with 0x0331 = 0xA0 in every mode table");
 
 /* Rising FSYNC edges driven since the module loaded, all instances together.
  * Incremented under max9296_power_lock.  For measuring the real pulse rate. */

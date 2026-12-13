@@ -1,0 +1,94 @@
+#!/bin/bash
+# 보드 점유 안에서 돈다. max9296#128 수정 빌드(42d780d4) 보드 확인(.4):
+# 패키지 dtb(외부 ISI·hs-settle 40·266 MHz)로 부팅 → 새 드라이버 → 2채널 FHD15 시작 6번 → csi_rate=0 되읽기 → 4채널 FHD30 시작 6번 → CPU
+# → 패키지 드라이버(a204056e)·원래 dtb(10b46b0c)·원래 설정·재부팅 키로 되돌림.
+set -u
+S=<scratch>
+W=<max9296>
+L=<pim-package>/.omc/research/fhd-4ch-limit-2026-12-02
+BX=<pim-package>/.omc/research/192/board-merged-2026-11-24/bx.sh
+export B_HOST=<board>
+T=/root/camtest/fhd4
+NEW=42d780d4d89c90ea; PKG=a204056ebf170c51
+bx() { timeout "${BXT:-120}" "$BX" "$@"; }
+r() { BXT=${RT:-60} bx run "$1" 2>&1 | tr -d '\r'; }
+fd() { BXT=${RT:-200} bx run "bash $T/r-direct.sh $*" 2>&1 | tr -d '\r'; }
+source "$S/b287-fns.sh"
+MP='/lib/modules/$(uname -r)/kernel/drivers/media/i2c/max9296.ko'
+wait_ready() {
+  local t1 ok=""; t1=$(date +%s)
+  until [ "$ok" = y ]; do
+    ok=$(RT=20 r '[ "$(cam-recoveryctl status 2>/dev/null | jq -r .owner.lifecycle)" = ACTIVE ] && p=$(pidof gstApp | cut -d" " -f1) && [ -n "$p" ] && [ "$(ps -o etimes= -p "$p" | tr -d " ")" -ge 60 ] && echo y' | tail -1)
+    [ "$ok" = y ] && return 0
+    [ $(( $(date +%s) - t1 )) -gt "$1" ] && return 1
+    sleep 10
+  done
+}
+regs() { r "for b in 1 2; do echo des\$b 0331=\$(i2ctransfer -f -y -a \$b w2@0x48 0x03 0x31 r1) 0320=\$(i2ctransfer -f -y -a \$b w2@0x48 0x03 0x20 r1); done | tr '\n' ' '; echo file=\$(sha256sum $MP | cut -c1-16) rate=\$(cat /sys/module/max9296/parameters/csi_rate)"; }
+qv() { echo "$1" | grep -o "$2=[0-9.]*" | head -1 | cut -d= -f2 | cut -d. -f1; }
+restart_full() {
+  RT=120 fd stop | grep -aE 'stop rc=' | cut -c1-100
+  RT=150 fd reset | grep -aE 'ABORT|FAIL|kernel errors' | cut -c1-160
+  RT=200 fd start | grep -aE 'start rc=' | cut -c1-100
+  t0=$(date +%s); wait_ready 300 || echo "  (300초 안에 준비 안 됨)"; echo "  준비 대기 $(( $(date +%s) - t0 ))s"
+}
+cpu2() {   # cpu2 <label>: 보드 전체·gstApp CPU(4코어 = 100%), 60초 창 두 번
+  for k in 1 2; do
+    r 'p=$(pidof gstApp | cut -d" " -f1); a=$(awk "/^cpu /{print \$2+\$3+\$4+\$5+\$6+\$7+\$8, \$5+\$6}" /proc/stat); g=$(awk "{print \$14+\$15}" /proc/$p/stat); sleep 60; b=$(awk "/^cpu /{print \$2+\$3+\$4+\$5+\$6+\$7+\$8, \$5+\$6}" /proc/stat); h=$(awk "{print \$14+\$15}" /proc/$p/stat); set -- $a $b; tot=$(( $3 - $1 )); idle=$(( $4 - $2 )); v=$(( (tot - idle) * 1000 / tot )); u=$(( (h - g) * 1000 / tot )); echo "board=$(( v / 10 )).$(( v % 10 ))% gstApp=$(( u / 10 )).$(( u % 10 ))%"' | tail -1 | sed "s/^/  CPU $1-$k /"
+  done
+}
+trial() {   # trial <label> <fps>
+  local lab=$1 f=$2 q1 q2 c0 c1 f0 f1 e0a e1a e0b e1b ok
+  restart_full
+  echo "  REG $(regs | tail -1)"
+  r "dmesg | grep -a 'csi_rate' | tail -2 | cut -c1-170" | sed 's/^/  KMSG /'
+  q1=$(RT=40 r "bash $T/r-fhd.sh quick $lab-a 4" | grep -a '^Q ' | cut -c1-260); sleep 20
+  q2=$(RT=40 r "bash $T/r-fhd.sh quick $lab-b 4" | grep -a '^Q ' | cut -c1-260)
+  echo "  $q1"; echo "  $q2"
+  c0=$(qv "$q2" csi0); c1=$(qv "$q2" csi1); f0=$(qv "$q2" isi0); f1=$(qv "$q2" isi1)
+  e0a=$(qv "$q1" err0); e1a=$(qv "$q1" err1); e0b=$(qv "$q2" err0); e1b=$(qv "$q2" err1)
+  ok=n; [ "${c0:-99999}" -lt 400 ] && [ "${c1:-99999}" -lt 400 ] && [ "${f0:-0}" -ge $(( f * 8 / 10 )) ] && [ "${f1:-0}" -ge $(( f * 8 / 10 )) ] && [ "${e0a:-x}" = "${e0b:-y}" ] && [ "${e1a:-x}" = "${e1b:-y}" ] && ok=y
+  n=$(r "find /mnt/sd_cam -type f -newermt '-60 seconds' 2>/dev/null | grep -c -E '\.(mp4|ts|mkv|h265|h264)'" | tail -1)
+  echo "TRY $lab clean=$ok isi=$f0/$f1 errdelta=$(( ${e0b:-0} - ${e0a:-0} ))/$(( ${e1b:-0} - ${e1a:-0} )) files60s=$n $(date '+%T')"
+  [ "$ok" = y ] && good=$((good+1))
+}
+echo "B128 시작 $(date '+%F %T')"
+r "echo pkg=\$(dpkg-query -W -f='\${Version}' pim-mp) cfg=\$(jq -c '.VHL_CAM | [.cam_width,.cam_height,.fps]' /root/shared_v/edgeconf_pim.json) boot=\$(cut -c1-8 /proc/sys/kernel/random/boot_id)" | sed 's/^/  전제 /'
+BXT=60 bx put "$W/max9296.ko" /root/b128.ko > /dev/null 2>&1; bx put "$S/b287-setdtb.sh" /root/b287-setdtb.sh > /dev/null 2>&1
+o=$(r "sha256sum /root/b128.ko | cut -c1-16" | tail -1); echo "  새 ko 보드 사본 $o"
+[ "$o" = "$NEW" ] || { echo "ABORT 새 ko 복사 확인 실패"; exit 3; }
+echo "### 패키지 dtb 로 부팅"
+o=$(r 'bash /root/b287-setdtb.sh ext' | tail -1); echo "  $o"
+echo "$o" | grep -q '^SETDTB ext' || { echo "ABORT dtb 교체 실패"; exit 3; }
+reboot_wait; ready
+r "dt=/proc/device-tree/soc@0/bus@32c00000/camera; echo isi=\$(tr '\\0' ' ' < \$dt/isi@32e00000/compatible | cut -d' ' -f1) hs=\$(od -An -tu4 --endian=big \$dt/csi@32e40000/port@0/endpoint/csis-hs-settle | tr -d ' ')" | sed 's/^/  전제 /'
+echo "### 새 드라이버로 바꿈"
+RT=120 fd stop | grep -aE 'stop rc=' | cut -c1-100
+r "cp -p /root/b128.ko $MP && sync && echo SWAP new file=\$(sha256sum $MP | cut -c1-16)" | tail -1 | sed 's/^/  /'
+good=0
+echo "### 2채널 FHD15 (지금 설정) 시작 6번"
+for i in 1 2 3 4 5 6; do echo "#### 2ch $i ($(date '+%T'))"; trial c2-$i 15; done
+echo "RESULT 2ch: n=6 clean=$good"
+cpu2 c2
+echo "### csi_rate=0 되읽기(2채널)"
+r 'echo "options max9296 csi_rate=0" > /etc/modprobe.d/zz-b128-test.conf && sync && echo zz written'
+restart_full; echo "  REG rate0 $(regs | tail -1)"
+r "dmesg | grep -a 'csi_rate' | tail -2 | cut -c1-170" | sed 's/^/  KMSG rate0 /'
+r 'rm -f /etc/modprobe.d/zz-b128-test.conf && sync && ls /etc/modprobe.d | tr "\n" " "' | sed 's/^/  modprobe.d /'
+echo "### 4채널 FHD30 시작 6번"
+r "bash $T/r-fhd.sh cfg 1920 1080 30 8000 false 1111" | grep -a -E 'cfg|ABORT' | cut -c1-160 | sed 's/^/  /'
+good=0
+for i in 1 2 3 4 5 6; do echo "#### 4ch $i ($(date '+%T'))"; trial c4-$i 30; done
+echo "RESULT 4ch: n=6 clean=$good"
+cpu2 c4
+echo "### 되돌림: 패키지 드라이버·원래 dtb·원래 설정"
+RT=120 fd stop | grep -aE 'stop rc=' | cut -c1-100
+r "cp -p /opt/pim/driver/max9296.ko $MP && sync && echo SWAP pkg file=\$(sha256sum $MP | cut -c1-16)" | tail -1 | sed 's/^/  /'
+o=$(r 'bash /root/b287-setdtb.sh orig' | tail -1); echo "  $o"
+reboot_wait; ready
+bash "<pim-package>/.omc/research/fhd-4ch-limit-2026-12-02/run-p12-m6.sh" z > "$S/b128-z.log" 2>&1
+grep -a -E '^ *RESULT|^ABORT|rbkey|cfg orig|값이 다른' "$S/b128-z.log" | cut -c1-200 | sed 's/^/  z /'
+echo "  REG final $(regs | tail -1)"
+for k in a b; do RT=40 r "bash $T/r-fhd.sh quick fin-$k 4" | grep -a '^Q ' | cut -c1-260 | sed 's/^/  /'; done
+r 'rm -f /root/b128.ko /root/b287-setdtb.sh; echo boot=$(cut -c1-8 /proc/sys/kernel/random/boot_id) isi=$(tr "\0" " " < /proc/device-tree/soc@0/bus@32c00000/camera/isi@32e00000/compatible | cut -d" " -f1)' | sed 's/^/  /'
+echo "B128 끝 $(date '+%F %T')"

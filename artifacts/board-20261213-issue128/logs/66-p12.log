@@ -1,0 +1,149 @@
+P12 시작 2026-12-12 22:03:18
+  부팅 ID a164b268
+  전제 [    2.845545] mxc-mipi-csi2-sam 32e40000.csi: lanes: 4, hs_settle: 40, clk_settle: 0, wclk: 0, freq: 266000000
+  전제 [    2.869019] mxc-mipi-csi2-sam 32e50000.csi: lanes: 4, hs_settle: 40, clk_settle: 0, wclk: 0, freq: 266000000
+  r-fix 보드 사본 9a25f3dd968d66cf (호스트 9a25f3dd968d66cf)
+  r-catch 보드 사본 16c251a4c9e076fa (호스트 16c251a4c9e076fa)
+  설정 [1920,1080,15,"h265",5000]
+  전제 pkg=1.0.0.12 isi=cantops,imx8mp-isi-ext hs=40,40 rate=10 fw=v4l-ap1302-ar0234-450c.fw drv=a204056ebf170c51 app=a2fcf3b4bda903d0 isiko=y
+  rbkey: 재부팅키=false
+  수신 클럭 media_cam1_pix=266666666/sys_pll1_266m media_cam2_pix=266666666/sys_pll1_266m 
+
+#### 시작 1 (csi_rate=10) (22:03:24)
+[13:03:42] stop rc=0 took=7s active=inactive apps=[]
+  catch launched
+  start rc=0
+  준비 대기 208s
+  REG des1 0331=0x00 0320=0x24 des2 0331=0x00 0320=0x24 param=10 maplog=0 warn=0 ver=2.12 file=a204056ebf170c51 
+  지금 Q c1-a csi0=17013.9 csi1=18035.6 enc=0.0 isi0=0.0 isi1=0.0  err0=1078332 err1=1395703 des0312=22/22 app_age=75s lifecycle=ACTIVE hs_now= | csi2.0: SOT Error: 755332;csi2.1: ECC Error: 741086;csi2.1: SOT Error: 619008;
+  지금 Q c1-b csi0=17481.6 csi1=19306.1 enc=0.0 isi0=0.0 isi1=0.0  err0=1189706 err1=1539171 des0312=22/22 app_age=81s lifecycle=ACTIVE hs_now= | csi2.0: SOT Error: 831175;csi2.1: ECC Error: 817693;csi2.1: SOT Error: 682333;
+TRY c1 catch=none clean0=n clean1=n both=n storm=n chk_fail=0 22:10:08
+  VERDICT c1 none (240초 안에 조각 파일 없음)
+
+#### 시작 2 (csi_rate=10) (22:10:08)
+[13:10:17] stop rc=0 took=9s active=inactive apps=[]
+  catch launched
+  start rc=0
+  준비 대기 231s
+  REG des1 0331=0x00 0320=0x24 des2 0331=0x00 0320=0x24 param=10 maplog=0 warn=0 ver=2.12 file=a204056ebf170c51 
+  지금 Q c2-a csi0=17108.3 csi1=18234.9 enc=0.0 isi0=0.0 isi1=0.0  err0=1006816 err1=1288096 des0312=22/22 app_age=72s lifecycle=ACTIVE hs_now= | csi2.0: SOT Error: 697699;csi2.1: ECC Error: 682100;csi2.1: SOT Error: 572132;
+  지금 Q c2-b csi0=17703.8 csi1=19148.1 enc=0.0 isi0=0.0 isi1=0.0  err0=1119631 err1=1431838 des0312=22/22 app_age=78s lifecycle=ACTIVE hs_now= | csi2.0: SOT Error: 773579;csi2.1: ECC Error: 758660;csi2.1: SOT Error: 635736;
+TRY c2 catch=none clean0=n clean1=n both=n storm=n chk_fail=1 22:17:05
+  VERDICT c2 none (240초 안에 조각 파일 없음)
+
+#### 시작 3 (csi_rate=10) (22:17:05)
+[13:17:13] stop rc=0 took=6s active=inactive apps=[]
+  catch launched
+  start rc=0
+  준비 대기 231s
+  REG des1 0331=0x00 0320=0x24 des2 0331=0x00 0320=0x24 param=10 maplog=0 warn=0 ver=2.12 file=a204056ebf170c51 
+  지금 Q c3-a csi0=16225.3 csi1=17662.4 enc=0.0 isi0=0.0 isi1=0.0  err0=976494 err1=1254988 des0312=22/22 app_age=69s lifecycle=ACTIVE hs_now= | csi2.0: SOT Error: 676761;csi2.1: ECC Error: 665615;csi2.1: SOT Error: 557500;
+  지금 Q c3-b csi0=17618.1 csi1=18523.5 enc=0.0 isi0=0.0 isi1=0.0  err0=1089155 err1=1393523 des0312=22/22 app_age=75s lifecycle=ACTIVE hs_now= | csi2.0: SOT Error: 753527;csi2.1: ECC Error: 739611;csi2.1: SOT Error: 618653;
+TRY c3 catch=none clean0=n clean1=n both=n storm=n chk_fail=1 22:24:01
+  VERDICT c3 none (240초 안에 조각 파일 없음)
+
+#### 시작 4 (csi_rate=10) (22:24:01)
+[13:24:09] stop rc=0 took=7s active=inactive apps=[]
+  catch launched
+  start rc=0
+  준비 대기 241s
+  REG des1 0331=0x00 0320=0x24 des2 0331=0x00 0320=0x24 param=10 maplog=0 warn=0 ver=2.12 file=a204056ebf170c51 
+  지금 Q c4-a csi0=15752.7 csi1=16112.3 enc=0.0 isi0=0.0 isi1=0.0  err0=1029769 err1=1306617 des0312=22/22 app_age=73s lifecycle=ACTIVE hs_now= | csi2.0: SOT Error: 714280;csi2.1: ECC Error: 693866;csi2.1: SOT Error: 578139;
+  지금 Q c4-b csi0=17458.1 csi1=18070.9 enc=0.0 isi0=0.0 isi1=0.0  err0=1143704 err1=1447702 des0312=22/22 app_age=79s lifecycle=ACTIVE hs_now= | csi2.0: SOT Error: 790598;csi2.1: ECC Error: 769273;csi2.1: SOT Error: 640351;
+TRY c4 catch=none clean0=n clean1=n both=n storm=n chk_fail=0 22:31:07
+  VERDICT c4 none (240초 안에 조각 파일 없음)
+
+#### 시작 5 (csi_rate=10) (22:31:07)
+[13:31:14] stop rc=0 took=7s active=inactive apps=[]
+  catch launched
+  start rc=0
+  준비 대기 232s
+  REG des1 0331=0x00 0320=0x24 des2 0331=0x00 0320=0x24 param=10 maplog=0 warn=0 ver=2.12 file=a204056ebf170c51 
+  지금 Q c5-a csi0=16542.2 csi1=17248.1 enc=0.0 isi0=0.0 isi1=0.0  err0=968248 err1=1238457 des0312=22/22 app_age=69s lifecycle=ACTIVE hs_now= | csi2.0: SOT Error: 670105;csi2.1: ECC Error: 656995;csi2.1: SOT Error: 549595;
+  지금 Q c5-b csi0=17015.2 csi1=17762.5 enc=0.0 isi0=0.0 isi1=0.0  err0=1079992 err1=1378777 des0312=22/22 app_age=75s lifecycle=ACTIVE hs_now= | csi2.0: SOT Error: 745814;csi2.1: ECC Error: 731877;csi2.1: SOT Error: 611491;
+TRY c5 catch=none clean0=n clean1=n both=n storm=n chk_fail=1 22:38:02
+  VERDICT c5 none (240초 안에 조각 파일 없음)
+
+#### 시작 6 (csi_rate=10) (22:38:02)
+[13:38:10] stop rc=0 took=7s active=inactive apps=[]
+  catch launched
+  start rc=0
+  준비 대기 241s
+  REG des1 0331=0x00 0320=0x24 des2 0331=0x00 0320=0x24 param=10 maplog=0 warn=0 ver=2.12 file=a204056ebf170c51 
+  지금 Q c6-a csi0=17520.7 csi1=18775.4 enc=0.0 isi0=0.0 isi1=0.0  err0=1091054 err1=1394810 des0312=22/22 app_age=76s lifecycle=ACTIVE hs_now= | csi2.0: SOT Error: 755262;csi2.1: ECC Error: 741008;csi2.1: SOT Error: 618074;
+  지금 Q c6-b csi0=17517.2 csi1=18051.8 enc=0.0 isi0=0.0 isi1=0.0  err0=1206047 err1=1536860 des0312=22/22 app_age=82s lifecycle=ACTIVE hs_now= | csi2.0: SOT Error: 832796;csi2.1: ECC Error: 816900;csi2.1: SOT Error: 680798;
+TRY c6 catch=none clean0=n clean1=n both=n storm=n chk_fail=0 22:45:08
+  VERDICT c6 none (240초 안에 조각 파일 없음)
+
+#### 시작 7 (csi_rate=10) (22:45:08)
+[13:45:16] stop rc=0 took=7s active=inactive apps=[]
+  catch launched
+  start rc=0
+  준비 대기 231s
+  REG des1 0331=0x00 0320=0x24 des2 0331=0x00 0320=0x24 param=10 maplog=0 warn=0 ver=2.12 file=a204056ebf170c51 
+  지금 Q c7-a csi0=16295.7 csi1=17148.8 enc=0.0 isi0=0.0 isi1=0.0  err0=974618 err1=1240698 des0312=22/22 app_age=69s lifecycle=ACTIVE hs_now= | csi2.0: SOT Error: 673690;csi2.1: ECC Error: 657821;csi2.1: SOT Error: 550905;
+  지금 Q c7-b csi0=17611.7 csi1=18358.6 enc=0.0 isi0=0.0 isi1=0.0  err0=1087413 err1=1379931 des0312=22/22 app_age=75s lifecycle=ACTIVE hs_now= | csi2.0: SOT Error: 749085;csi2.1: ECC Error: 731879;csi2.1: SOT Error: 612561;
+TRY c7 catch=none clean0=n clean1=n both=n storm=n chk_fail=1 22:52:04
+  VERDICT c7 none (240초 안에 조각 파일 없음)
+
+#### 시작 8 (csi_rate=10) (22:52:04)
+[13:52:11] stop rc=0 took=7s active=inactive apps=[]
+  catch launched
+  start rc=0
+  준비 대기 231s
+  REG des1 0331=0x00 0320=0x24 des2 0331=0x00 0320=0x24 param=10 maplog=0 warn=0 ver=2.12 file=a204056ebf170c51 
+  지금 Q c8-a csi0=17441.9 csi1=18481.7 enc=0.0 isi0=0.0 isi1=0.0  err0=929500 err1=1189540 des0312=22/22 app_age=66s lifecycle=ACTIVE hs_now= | csi2.0: SOT Error: 645754;csi2.1: ECC Error: 630347;csi2.1: SOT Error: 528635;
+  지금 Q c8-b csi0=16932.3 csi1=17784.1 enc=0.0 isi0=0.0 isi1=0.0  err0=1041286 err1=1328248 des0312=22/22 app_age=72s lifecycle=ACTIVE hs_now= | csi2.0: SOT Error: 721510;csi2.1: ECC Error: 704252;csi2.1: SOT Error: 589972;
+TRY c8 catch=none clean0=n clean1=n both=n storm=n chk_fail=1 22:58:59
+  VERDICT c8 none (240초 안에 조각 파일 없음)
+
+#### 시작 9 (csi_rate=10) (22:58:59)
+[13:59:07] stop rc=0 took=7s active=inactive apps=[]
+  catch launched
+  start rc=0
+  준비 대기 242s
+  REG des1 0331=0x00 0320=0x24 des2 0331=0x00 0320=0x24 param=10 maplog=0 warn=0 ver=2.12 file=a204056ebf170c51 
+  지금 Q c9-a csi0=16787.5 csi1=17122.9 enc=0.0 isi0=0.0 isi1=0.0  err0=1048178 err1=1336340 des0312=22/22 app_age=73s lifecycle=ACTIVE hs_now= | csi2.0: SOT Error: 722990;csi2.1: ECC Error: 709411;csi2.1: SOT Error: 592469;
+  지금 Q c9-b csi0=17360.0 csi1=18280.0 enc=0.0 isi0=0.0 isi1=0.0  err0=1161118 err1=1475224 des0312=22/22 app_age=79s lifecycle=ACTIVE hs_now= | csi2.0: SOT Error: 800058;csi2.1: ECC Error: 783162;csi2.1: SOT Error: 654083;
+TRY c9 catch=none clean0=n clean1=n both=n storm=n chk_fail=0 23:06:05
+  VERDICT c9 none (240초 안에 조각 파일 없음)
+
+#### 시작 10 (csi_rate=10) (23:06:05)
+[14:06:13] stop rc=0 took=7s active=inactive apps=[]
+  catch launched
+  start rc=0
+  준비 대기 232s
+  REG des1 0331=0x00 0320=0x24 des2 0331=0x00 0320=0x24 param=10 maplog=0 warn=0 ver=2.12 file=a204056ebf170c51 
+  지금 Q c10-a csi0=17480.7 csi1=18972.6 enc=0.0 isi0=0.0 isi1=0.0  err0=951867 err1=1237756 des0312=22/22 app_age=68s lifecycle=ACTIVE hs_now= | csi2.0: SOT Error: 660625;csi2.1: ECC Error: 640017;csi2.1: SOT Error: 564948;
+  지금 Q c10-b csi0=17381.7 csi1=18097.4 enc=0.0 isi0=0.0 isi1=0.0  err0=1066058 err1=1381164 des0312=22/22 app_age=74s lifecycle=ACTIVE hs_now= | csi2.0: SOT Error: 736318;csi2.1: ECC Error: 714645;csi2.1: SOT Error: 630089;
+TRY c10 catch=none clean0=n clean1=n both=n storm=n chk_fail=1 23:13:02
+  VERDICT c10 none (240초 안에 조각 파일 없음)
+
+#### 시작 11 (csi_rate=10) (23:13:02)
+[14:13:09] stop rc=0 took=7s active=inactive apps=[]
+  catch launched
+  start rc=0
+  준비 대기 243s
+  REG des1 0331=0x00 0320=0x24 des2 0331=0x00 0320=0x24 param=10 maplog=0 warn=0 ver=2.12 file=a204056ebf170c51 
+  지금 Q c11-a csi0=15440.3 csi1=16087.9 enc=0.0 isi0=0.0 isi1=0.0  err0=1053511 err1=1343484 des0312=22/22 app_age=74s lifecycle=ACTIVE hs_now= | csi2.0: SOT Error: 731751;csi2.1: ECC Error: 713803;csi2.1: SOT Error: 594887;
+  지금 Q c11-b csi0=16658.0 csi1=16434.2 enc=0.0 isi0=0.0 isi1=0.0  err0=1164964 err1=1479430 des0312=22/22 app_age=80s lifecycle=ACTIVE hs_now= | csi2.0: SOT Error: 806868;csi2.1: ECC Error: 786291;csi2.1: SOT Error: 654856;
+TRY c11 catch=fail clean0=n clean1=n both=n storm=n chk_fail=0 23:20:09
+  VERDICT c11 fail first_part_up=4395.48 now=4398.61 got=[ch1 ]
+
+#### 시작 12 (csi_rate=10) (23:20:09)
+[14:20:16] stop rc=0 took=7s active=inactive apps=[]
+  catch launched
+  start rc=0
+  준비 대기 231s
+  REG des1 0331=0x00 0320=0x24 des2 0331=0x00 0320=0x24 param=10 maplog=0 warn=0 ver=2.12 file=a204056ebf170c51 
+  지금 Q c12-a csi0=16707.1 csi1=17660.1 enc=0.0 isi0=0.0 isi1=0.0  err0=1094994 err1=1378364 des0312=22/22 app_age=75s lifecycle=ACTIVE hs_now= | csi2.0: SOT Error: 748077;csi2.1: ECC Error: 731163;csi2.1: SOT Error: 611724;
+  지금 Q c12-b csi0=17131.0 csi1=17718.6 enc=0.0 isi0=0.0 isi1=0.0  err0=1209577 err1=1519119 des0312=22/22 app_age=81s lifecycle=ACTIVE hs_now= | csi2.0: SOT Error: 823712;csi2.1: ECC Error: 806116;csi2.1: SOT Error: 673912;
+TRY c12 catch=none clean0=n clean1=n both=n storm=n chk_fail=1 23:27:08
+  VERDICT c12 none (240초 안에 조각 파일 없음)
+RESULT p12 start: n=12 both_clean=0 storm=0
+  두 포트 깨끗이 3/4 미만(또는 시작 미완료) → FHD 50 측정을 건너뛴다
+
+### 마무리 (23:27:08)
+  RESULT z ok=n (위 상태 참고)
+  CLK final min=1200000 max=1800000 drv=2.12 rate=10 rbkey=null
+P12 끝 2026-12-12 23:35:19

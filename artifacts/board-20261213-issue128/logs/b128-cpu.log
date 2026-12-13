@@ -1,0 +1,41 @@
+B128CPU 시작 2026-12-13 04:12:35
+  rbkey: 재부팅키=false
+  SETDTB ext test=57fe4256e8b1e7e7 evk=57fe4256e8b1e7e7 src=57fe4256e8b1e7e7
+REBOOT e6da3386 -> 020622db after 35s
+READY after 333s
+[19:18:55] stop rc=0 took=7s active=inactive apps=[]
+  SWAP new file=42d780d4d89c90ea
+### 2채널 FHD15
+[19:18:57] stop rc=0 took=0s active=inactive apps=[]
+  kernel errors: 0
+  start rc=0
+  준비 대기 34s
+  REG des1 0331=0xa0 0320=0x2a des2 0331=0xa0 0320=0x2a file=42d780d4d89c90ea rate=10
+  Q cpu2-a csi0=30.1 csi1=29.9 enc=30.1 isi0=15.2 isi1=14.9  err0=0 err1=0 des0312=00/00 app_age=71s lifecycle=ACTIVE hs_now= | 
+  Q cpu2-b csi0=29.9 csi1=29.9 enc=29.9 isi0=14.9 isi1=14.9  err0=0 err1=0 des0312=00/00 app_age=77s lifecycle=ACTIVE hs_now= | 
+  CPU c2-1 board=10.6% gstApp=1.2%
+  CPU c2-2 board=10.4% gstApp=1.2%
+### 4채널 FHD30
+  cfg: {"w":1920,"h":1080,"fps":30,"en":[true,true,true,true],"exp":[8000,8000],"ae":[false,false,false,false]} sha=1ae7f44cc4acf160
+[19:23:01] stop rc=0 took=5s active=inactive apps=[]
+  kernel errors: 0
+  start rc=0
+  준비 대기 2s
+  REG des1 0331=0xa0 0320=0x2a des2 0331=0xa0 0320=0x2a file=42d780d4d89c90ea rate=10
+  Q cpu4-a csi0=59.9 csi1=59.9 enc=119.8 isi0=29.8 isi1=29.8  err0=0 err1=0 des0312=00/00 app_age=76s lifecycle=ACTIVE hs_now= | 
+  Q cpu4-b csi0=60.2 csi1=60.2 enc=120.4 isi0=30.1 isi1=30.1  err0=0 err1=0 des0312=00/00 app_age=82s lifecycle=ACTIVE hs_now= | 
+  CPU c4-1 board=21.6% gstApp=7.6%
+  CPU c4-2 board=22.8% gstApp=7.4%
+### 되돌림
+[19:27:32] stop rc=0 took=7s active=inactive apps=[]
+  SWAP pkg file=a204056ebf170c51
+  SETDTB orig test=10b46b0c6f912f52 evk=57fe4256e8b1e7e7 src=10b46b0c6f912f52
+REBOOT 020622db -> 926f64f9 after 30s
+READY after 71s
+  z   rbkey: 재부팅키=true
+  z   DIFF 경로 186 → 186개, 값이 다른 경로 0개
+  z RESULT z ok=y boot=926f64f9
+  Q fin-a csi0=30.1 csi1=29.9 enc=29.9 isi0=14.9 isi1=14.9  err0=0 err1=0 des0312=22/22 app_age=323s lifecycle=ACTIVE hs_now= | 
+  Q fin-b csi0=29.9 csi1=29.9 enc=29.9 isi0=14.9 isi1=14.9  err0=0 err1=0 des0312=22/22 app_age=329s lifecycle=ACTIVE hs_now= | 
+  boot=926f64f9 isi=fsl,imx8mp-isi drv=a204056ebf170c51
+B128CPU 끝 2026-12-13 04:35:43
