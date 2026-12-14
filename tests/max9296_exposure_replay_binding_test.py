@@ -125,6 +125,7 @@ typedef uint8_t u8;
 #define AP1302_AE_CTRL_MANUAL 0x0000U
 #define AP1302_AWB_CTRL_FROM_MODE(value) ((u16)(value))
 #define KERN_NOTICE ""
+#define KERN_WARNING ""
 #define KERN_ERR ""
 #define KEYWORD "MAX9296"
 #define _FILE_ "binding-test"
@@ -203,10 +204,13 @@ static unsigned int ae_write_addr[4];
 static unsigned int ae_write_value[4];
 static char event_log[8];
 static unsigned int event_count;
+static unsigned int cap_warning_count;
 
 static int test_printk(const char *format, ...) {{
   va_list args;
 
+  if (strstr(format, "exposure seed capped") != NULL)
+    cap_warning_count++;
   va_start(args, format);
   va_end(args);
   return 0;
@@ -328,6 +332,7 @@ int main(void) {{
   }};
   unsigned int configurations = 0U;
   unsigned int dual_configurations = 0U;
+  unsigned int clamped_configurations = 0U;
   unsigned int failures = 0U;
   unsigned int dual;
   unsigned int local_channel;
@@ -373,8 +378,10 @@ int main(void) {{
               enum max9296_exposure_seed_route expected_route;
               unsigned int channel_bit;
               unsigned int expected_override;
-              unsigned int expected_pair_ae;
+              unsigned int expected_requested;
               unsigned int expected_value;
+              unsigned int expected_clamped;
+              unsigned int expected_warning;
               unsigned int expected_seed_count;
               unsigned int expected_ae_count;
               unsigned int i2c_addr;
@@ -401,18 +408,37 @@ int main(void) {{
                                           : MAX9296_EXPOSURE_OVERRIDE_CH0;
               expected_override = dual ? cache->override_mask != 0U
                                        : (cache->override_mask & channel_bit) != 0U;
-              expected_pair_ae = dual ? ae0 && ae1
-                                      : (local_channel ? ae1 : ae0);
-              expected_value = expected_override
-                                   ? (local_channel ? cache->ch1 : cache->ch0)
-                                   : cache->shared;
-              if (!expected_override && expected_pair_ae &&
-                  sensor.fps > mode.exposure_safe_max_fps)
-                expected_route = MAX9296_EXPOSURE_SEED_SKIP;
-              else if (dual && !expected_override)
-                expected_route = MAX9296_EXPOSURE_SEED_PAIR;
-              else
-                expected_route = MAX9296_EXPOSURE_SEED_CHANNEL;
+              /* max9296 #124: AE no longer decides whether the seed is
+               * written; above the exposure ceiling the shared baseline is
+               * capped at 80% of the frame period, rounded to nearest. */
+              expected_requested = expected_override
+                                       ? (local_channel ? cache->ch1
+                                                        : cache->ch0)
+                                       : cache->shared;
+              expected_value = expected_requested;
+              expected_clamped = 0U;
+              if (!expected_override &&
+                  sensor.fps > mode.exposure_safe_max_fps) {{
+                unsigned int cap =
+                    (80U * 10000U + sensor.fps / 2U) / sensor.fps;
+
+                if (expected_requested > cap) {{
+                  expected_value = cap;
+                  expected_clamped = 1U;
+                }}
+              }}
+              expected_route = dual && !expected_override
+                                   ? MAX9296_EXPOSURE_SEED_PAIR
+                                   : MAX9296_EXPOSURE_SEED_CHANNEL;
+              /* One line per pair: the ch0 pass reports a pair seed. */
+              expected_warning =
+                  expected_clamped &&
+                          (expected_route != MAX9296_EXPOSURE_SEED_PAIR ||
+                           local_channel == 0U)
+                      ? 1U
+                      : 0U;
+              if (expected_clamped)
+                clamped_configurations++;
 
               exposure_write_count = 0U;
               exposure_write_addr = 0U;
@@ -424,6 +450,7 @@ int main(void) {{
               memset(ae_write_value, 0, sizeof(ae_write_value));
               event_count = 0U;
               event_log[0] = '\\0';
+              cap_warning_count = 0U;
               i2c_addr = dual ? (local_channel ? 0x12U : 0x11U)
                                : AP1302_I2C_ADDR;
               channel_name = local_channel ? "ch1" : "ch0";
@@ -433,10 +460,9 @@ int main(void) {{
                                 : &sensor.ctrl_cache.ch0,
                   0x40U, 0x2fU, 0U, channel_name,
                   dual ? "dual" : "single");
-              expected_seed_count =
-                  expected_route == MAX9296_EXPOSURE_SEED_SKIP ? 0U : 1U;
-              expected_ae_count = expected_seed_count ? 2U : 1U;
-              expected_event = expected_seed_count ? "AEA" : "A";
+              expected_seed_count = 1U;
+              expected_ae_count = 2U;
+              expected_event = "AEA";
               expected_name =
                   expected_route == MAX9296_EXPOSURE_SEED_PAIR
                       ? "dual-pair"
@@ -444,6 +470,9 @@ int main(void) {{
 
               mismatch = actual.route != expected_route ||
                          actual.value != expected_value ||
+                         actual.requested != expected_requested ||
+                         actual.clamped != expected_clamped ||
+                         cap_warning_count != expected_warning ||
                          actual.has_runtime_override != expected_override ||
                          apply_ret != 0 ||
                          exposure_preflight_count != expected_seed_count ||
@@ -497,6 +526,12 @@ int main(void) {{
     }}
   }}
 
+  /* The cap must actually be exercised, or the clamp checks above are vacuous. */
+  if (clamped_configurations == 0U) {{
+    fprintf(stderr, "FAIL no configuration exercised the seed cap\\n");
+    failures++;
+  }}
+
   if (configurations != 432U || dual_configurations != 216U) {{
     fprintf(stderr, "FAIL coverage=%u dual=%u want=432/216\\n",
             configurations, dual_configurations);
@@ -524,8 +559,9 @@ int main(void) {{
     }}
   }}
 
-  printf("max9296 exposure replay binding: %u configurations (%u dual), "
-         "%u failures -> %s\\n", configurations, dual_configurations,
+  printf("max9296 exposure replay binding: %u configurations (%u dual, "
+         "%u capped), %u failures -> %s\\n", configurations,
+         dual_configurations, clamped_configurations,
          failures, failures ? "FAILED" : "PASSED");
   return failures ? 1 : 0;
 }}

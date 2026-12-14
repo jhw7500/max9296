@@ -393,35 +393,37 @@ def main() -> int:
             failures.append(
                 "hardware identity does not derive the programmed preview ceiling"
             )
-        if "max9296_fingerprint_exposure_seed_route" not in fingerprint_equal:
+        if "max9296_fingerprint_exposure_seed_capped" not in fingerprint_equal:
             failures.append(
-                "hardware identity does not compare the exposure seed route"
+                "hardware identity does not compare the exposure seed cap class"
             )
         if "->fps==" in re.sub(r"\s+", "", fingerprint_equal):
             failures.append("hardware identity still compares raw fps")
 
-    # The preview ceiling is not the only register derived from fps: the rate also
-    # decides whether a cached replay writes the EXP_TIME seed and its AE_CTRL
-    # MANUAL pre-write. Warm reuse skips that replay, and on the 720p modes the
-    # crossing is invisible to the preview ceiling, so the identity has to carry
-    # it as its own term -- derived by asking the real route rather than by
-    # restating its condition.
+    # The preview ceiling is not the only register derived from fps: above the
+    # mode's exposure ceiling the cached replay caps the EXP_TIME seed at a
+    # share of the frame period (max9296 #124). Prepare's warm reuse skips that
+    # replay, and on the 720p modes crossing the ceiling is invisible to the
+    # preview ceiling, so the identity carries whether the cap applies as its
+    # own term -- derived by asking the real decision rather than by restating
+    # its condition. The capped value itself is rewritten by every STREAMON
+    # replay, so the identity does not compare it.
     seed_derivation = function(
-        source, "max9296_fingerprint_exposure_seed_route"
+        source, "max9296_fingerprint_exposure_seed_capped"
     )
     if not seed_derivation:
-        failures.append("exposure seed route derivation is missing")
+        failures.append("exposure seed cap derivation is missing")
     else:
-        if "max9296_exposure_fps_seed_route" not in seed_derivation:
+        if "max9296_exposure_fps_seed_capped" not in seed_derivation:
             failures.append(
-                "seed route derivation does not ask the real replay decision"
+                "seed cap derivation does not ask the real replay decision"
             )
         if "exposure_safe_max_fps" not in seed_derivation:
             failures.append(
-                "seed route derivation does not use the mode's exposure ceiling"
+                "seed cap derivation does not use the mode's exposure ceiling"
             )
         if ">" in re.sub(r"\s+", "", seed_derivation).replace("->", ""):
-            failures.append("seed route derivation restates the fps comparison")
+            failures.append("seed cap derivation restates the fps comparison")
 
     # max9296 #82 round-1 blocker. The register writer halves the width for dual
     # modes before it evaluates the preview predicate, so the identity
@@ -678,7 +680,7 @@ def main() -> int:
         < clear_hardware_current
     ):
         failures.append(
-            "new generation can retain overridden hardware behind the high-FPS seed skip"
+            "new generation can retain overridden hardware without the exposure reinit gate"
         )
     if not re.search(
         r"static\s+int\s+max9296_apply_channel_controls\s*\(", source

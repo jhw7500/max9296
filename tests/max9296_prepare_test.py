@@ -281,8 +281,8 @@ def hardware_identity(fingerprint: tuple[int, int, int, int] | None) -> tuple | 
 
     Two rates that program the same registers are the same hardware, which is
     what lets a cadence change reuse an initialized epoch. The driver compares
-    the programmed preview ceiling and the exposure seed route in place of the
-    rate; this mirrors both from the tuple the model carries.
+    the programmed preview ceiling and whether the exposure seed is capped in
+    place of the rate; this mirrors both from the tuple the model carries.
 
     The thresholds come from production. The SHAPE of the two derivations does
     not: this is a re-derivation like the rest of the model, and nothing
@@ -305,8 +305,8 @@ def hardware_identity(fingerprint: tuple[int, int, int, int] | None) -> tuple | 
         and WINDOW_LOW < fps <= WINDOW_HIGH
         else 0
     )
-    seed_route_skips = fps > EXPOSURE_SAFE_MAX
-    return (width, height, enable, programmed_ceiling, seed_route_skips)
+    seed_capped = fps > EXPOSURE_SAFE_MAX
+    return (width, height, enable, programmed_ceiling, seed_capped)
 
 
 @dataclass
@@ -1178,7 +1178,7 @@ def check_model(failures: list[str]) -> None:
     route_only.prepare(fingerprint=(2560, 720, 30, 3))
     route_only.drop_fsync_contract()
     if route_only.request_prepare(96, (2560, 720, 40, 3)) != "estale":
-        failures.append("a switch moving only the exposure seed route must be refused")
+        failures.append("a switch moving only the exposure seed cap class must be refused")
 
     # Across classes it is still refused: at 640x360 the 30 and 60 rates program
     # different preview ceilings, so they are different hardware.

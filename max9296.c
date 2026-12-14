@@ -2884,13 +2884,10 @@ max9296_cached_exposure_replay_decision(
   u32 safe_max_fps = sensor->current_mode
                          ? sensor->current_mode->exposure_safe_max_fps
                          : 0;
-  bool pair_ae_on = dual ? (sensor->ctrl_cache.ch0.ae_on &&
-                            sensor->ctrl_cache.ch1.ae_on)
-                         : channel->ae_on;
 
   return max9296_exposure_replay_decision(
       dual, local_channel, sensor->ctrl_cache.exposure_override_mask,
-      pair_ae_on, fps, safe_max_fps, sensor->ctrl_cache.exposure,
+      fps, safe_max_fps, sensor->ctrl_cache.exposure,
       max9296_cached_exposure_value(sensor, &sensor->ctrl_cache.ch0),
       max9296_cached_exposure_value(sensor, &sensor->ctrl_cache.ch1));
 }
@@ -3431,8 +3428,6 @@ static int max9296_apply_channel_controls(struct max9296_dev *sensor,
   struct max9296_exposure_replay_decision exposure_decision =
       max9296_cached_exposure_replay_decision(sensor, ch_ctrl);
   u32 exp_seed = exposure_decision.value;
-  bool skip_exposure_seed =
-      exposure_decision.route == MAX9296_EXPOSURE_SEED_SKIP;
   bool pair_exposure_seed =
       exposure_decision.route == MAX9296_EXPOSURE_SEED_PAIR;
   bool exposure_must_succeed =
@@ -3444,11 +3439,20 @@ static int max9296_apply_channel_controls(struct max9296_dev *sensor,
   int first_err = 0;
   int exposure_err = 0;
 
-  if (!skip_exposure_seed) {
-    ret = max9296_preflight_exposure(sensor, exposure_name, exp_seed);
-    if (ret)
-      return ret;
-  }
+  ret = max9296_preflight_exposure(sensor, exposure_name, exp_seed);
+  if (ret)
+    return ret;
+
+  /* A pair seed is the same broadcast replayed once per channel, so report
+   * its cap once, on the ch0 pass (max9296 #124). */
+  if (exposure_decision.clamped &&
+      (!pair_exposure_seed || ch_ctrl != &sensor->ctrl_cache.ch1))
+    printk(KERN_WARNING
+           "[%s:%d][%s:%d] exposure seed capped channel=%s fps=%u "
+           "requested=%u applied=%u cap_percent=%u",
+           KEYWORD, sensor->i2c_client->adapter->nr, _FILE_, __LINE__,
+           exposure_name, READ_ONCE(sensor->fps), exposure_decision.requested,
+           exp_seed, MAX9296_EXPOSURE_SEED_CAP_PERCENT);
 
   /* Entry log — what is about to be applied. */
   printk(KERN_NOTICE "[%s:%d][%s:%d] %s %s apply (addr:0x%02x ae:%s "
@@ -3460,27 +3464,24 @@ static int max9296_apply_channel_controls(struct max9296_dev *sensor,
          awb_mode_name(ch_ctrl->awb), awb_val, gain_seed, exp_seed, rot,
          mcp_active ? "on" : "off", mcp4018_wiper, flash_delay);
 
-  if (!skip_exposure_seed) {
-    /* STEP 1: Initialize AE to manual mode first. */
-    ret = maxim_ops_i2c_write(sensor, i2c_addr, AP1302_REG_AE_CTRL,
-                              AP1302_AE_CTRL_MANUAL, 2, 2);
-    if (ret && !first_err)
-      first_err = ret;
-    msleep(100);
+  /* STEP 1: Initialize AE to manual mode first. */
+  ret = maxim_ops_i2c_write(sensor, i2c_addr, AP1302_REG_AE_CTRL,
+                            AP1302_AE_CTRL_MANUAL, 2, 2);
+  if (ret && !first_err)
+    first_err = ret;
+  msleep(100);
 
-    /* With no runtime override, dual replay keeps the #64 pair invariant by
-     * broadcasting the shared baseline. An explicit EXPOSURE_CHx write owns
-     * the current prepare generation instead: both cached channel values are
-     * restored through 0x11/0x12, and any resulting dual-wide corruption is
-     * the configuring engineer's responsibility (max9296 #67). */
-    ret = max9296_write_exposure(sensor, exposure_addr, exposure_name,
-                                 exp_seed);
-    if (ret && !first_err)
-      first_err = ret;
-    if (ret && exposure_must_succeed)
-      exposure_err = ret;
-    msleep(100);
-  }
+  /* With no runtime override, dual replay keeps the #64 pair invariant by
+   * broadcasting the shared baseline. An explicit EXPOSURE_CHx write owns
+   * the current prepare generation instead: both cached channel values are
+   * restored through 0x11/0x12, and any resulting dual-wide corruption is
+   * the configuring engineer's responsibility (max9296 #67). */
+  ret = max9296_write_exposure(sensor, exposure_addr, exposure_name, exp_seed);
+  if (ret && !first_err)
+    first_err = ret;
+  if (ret && exposure_must_succeed)
+    exposure_err = ret;
+  msleep(100);
 
   /* STEP 2: Apply configured AE mode (auto/manual) */
   ret = maxim_ops_i2c_write(sensor, i2c_addr, AP1302_REG_AE_CTRL, ae_val, 2, 2);
@@ -5190,20 +5191,23 @@ static int max9296_normalize_fingerprint_locked(
  *
  *   0x2020 PREVIEW_MAX_FPS   value and presence, 640x360 output above 30 fps
  *   0x6112 TRIGGER_MAX_MISMATCH  presence, on the same predicate as 0x2020
- *   0x500c EXP_TIME seed     presence, cached replay skipped above the mode's
+ *   0x500c EXP_TIME seed     cap presence, the cached replay caps it at a share
+ *                            of the frame period above the mode's
  *                            exposure_safe_max_fps
- *   0x5002 AE_CTRL MANUAL    presence, the pre-write on that same gate
  *
  * The first two are compared through max9296_fingerprint_preview_max_fps(), the
- * last two through max9296_fingerprint_exposure_seed_route().  Both helpers
- * derive from the deciding code rather than restating its condition.  The FSYNC
- * pulse period is deliberately absent: it is a GPIO cadence the kthread
- * recomputes from READ_ONCE(sensor->fps) every iteration, so it self-corrects
- * and no warm reuse can strand it.
+ * last through max9296_fingerprint_exposure_seed_capped().  Both helpers derive
+ * from the deciding code rather than restating its condition.  The capped
+ * 0x500c value is not compared: every STREAMON replay rewrites it at the
+ * current rate (see max9296_exposure_fps_seed_capped()).  The AE_CTRL MANUAL
+ * pre-write (0x5002) is absent: since max9296 #124 the replay writes it at
+ * every rate.  The FSYNC pulse period is deliberately absent too: it is a GPIO
+ * cadence the kthread recomputes from READ_ONCE(sensor->fps) every iteration,
+ * so it self-corrects and no warm reuse can strand it.
  *
- * A rate change that moves none of the four is the same programmed hardware and
- * matches, so warm reuse is still allowed where it is safe -- 45 vs 60 fps on
- * 1280x720 for instance.  A rate change that moves any of them differs and
+ * A rate change that moves none of the three is the same programmed hardware
+ * and matches, so warm reuse is still allowed where it is safe -- 45 vs 60 fps
+ * on 1280x720 for instance.  A rate change that moves any of them differs and
  * still demands reprogramming.
  */
 /*
@@ -5227,13 +5231,15 @@ static u32 max9296_fingerprint_preview_max_fps(
 
 /*
  * The cached-exposure replay is reached from max9296_prepare_hardware_locked(),
- * so warm reuse skips it along with the firmware reload that the SEED_SKIP route
- * assumes has just reset 0x500c.  Every mode whose max_fps exceeds its
- * exposure_safe_max_fps can therefore cross that gate, and on the 720p modes the
- * crossing is invisible to the preview ceiling above, which stays 0 from 1 to 60
- * fps because 1280x720 never enters the 640x360 window.
+ * so warm reuse skips it there along with the firmware reload; the STREAMON
+ * replay in max9296_s_stream() still rewrites the 0x500c value at the current
+ * rate.  This compares only whether that replay caps the seed, the class the
+ * identity carried before max9296 #124.  Every mode whose max_fps exceeds its
+ * exposure_safe_max_fps can cross that class, and on the 720p modes the
+ * crossing is invisible to the preview ceiling above, which stays 0 from 1 to
+ * 60 fps because 1280x720 never enters the 640x360 window.
  */
-static enum max9296_exposure_seed_route max9296_fingerprint_exposure_seed_route(
+static u32 max9296_fingerprint_exposure_seed_capped(
     const struct max9296_hw_fingerprint *fingerprint) {
   /*
    * Every current caller reaches this only after the mode pointers compared
@@ -5243,9 +5249,9 @@ static enum max9296_exposure_seed_route max9296_fingerprint_exposure_seed_route(
    * on the order of the terms below, exactly as max9296_mode_is_dual() does.
    */
   if (!fingerprint->mode)
-    return MAX9296_EXPOSURE_SEED_SKIP;
+    return 0;
 
-  return max9296_exposure_fps_seed_route(
+  return max9296_exposure_fps_seed_capped(
       max9296_mode_is_dual(fingerprint->mode) ? 1U : 0U, fingerprint->fps,
       fingerprint->mode->exposure_safe_max_fps);
 }
@@ -5257,8 +5263,8 @@ static bool max9296_fingerprint_equal(
          left->height == right->height && left->code == right->code &&
          max9296_fingerprint_preview_max_fps(left) ==
              max9296_fingerprint_preview_max_fps(right) &&
-         max9296_fingerprint_exposure_seed_route(left) ==
-             max9296_fingerprint_exposure_seed_route(right) &&
+         max9296_fingerprint_exposure_seed_capped(left) ==
+             max9296_fingerprint_exposure_seed_capped(right) &&
          left->enable == right->enable &&
          left->crop_enable == right->crop_enable;
 }
@@ -5526,6 +5532,9 @@ static int max9296_preflight_prepare_locked(
                                      (local_channel
                                           ? MAX9296_EXPOSURE_OVERRIDE_CH1
                                           : MAX9296_EXPOSURE_OVERRIDE_CH0);
+    /* Kept from before max9296 #124, when this replay skipped the AE-auto
+     * seed.  It is harmless now: with warn=false the check fails only on an
+     * INVALID decision, which the fps bounds above already exclude. */
     if (channel->ae_on && !has_runtime_override)
       continue;
 
@@ -5986,7 +5995,7 @@ static int max9296_prepare_request(
   /* A new userspace generation is a new configuration session. Reapply the
    * shared EXP_TIME value through the V4L2 cluster so both channel controls,
    * their caches, and G_CTRL agree, but leave the hardware write to the normal
-   * prepare/STREAMON replay. This preserves the high-FPS AE-auto seed gate. */
+   * prepare/STREAMON replay, which also applies the high-FPS seed cap. */
   if (max9296_exposure_session_should_reset(
           sensor->ctrl_cache.exposure_session_generation, generation)) {
     sensor->ctrl_cache.exposure_session_resetting = true;
@@ -6001,8 +6010,10 @@ static int max9296_prepare_request(
   }
 
   if (sensor->ctrl_cache.exposure_reinit_required) {
-    /* A high-FPS AE-auto replay intentionally skips EXP_TIME. Once the exact
-     * topology guard above has passed, require fresh hardware initialization
+    /* Before max9296 #124 a high-FPS AE-auto replay skipped EXP_TIME; the
+     * replay now always writes it, and this conservative rule stays as it
+     * was.  Once the exact topology guard above has passed, require fresh
+     * hardware initialization
      * so an earlier process's channel values cannot survive behind the new
      * cache/G_CTRL. The cold-init epoch guard returns ESTALE while power is
      * retained; userspace must perform its camera hard-reset lifecycle. */
