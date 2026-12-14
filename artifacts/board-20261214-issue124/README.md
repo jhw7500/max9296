@@ -25,7 +25,7 @@
   - `→ csiN`: 앱 추적 240초의 받은 율과 건너뜀 비율.
   - `BRK`: 보드 전체 CPU.
   - `V … SEQ`: 준비 순서 글자.
-    - o = 준비 성공, X = 준비 실패(-5), F = 파일 검사 실패, g = 앱 재시작.
+    - o = 준비 성공, X = 준비 실패, F = 파일 검사 실패, g = 앱 재시작.
     - s = 그 밖 실패, m = 모듈 재적재, h = 하드 리셋.
 
 ## 결과 (이 수정 모듈, `logs/99-p124-m.log`)
@@ -40,8 +40,9 @@
 
 - 경고 줄의 예: `exposure seed capped channel=dual-pair fps=120 requested=10000 applied=6667 cap_percent=80`,
   `exposure seed capped channel=dual-pair fps=50 requested=18000 applied=16000 cap_percent=80`.
-- `P120b`·`PF3` 는 첫 준비가 ch1 펌웨어 내려받기 전 단계(errno -5)에서 실패했고(`SEQ 순서=XFmXFho`·`XFmXFhXFFFFgsFmo`),
-  모듈 재적재·하드 리셋 사다리로 회복했다. 위 되읽기는 회복 뒤 값이다. 같은 실패가 패키지 기본 모듈 기록에도 있다.
+- `P120b`·`PF3` 는 첫 준비가 실패했고(`SEQ 첫준비=X 순서=XFmXFho`·`XFmXFhXFFFFgsFmo`), 모듈 재적재·하드 리셋
+  사다리로 회복했다. 위 되읽기는 회복 뒤 값이다. 실패 단계를 보여 주는 커널 로그 줄은 이 폴더에 넣지 않았다.
+  패키지 기본 모듈 기록에도 첫 준비 실패가 있다(`logs/98-p13ae-m.log` 의 `AE18 … 순서=XFmo`).
 - `유효=n(g2d_copy ON 로그가 없다)` 표시는 앱 로그 집계의 문제다. 같은 점에서 앱 파일 검사는 `check_ok=4` 다.
 
 ## 패키지 기본 모듈과 비교
