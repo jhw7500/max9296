@@ -11,7 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - 30fps 를 넘는 모드에서 쌍의 두 채널이(단일 모드면 그 채널이) 자동 노출이면 prepare 의 캐시 재생이 노출
   시드를 건너뛰었다. 보드에서는 자동 노출이어도 ISP 가 시드로 쓴 노출을 그대로 적용했으므로, 건너뛰면 설정
-  `exp_time` 대신 펌웨어 기본 노출 10000us 가 남았고 360p 120fps 에서는 받는 fps 가 떨어졌다(#124 본문의 측정).
+  `exp_time` 대신 펌웨어 기본 노출 10000us 가 남았다(#124 본문의 보드 읽기). #124 본문은 360p 120fps 에서 받는 fps 가
+  떨어진 측정도 적었지만, 2026-12-14 같은 조건의 패키지 기본 모듈 측정은 119.86fps 였다
+  (`artifacts/board-20261214-issue124/`). 그래서 이 수정으로 fps 가 나아진다고 적지 않는다.
 - 이제 캐시 재생은 자동·수동 노출과 상관없이 시드를 항상 쓴다. 모드의 `exposure_safe_max_fps`(30)를 넘으면
   공유 `exp_time` 기준값을 프레임 주기의 80%(가장 가까운 정수)로 자른다 — 120fps 6667, 60fps 13333,
   50fps 16000us. 잘랐으면 `exposure seed capped` 경고를 한 줄 남긴다(채널 또는 `dual-pair`, fps, 요청값,
@@ -26,9 +28,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `max9296_fingerprint_exposure_seed_capped()`). 자른 시드 값은 STREAMON 재생이 매번 현재 fps 로 다시 쓰므로
   신원이 비교하지 않는다.
 - 30fps 를 넘는 수동 노출의 시드도 같은 상한으로 잘린다. 예전에는 설정값 그대로 썼다.
-- 80% 의 근거: #124 본문의 360p 120fps 수동 노출 측정에서 주기의 48%·84% 가 같은 fps 였고, 4채널 FHD 50fps
-  수동 노출 측정(2026-12-14, 패키지 1.0.0.13, jhw7500/pim-package-jhw#287 의 같은 날 댓글)에서
-  16000·17000us(주기의 80·85%)가 10000us 대조와 같은 받은 fps·건너뜀이었다.
+- 스트리밍 중 채널별 `AE On` 을 끄는 경로(`max9296_s_ctrl()` 의 `V4L2_CID_EXPOSURE_AUTO_CH0/CH1`)는 캐시된 노출을
+  자르지 않고 쓴다. 30fps 를 넘는 모드에서는 다음 STREAMON 재생이 다시 자를 때까지 그 값이 남는다.
+- 80% 의 근거: #124 본문의 360p 120fps 수동 노출 측정에서 주기의 48%·84% 가 같은 fps 였다. 4채널 FHD 50fps
+  수동 노출 쓸기(2026-12-14, 패키지 1.0.0.13, `artifacts/board-20261214-issue124/logs/98-p13ae-m.log`)에서는
+  16000·17000us(주기의 80·85%)가 10000us 대조 두 번과 같은 범위의 받은 fps(49.83~49.85)였고, 18000us 에서
+  46.63·47.95fps 로 떨어졌다.
+- 보드 확인(`artifacts/board-20261214-issue124/`, 이 수정 모듈): 360p 120fps 자동 노출에서 4채널 시드 6667·받은 율
+  119.86fps, FHD 30fps 는 시드 10000(자르지 않음), FHD 50fps 수동 노출 18000 은 시드 16000·받은 율 49.86·49.67fps,
+  720p 60fps 자동 노출(`exp_time` 10000)은 시드 10000.
 - gstApp 도 고fps 자동 노출에서 `exp_time` 쓰기를 건너뛴다(gstApp #167). 두 수정을 같은 패키지 판에 싣는다.
 
 ### 수정 — `csi_rate=10` 이 단일 채널 표에도 `0x0331=0xA0` 을 써서 출력 1000 으로 시작한다 (#128)

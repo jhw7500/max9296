@@ -135,8 +135,10 @@ frame period, `over_period`, 안전 상한, `action=write` 가 남는다.
 (검증되지 않은 구간이며 실제 속도는 요청보다 낮을 수 있다).
 0 FPS, 121 FPS 이상, 잘못된 검증 상한은 I2C 전에 `-EINVAL`로 거부한다.
 
-high-FPS AE auto 경로는 exposure seed만 생략하며 gain/AWB/flip 등은 그대로
-적용한다. `0x510a` 수동 WB 쓰기는 추가하지 않았다.
+prepare 의 cached replay 는 30 FPS 를 넘어도 AE auto·수동과 상관없이 exposure seed 를
+쓰고, 공유 `exp_time` baseline 은 프레임 주기의 80% 로 잘라 쓴다(#124, 자세한 규칙은
+`V4L2_CTRL_GUIDE.md` §3.3). gain/AWB/flip 등은 그대로 적용한다. `0x510a` 수동 WB
+쓰기는 추가하지 않았다.
 
 ### 3.2 디지털 줌
 

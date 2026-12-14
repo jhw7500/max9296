@@ -1,0 +1,634 @@
+{"command":"board with","coordinates":{"holder":{"board_id":"pim","holder_id":"<holder>","session":"<session>","mode":"exclusive","purpose":"pim-package #287 50fps 자동 노출 상한: 4채널 FHD50 수동 노출 7점(제품 앱, 래퍼·재부팅 키 되돌림)","acquired_at":"2026-12-13T15:12:18.290Z","granted_until":"2026-12-13T16:32:18.290Z","liveness_tracked":true},"shortened":false,"evicted_expired":[],"cross_session":false}}
+### #287 2단계 1.0.0.13 서비스 모드 측정 시작 PSET=p13ae 2026-12-14 00:12:18 KST · 보드 .4
+  보드 도구 해시: cc91445ea628f9cb 3a94a295b9bd478a 0a22b0fc22845f79 ce9be960aaed53c1 1c36e85834535f42 39e211bf58dc2eba 0e448c477d6ec24c 
+  ISP 도구: /root/camtest/fwtest/r-fwx.sh
+  P m-start 15:12:21 pkg=1.0.0.13 dpkg상태=ii audit=0줄 cam-operate=active ord=active vsd=active 앱 pid=[1587167] 앱 파일=ef7c5bd4cbed05d2 update_edgeconf=bbcc8b9a2602 기준 설정=2dd591262a3a 재부팅키=true boot=a35e06a3
+  d97a702252a9517e d97a702252a9517e 
+  true
+  M state 적재 ver=2.12 src=BBAD9A7B96B91881E80785C | 파일=560dd38299a58ace src=BBAD9A7B96B91881E80785C | opt=560dd38299a58ace | 보관=ed0f2e54bb6b55ec | 부팅 뒤 경고 누적=19
+  EXPO pre s1 ch0 bus=2 ap=0x3c ae_ctrl=0x0299 행=281 라인=17.733us 노출=4983us 상한=33333us 0x500c=5000 ISP노출=4983 이득=45.25x
+  EXPO pre s1 ch1 bus=2 ap=0x3c ae_ctrl=0x0299 행=281 라인=17.733us 노출=4983us 상한=33333us 0x500c=5000 ISP노출=4983 이득=45.25x
+  EXPO pre s1 ch2 bus=1 ap=0x3c ae_ctrl=0x0299 행=1127 라인=17.733us 노출=19985us 상한=33333us 0x500c=20000 ISP노출=19985 이득=34.95x
+  EXPO pre s1 ch3 bus=1 ap=0x3c ae_ctrl=0x0299 행=1127 라인=17.733us 노출=19985us 상한=33333us 0x500c=20000 ISP노출=19985 이득=35.58x
+  keep prep1213: [1920,1080,15,"h265",[false,true,false,true],[[0,0],[0,0],[0,0],[0,0]],[2048,1024],5000,true] 내용=d9b7f38b7287ebd3
+  rbkey: 재부팅키=false
+  CLK fix cpus=0 1 2 3 gov=ondemand min=1600000 max=1600000 cur=1600000
+
+#### AE10a · 4채널 1920x1080 50fps · h265 · 2048 kbps · 자동 노출 off · 추적 240초 · ISI 가림 - · 앱 prod ef7c5bd4cbed05d2 (00:12:31)
+  wrap on: 앱=prod exec /root/camtest/rel1009/gsprod1013/gstApp "$@" --v4l2-sync-trace-sec 240 --channel-sync-trace-sec 240
+  cfgm: [1920,1080,50,"h265",[true,true,true,true],[[0,0],[0,0],[0,0],[0,0]],[2048,1024],10000,false] 노출2=10000 bps0=[2048,2048,2048,2048] ae=[false,false,false,false] 내용=c5bc6799ccb2cfbf
+[15:12:42] stop rc=0 took=6s active=inactive apps=[]
+  rc=0 : modprobe max9296
+  start rc=0
+[15:15:09] after start active=active
+  준비됨: 앱 pid 1751411 경과=89초 CSI(초당)=32e40000.csi=101 32e50000.csi=101  (4초 기다림, 마지막 대기 이유: 없음)
+  CLKREC AE10a-a tis=1200000 1064186 1600000 753738 1800000 411439 temp=59000 cool=0 dram=1000000000
+  DRVREC AE10a-a up=22296.45 ver=2.12 fm=Y tn=Y cnt=4894 late=0 spin=300 hist=4848,38,5,2,2,0,0,0 fs= fhist= tfm= ttn= tcnt= pdoff=0000 pdtime_us=27147963666
+  BRK AE10a-1 창 60.3초 | 보드 바쁨 27.1% (user 11.9 · nice 0.0 · system 12.7 · irq 1.6 · softirq 0.8) | 입출력 대기 0.7
+  BRK AE10a-1 상주 프로세스(자기+자식): gstApp 13.17(+0.00) · chk_cam_operate 0.95(+5.49) · wifilog.sh 0.20(+1.90) · BG_Check_for_pi 0.16(+1.67) · wifi_checker.sh 0.15(+1.23) · vcm 1.19(+0.03) · chk_disk_io.sh 0.04(+0.91) · ord 0.10(+0.33) · cron 0.00(+0.41) · automnt_sd_for_ 0.06(+0.29) · automnt_sd 0.08(+0.22) · redis-server 0.17(+0.00)
+  BRK AE10a-1 커널 스레드 합 1.20% · 상위: galcore_deamon(2개) 0.40 · max9296_fsync(1개) 0.38 · kworker(29개) 0.24 · rcu_preempt(1개) 0.07 · max9296_enable_(2개) 0.05 · kswapd0(1개) 0.03 · ksoftirqd(4개) 0.02 · khugepaged(1개) 0.01 · migration(4개) 0.00 · jbd2(2개) 0.00
+  BRK AE10a-1 나눔: 프로세스 자기 18.0 (그중 커널 스레드 1.2) + 자식 누적 12.9 + 창 안 새 프로세스 0.1(12개) + irq 1.6 + softirq 0.8 = 33.4, 바쁨과 차이 -6.3
+  BRK AE10a-1 서비스(cgroup): cam-operate 21.43 · cis 3.56 · rc-local 1.09 · ord-operate 0.40 · cron 0.39 · sd-mount 0.33 · redis-server 0.17 · vsd-operate 0.14 · systemd-udevd 0.14 · user.slice 0.09
+  BRK AE10a-1 인터럽트/초: 11 arch_timer 2920 · IPI0 interrupts 2041 · IPI1 interrupts 337 · 81 galcore:2d 300 · 79 hx280enc 200 · 60 32e40000.csi 100 · 61 32e50000.csi 100 · IPI5 interrupts 97
+  BRK AE10a-1 softirq/초: TIMER 114 · NET_TX 0 · NET_RX 0 · BLOCK 9 · TASKLET 17 · SCHED 539 · RCU 645
+  BRKSUM AE10a-1 busy=27.09 user=11.90 sys=12.75 irq=1.62 sirq=0.82 app=13.17 mon=7.03 vcm=1.22 cis=3.56 meas=0.09 othsvc=2.79 kthr=1.20 rest=-4.42 isi_irq=100
+  BRK AE10a-2 창 60.3초 | 보드 바쁨 26.8% (user 11.4 · nice 0.0 · system 12.9 · irq 1.6 · softirq 0.8) | 입출력 대기 0.8
+  BRK AE10a-2 상주 프로세스(자기+자식): gstApp 13.02(+0.00) · chk_cam_operate 0.96(+5.43) · wifilog.sh 0.20(+1.89) · BG_Check_for_pi 0.16(+1.55) · wifi_checker.sh 0.15(+1.23) · vcm 1.18(+0.04) · chk_disk_io.sh 0.03(+0.93) · cron 0.00(+0.41) · ord 0.09(+0.30) · automnt_sd_for_ 0.05(+0.29) · automnt_sd 0.08(+0.22) · redis-server 0.18(+0.00)
+  BRK AE10a-2 커널 스레드 합 1.21% · 상위: galcore_deamon(2개) 0.41 · max9296_fsync(1개) 0.38 · kworker(24개) 0.23 · rcu_preempt(1개) 0.06 · kswapd0(1개) 0.06 · max9296_enable_(2개) 0.05 · ksoftirqd(4개) 0.02 · jbd2(2개) 0.01
+  BRK AE10a-2 나눔: 프로세스 자기 17.8 (그중 커널 스레드 1.2) + 자식 누적 12.7 + 창 안 새 프로세스 0.0(10개) + irq 1.6 + softirq 0.8 = 33.0, 바쁨과 차이 -6.2
+  BRK AE10a-2 서비스(cgroup): cam-operate 21.05 · cis 3.60 · rc-local 1.13 · cron 0.38 · ord-operate 0.37 · sd-mount 0.33 · redis-server 0.17 · vsd-operate 0.14 · systemd-udevd 0.14 · user.slice 0.08
+  BRK AE10a-2 인터럽트/초: 11 arch_timer 2934 · IPI0 interrupts 2025 · IPI1 interrupts 331 · 81 galcore:2d 299 · 79 hx280enc 200 · 60 32e40000.csi 100 · 61 32e50000.csi 100 · IPI5 interrupts 97
+  BRK AE10a-2 softirq/초: TIMER 118 · NET_TX 0 · NET_RX 1 · BLOCK 8 · TASKLET 23 · SCHED 542 · RCU 650
+  BRKSUM AE10a-2 busy=26.81 user=11.43 sys=12.94 irq=1.61 sirq=0.83 app=13.02 mon=6.81 vcm=1.21 cis=3.60 meas=0.08 othsvc=2.80 kthr=1.21 rest=-4.37 isi_irq=100
+  CLKREC AE10a-b tis=1200000 1064186 1600000 766052 1800000 411439 temp=60000 cool=0 dram=1000000000
+  DRVREC AE10a-b up=22419.61 ver=2.12 fm=Y tn=Y cnt=11052 late=0 spin=300 hist=10951,80,15,5,2,0,0,0 fs= fhist= tfm= ttn= tcnt= pdoff=0000 pdtime_us=27186798096
+  ISP i2c-2 0x11 출력 1920x1080 · ISP 출력 50.4 fps · 주기 50.0 fps · MAX_FPS 30.0 · ERROR 0x0000
+  ISP i2c-2 0x12 출력 1920x1080 · ISP 출력 49.9 fps · 주기 50.1 fps · MAX_FPS 30.0 · ERROR 0x0000
+  ISP i2c-1 0x11 출력 1920x1080 · ISP 출력 49.9 fps · 주기 50.0 fps · MAX_FPS 30.0 · ERROR 0x0000
+  ISP i2c-1 0x12 출력 1920x1080 · ISP 출력 50.0 fps · 주기 50.0 fps · MAX_FPS 30.0 · ERROR 0x0000
+  TRIG AE10a ch0 bus=2 ap=0x11 0x6112=0x0000 0x6116=0x0000
+  TRIG AE10a ch1 bus=2 ap=0x12 0x6112=0x0000 0x6116=0x0000
+  TRIG AE10a ch2 bus=1 ap=0x11 0x6112=0x0000 0x6116=0x0000
+  TRIG AE10a ch3 bus=1 ap=0x12 0x6112=0x0000 0x6116=0x0000
+  EXPO AE10a s1 ch0 bus=2 ap=0x11 ae_ctrl=0x0290 행=563 라인=17.733us 노출=9984us 상한=33333us 0x500c=10000 ISP노출=9983 이득=2.00x
+  EXPO AE10a s1 ch1 bus=2 ap=0x12 ae_ctrl=0x0290 행=563 라인=17.733us 노출=9984us 상한=33333us 0x500c=10000 ISP노출=9983 이득=1.68x
+  EXPO AE10a s1 ch2 bus=1 ap=0x11 ae_ctrl=0x0290 행=563 라인=17.733us 노출=9984us 상한=33333us 0x500c=10000 ISP노출=9983 이득=1.68x
+  EXPO AE10a s1 ch3 bus=1 ap=0x12 ae_ctrl=0x0290 행=563 라인=17.733us 노출=9984us 상한=33333us 0x500c=10000 ISP노출=9983 이득=2.00x
+  준비 bus2: state=CONSUMED generation=7508968703228670 epoch=2 mode=dual-wide table=dual width=3840 height=1080 fps=50 code=0x2006 enable=3 crop_enable=0 errno=0 worker_errno=0 lease=0 match=1
+  준비 bus1: state=CONSUMED generation=7508968703228670 epoch=2 mode=dual-wide table=dual width=3840 height=1080 fps=50 code=0x2006 enable=3 crop_enable=0 errno=0 worker_errno=0 lease=0 match=1
+  M kmsg since=22144.27s 경고=11
+  M kmsg [I2C:2][max9296.c:7256] sysfs_prepare_store mode=3840x1080 fps=50 max_fps=30 over mode max; prepare requested (not validated, actual rate may be lower)
+  M kmsg [I2C:1][max9296.c:7256] sysfs_prepare_store mode=3840x1080 fps=50 max_fps=30 over mode max; prepare requested (not validated, actual rate may be lower)
+  M kmsg [I2C:2][max9296.c:2354] max9296_configure_shared_fsync_locked peer mode=3840x1080 fps=50 max_fps=30 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:1][max9296.c:4677] max9296_s_frame_interval mode=3840x1080 fps=50 max_fps=30 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:2][max9296.c:4677] max9296_s_frame_interval mode=3840x1080 fps=50 max_fps=30 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:1][max9296.c:2354] max9296_configure_shared_fsync_locked peer mode=3840x1080 fps=50 max_fps=30 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:1][max9296.c:2669] max9296_set_fmt mode=3840x1080 fps=50 max_fps=30 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:2][max9296.c:2669] max9296_set_fmt mode=3840x1080 fps=50 max_fps=30 over mode max; proceeding (not validated, actual rate may be lower)
+  #AGE pid=1751411 경과=275s 지금 pid=[1751411] 실행=ef7c5bd4cbed05d2
+  #IRQ20 인코더 200.2/s 변환(G2D) 300.4/s
+  소스 csi1: 받음 11957 건너뜀 30 (240000004 us)
+  소스 csi0: 받음 11963 건너뜀 25 (240000005 us)
+  → csi1: 건너뜀 비율 0.250% (30 / 11987) · 받은 율 49.82 fps
+  → csi0: 건너뜀 비율 0.209% (25 / 11988) · 받은 율 49.85 fps
+  BENCH AE10a#1 fork=1.225 0.373 0.832 mem=0.239 0.000 0.229 comp=0.909 0.877 0.011 cur=1600000
+  BENCH AE10a#2 fork=1.149 0.386 0.777 mem=0.238 0.004 0.222 comp=0.924 0.882 0.008 cur=1600000
+  BENCH AE10a#3 fork=1.142 0.386 0.767 mem=0.233 0.001 0.218 comp=0.907 0.881 0.005 cur=1600000
+  V AE10a 15:18:45 pkg=1.0.0.13 boot=a35e06a3 up=22486s lifecycle=ACTIVE 재부팅키=false cam-operate=active
+  V AE10a 앱 pid=1751411 경과=305s 실행=ef7c5bd4cbed05d2 파일=7416ba3fe646140b 추적 인자=1
+  V AE10a 구성 isi=[cantops,imx8mp-isi-ext cantops,imx8mn-isi-ext ] max9296=2.12 src=BBAD9A7B96B91881E80785C 옵션파일=없음
+  V AE10a 설정 파일=[1920,1080,50,"h265",[true,true,true,true],[[0,0],[0,0],[0,0],[0,0]],[2048,1024],10000,false] 내용=c5bc6799ccb2cfbf
+  V AE10a 실행 사본=[1920,1080,50,"h265",[true,true,true,true],[[0,0],[0,0],[0,0],[0,0]],[2048,1024],10000,false] 내용=ee2afcd0358e6d6b
+  V AE10a Q AE10a csi0=99.8 csi1=99.8 enc=200.4 isi0=49.9 isi1=49.9  err0=0 err1=0 des0312=00/03 app_age=315s lifecycle=ACTIVE hs_now= | 
+  V AE10a SEQ 기동=2026-12-13 15:13:04 모드=3840x1080@50 계획=camera_hard_reset 첫준비=o 첫검사=통과 순서=o 매개변수csi_rate=10 덮어쓰기줄=0
+  V AE10a 상태 파일=[{"b":"gstreamer","id":"ch0","s":"OK","c":"NONE"},{"b":"recording","id":"ch0","s":"OK","c":"NONE"},{"b":"gstreamer","id":"ch1","s":"OK","c":"NONE"},{"b":"recording","id":"ch1","s":"OK","c":"NONE"},{"b":"gstreamer","id":"ch2","s":"OK","c":"NONE"},{"b":"recording","id":"ch2","s":"OK","c":"NONE"},{"b":"gstreamer","id":"ch3","s":"OK","c":"NONE"},{"b":"recording","id":"ch3","s":"OK","c":"NONE"}]
+  V AE10a SEG ch0 codec=hevc profile=Main 1920x1080 avg=50/1 frames=3000 dur=60.000000 size=15356141 닫힌 지 59초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V AE10a SEG ch1 codec=hevc profile=Main 1920x1080 avg=50/1 frames=3000 dur=60.000000 size=15394600 닫힌 지 59초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V AE10a SEG ch2 codec=hevc profile=Main 1920x1080 avg=50/1 frames=3000 dur=60.000000 size=15436363 닫힌 지 59초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V AE10a SEG ch3 codec=hevc profile=Main 1920x1080 avg=50/1 frames=3000 dur=60.000000 size=15365727 닫힌 지 59초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V AE10a SEGSET 묶음=20261213_151700 채널=4 코덱=hevc,hevc,hevc,hevc
+  J168 AE10a pid=1751411 log_level=5 copy_on=2 ignored=0 cap_copy=0 check_ok=4 check_failed=0 skipped=0 neg=0 arg= 
+  J168L AE10a       1 ch0 g2d crop check ok: 64 sample pixels match (x=1920, 1920x1080)
+  J168L AE10a       1 ch1 g2d crop check ok: 64 sample pixels match (x=0, 1920x1080)
+  J168L AE10a       1 ch2 g2d crop check ok: 64 sample pixels match (x=1920, 1920x1080)
+  J168L AE10a       1 ch3 g2d crop check ok: 64 sample pixels match (x=0, 1920x1080)
+  J168L AE10a       1 csi0 g2d_copy ON: camera YUY2 labelled RGB16, the G2D batch copies without colour conversion
+  J168L AE10a       1 csi1 g2d_copy ON: camera YUY2 labelled RGB16, the G2D batch copies without colour conversion
+  SEGF AE10a ch0 15356141 /mnt/sd_cam/VD3001_20261213_151700-ch0.mp4
+  SEGF AE10a ch1 15357797 /mnt/sd_cam/VD3001_20261213_151600-ch1.mp4
+  SEGF AE10a ch2 15370970 /mnt/sd_cam/VD3001_20261213_151600-ch2.mp4
+  SEGF AE10a ch3 15369654 /mnt/sd_cam/VD3001_20261213_151600-ch3.mp4
+  GCV run=true file=null filled=0
+  exe=ef7c5bd4cbed05d2 trace=1 gc=0
+RESULT AE10a PSET=p13ae h265 1920x1080@50 2048kbps ae=off 추적=240 ISI가림=- 앱=prod up=y 유효=y 경고=11 log_level=5 copy_on=2 ignored=0 cap_copy=0 check_ok=4 check_failed=0 skipped=0 neg=0 arg= 00:19:12
+
+#### AE14 · 4채널 1920x1080 50fps · h265 · 2048 kbps · 자동 노출 off · 추적 240초 · ISI 가림 - · 앱 prod ef7c5bd4cbed05d2 (00:19:12)
+  wrap on: 앱=prod exec /root/camtest/rel1009/gsprod1013/gstApp "$@" --v4l2-sync-trace-sec 240 --channel-sync-trace-sec 240
+  cfgm: [1920,1080,50,"h265",[true,true,true,true],[[0,0],[0,0],[0,0],[0,0]],[2048,1024],14000,false] 노출2=14000 bps0=[2048,2048,2048,2048] ae=[false,false,false,false] 내용=f79f6b5c2e6d75dd
+[15:19:35] stop rc=0 took=9s active=inactive apps=[]
+  rc=0 : modprobe max9296
+  start rc=0
+[15:20:42] after start active=active
+  준비됨: 앱 pid 1782309 경과=65초 CSI(초당)=32e40000.csi=101 32e50000.csi=101  (40초 기다림, 마지막 대기 이유: 앱 경과 53초)
+  CLKREC AE14-a tis=1200000 1064186 1600000 790721 1800000 411439 temp=62000 cool=0 dram=1000000000
+  DRVREC AE14-a up=22666.29 ver=2.12 fm=Y tn=Y cnt=3704 late=0 spin=300 hist=3686,17,1,0,1,0,0,0 fs= fhist= tfm= ttn= tcnt= pdoff=0000 pdtime_us=27341884841
+  BRK AE14-1 창 60.3초 | 보드 바쁨 26.7% (user 11.6 · nice 0.0 · system 12.7 · irq 1.6 · softirq 0.8) | 입출력 대기 1.2
+  BRK AE14-1 상주 프로세스(자기+자식): gstApp 13.01(+0.00) · chk_cam_operate 0.96(+5.33) · wifilog.sh 0.20(+1.91) · BG_Check_for_pi 0.15(+1.51) · wifi_checker.sh 0.15(+1.23) · vcm 1.17(+0.03) · chk_disk_io.sh 0.03(+0.92) · cron 0.00(+0.41) · ord 0.10(+0.31) · automnt_sd_for_ 0.06(+0.29) · automnt_sd 0.07(+0.21) · redis-server 0.17(+0.00)
+  BRK AE14-1 커널 스레드 합 1.17% · 상위: max9296_fsync(1개) 0.38 · galcore_deamon(2개) 0.36 · kworker(30개) 0.22 · rcu_preempt(1개) 0.07 · kswapd0(1개) 0.07 · max9296_enable_(2개) 0.05 · ksoftirqd(4개) 0.02 · jbd2(2개) 0.01
+  BRK AE14-1 나눔: 프로세스 자기 17.8 (그중 커널 스레드 1.2) + 자식 누적 12.6 + 창 안 새 프로세스 0.0(9개) + irq 1.6 + softirq 0.8 = 32.8, 바쁨과 차이 -6.0
+  BRK AE14-1 서비스(cgroup): cam-operate 20.87 · cis 3.54 · rc-local 1.11 · cron 0.39 · ord-operate 0.38 · sd-mount 0.33 · redis-server 0.16 · vsd-operate 0.14 · systemd-udevd 0.14 · user.slice 0.09
+  BRK AE14-1 인터럽트/초: 11 arch_timer 2934 · IPI0 interrupts 2017 · IPI1 interrupts 340 · 81 galcore:2d 300 · 79 hx280enc 200 · 60 32e40000.csi 100 · 61 32e50000.csi 100 · IPI5 interrupts 97
+  BRK AE14-1 softirq/초: TIMER 118 · NET_TX 0 · NET_RX 1 · BLOCK 9 · TASKLET 22 · SCHED 539 · RCU 644
+  BRKSUM AE14-1 busy=26.75 user=11.61 sys=12.72 irq=1.61 sirq=0.81 app=13.01 mon=6.66 vcm=1.20 cis=3.54 meas=0.09 othsvc=2.78 kthr=1.17 rest=-4.13 isi_irq=100
+  BRK AE14-2 창 60.2초 | 보드 바쁨 26.9% (user 11.6 · nice 0.0 · system 12.9 · irq 1.6 · softirq 0.8) | 입출력 대기 1.2
+  BRK AE14-2 상주 프로세스(자기+자식): gstApp 13.09(+0.00) · chk_cam_operate 0.97(+5.26) · wifilog.sh 0.20(+1.91) · BG_Check_for_pi 0.16(+1.69) · wifi_checker.sh 0.15(+1.22) · vcm 1.18(+0.04) · chk_disk_io.sh 0.03(+0.91) · ord 0.10(+0.34) · cron 0.00(+0.38) · automnt_sd_for_ 0.05(+0.29) · automnt_sd 0.07(+0.22) · redis-server 0.17(+0.00)
+  BRK AE14-2 커널 스레드 합 1.14% · 상위: max9296_fsync(1개) 0.38 · galcore_deamon(2개) 0.34 · kworker(25개) 0.22 · rcu_preempt(1개) 0.07 · kswapd0(1개) 0.06 · max9296_enable_(2개) 0.05 · ksoftirqd(4개) 0.02 · jbd2(2개) 0.01 · khugepaged(1개) 0.00
+  BRK AE14-2 나눔: 프로세스 자기 17.8 (그중 커널 스레드 1.1) + 자식 누적 12.7 + 창 안 새 프로세스 0.0(10개) + irq 1.6 + softirq 0.8 = 32.9, 바쁨과 차이 -6.0
+  BRK AE14-2 서비스(cgroup): cam-operate 21.15 · cis 3.56 · rc-local 1.10 · ord-operate 0.41 · cron 0.36 · sd-mount 0.33 · redis-server 0.16 · vsd-operate 0.14 · systemd-udevd 0.14 · containerd 0.06
+  BRK AE14-2 인터럽트/초: 11 arch_timer 2918 · IPI0 interrupts 2009 · IPI1 interrupts 324 · 81 galcore:2d 300 · 79 hx280enc 200 · 60 32e40000.csi 100 · 61 32e50000.csi 100 · IPI5 interrupts 97
+  BRK AE14-2 softirq/초: TIMER 114 · NET_TX 0 · NET_RX 1 · BLOCK 8 · TASKLET 19 · SCHED 534 · RCU 635
+  BRKSUM AE14-2 busy=26.90 user=11.56 sys=12.93 irq=1.60 sirq=0.80 app=13.09 mon=6.85 vcm=1.22 cis=3.56 meas=0.05 othsvc=2.78 kthr=1.14 rest=-4.20 isi_irq=100
+  CLKREC AE14-b tis=1200000 1064186 1600000 803051 1800000 411439 temp=62000 cool=0 dram=1000000000
+  DRVREC AE14-b up=22789.63 ver=2.12 fm=Y tn=Y cnt=9871 late=0 spin=300 hist=9835,32,4,0,1,0,0,0 fs= fhist= tfm= ttn= tcnt= pdoff=0000 pdtime_us=27383529593
+  ISP i2c-2 0x11 출력 1920x1080 · ISP 출력 49.9 fps · 주기 50.0 fps · MAX_FPS 30.0 · ERROR 0x0000
+  ISP i2c-2 0x12 출력 1920x1080 · ISP 출력 49.9 fps · 주기 49.9 fps · MAX_FPS 30.0 · ERROR 0x0000
+  ISP i2c-1 0x11 출력 1920x1080 · ISP 출력 50.3 fps · 주기 50.0 fps · MAX_FPS 30.0 · ERROR 0x0000
+  ISP i2c-1 0x12 출력 1920x1080 · ISP 출력 49.9 fps · 주기 50.0 fps · MAX_FPS 30.0 · ERROR 0x0000
+  TRIG AE14 ch0 bus=2 ap=0x11 0x6112=0x0000 0x6116=0x0000
+  TRIG AE14 ch1 bus=2 ap=0x12 0x6112=0x0000 0x6116=0x0000
+  TRIG AE14 ch2 bus=1 ap=0x11 0x6112=0x0000 0x6116=0x0000
+  TRIG AE14 ch3 bus=1 ap=0x12 0x6112=0x0000 0x6116=0x0000
+  EXPO AE14 s1 ch0 bus=2 ap=0x11 ae_ctrl=0x0290 행=789 라인=17.733us 노출=13992us 상한=33333us 0x500c=14000 ISP노출=13990 이득=2.00x
+  EXPO AE14 s1 ch1 bus=2 ap=0x12 ae_ctrl=0x0290 행=789 라인=17.733us 노출=13992us 상한=33333us 0x500c=14000 ISP노출=13990 이득=1.68x
+  EXPO AE14 s1 ch2 bus=1 ap=0x11 ae_ctrl=0x0290 행=789 라인=17.733us 노출=13992us 상한=33333us 0x500c=14000 ISP노출=13990 이득=1.68x
+  EXPO AE14 s1 ch3 bus=1 ap=0x12 ae_ctrl=0x0290 행=789 라인=17.733us 노출=13992us 상한=33333us 0x500c=14000 ISP노출=13990 이득=2.00x
+  준비 bus2: state=CONSUMED generation=7642351744038763 epoch=2 mode=dual-wide table=dual width=3840 height=1080 fps=50 code=0x2006 enable=3 crop_enable=0 errno=0 worker_errno=0 lease=0 match=1
+  준비 bus1: state=CONSUMED generation=7642351744038763 epoch=2 mode=dual-wide table=dual width=3840 height=1080 fps=50 code=0x2006 enable=3 crop_enable=0 errno=0 worker_errno=0 lease=0 match=1
+  M kmsg since=22557.64s 경고=11
+  M kmsg [I2C:2][max9296.c:7256] sysfs_prepare_store mode=3840x1080 fps=50 max_fps=30 over mode max; prepare requested (not validated, actual rate may be lower)
+  M kmsg [I2C:1][max9296.c:7256] sysfs_prepare_store mode=3840x1080 fps=50 max_fps=30 over mode max; prepare requested (not validated, actual rate may be lower)
+  M kmsg [I2C:2][max9296.c:2354] max9296_configure_shared_fsync_locked peer mode=3840x1080 fps=50 max_fps=30 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:2][max9296.c:4677] max9296_s_frame_interval mode=3840x1080 fps=50 max_fps=30 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:1][max9296.c:2354] max9296_configure_shared_fsync_locked peer mode=3840x1080 fps=50 max_fps=30 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:1][max9296.c:4677] max9296_s_frame_interval mode=3840x1080 fps=50 max_fps=30 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:2][max9296.c:2669] max9296_set_fmt mode=3840x1080 fps=50 max_fps=30 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:1][max9296.c:2669] max9296_set_fmt mode=3840x1080 fps=50 max_fps=30 over mode max; proceeding (not validated, actual rate may be lower)
+  #AGE pid=1782309 경과=265s 지금 pid=[1782309] 실행=ef7c5bd4cbed05d2
+  #IRQ20 인코더 200.2/s 변환(G2D) 300.3/s
+  소스 csi0: 받음 11978 건너뜀 22 (240000172 us)
+  소스 csi1: 받음 11963 건너뜀 37 (240000462 us)
+  → csi0: 건너뜀 비율 0.183% (22 / 12000) · 받은 율 49.91 fps
+  → csi1: 건너뜀 비율 0.308% (37 / 12000) · 받은 율 49.85 fps
+  BENCH AE14#1 fork=1.427 0.425 0.917 mem=0.256 0.002 0.243 comp=0.917 0.886 0.004 cur=1600000
+  BENCH AE14#2 fork=1.335 0.399 0.884 mem=0.245 0.009 0.233 comp=0.907 0.876 0.016 cur=1600000
+  BENCH AE14#3 fork=1.100 0.354 0.756 mem=0.248 0.005 0.232 comp=0.902 0.881 0.006 cur=1600000
+  V AE14 15:25:10 pkg=1.0.0.13 boot=a35e06a3 up=22871s lifecycle=ACTIVE 재부팅키=false cam-operate=active
+  V AE14 앱 pid=1782309 경과=296s 실행=ef7c5bd4cbed05d2 파일=7416ba3fe646140b 추적 인자=1
+  V AE14 구성 isi=[cantops,imx8mp-isi-ext cantops,imx8mn-isi-ext ] max9296=2.12 src=BBAD9A7B96B91881E80785C 옵션파일=없음
+  V AE14 설정 파일=[1920,1080,50,"h265",[true,true,true,true],[[0,0],[0,0],[0,0],[0,0]],[2048,1024],14000,false] 내용=f79f6b5c2e6d75dd
+  V AE14 실행 사본=[1920,1080,50,"h265",[true,true,true,true],[[0,0],[0,0],[0,0],[0,0]],[2048,1024],14000,false] 내용=894c2b0b4327c126
+  V AE14 Q AE14 csi0=100.3 csi1=100.3 enc=200.2 isi0=50.2 isi1=50.2  err0=0 err1=0 des0312=00/00 app_age=306s lifecycle=ACTIVE hs_now= | 
+  V AE14 SEQ 기동=2026-12-13 15:19:58 모드=3840x1080@50 계획=module_reload 첫준비=o 첫검사=통과 순서=o 매개변수csi_rate=10 덮어쓰기줄=0
+  V AE14 상태 파일=[{"b":"gstreamer","id":"ch0","s":"OK","c":"NONE"},{"b":"recording","id":"ch0","s":"OK","c":"NONE"},{"b":"gstreamer","id":"ch1","s":"OK","c":"NONE"},{"b":"recording","id":"ch1","s":"OK","c":"NONE"},{"b":"gstreamer","id":"ch2","s":"OK","c":"NONE"},{"b":"recording","id":"ch2","s":"OK","c":"NONE"},{"b":"gstreamer","id":"ch3","s":"OK","c":"NONE"},{"b":"recording","id":"ch3","s":"OK","c":"NONE"}]
+  V AE14 SEG ch0 codec=hevc profile=Main 1920x1080 avg=50/1 frames=3000 dur=60.000000 size=15367856 닫힌 지 24초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V AE14 SEG ch1 codec=hevc profile=Main 1920x1080 avg=50/1 frames=3000 dur=60.000000 size=15393826 닫힌 지 23초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V AE14 SEG ch2 codec=hevc profile=Main 1920x1080 avg=50/1 frames=3000 dur=60.000000 size=15361614 닫힌 지 23초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V AE14 SEG ch3 codec=hevc profile=Main 1920x1080 avg=50/1 frames=3000 dur=60.000000 size=15373700 닫힌 지 23초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V AE14 SEGSET 묶음=20261213_152400 채널=4 코덱=hevc,hevc,hevc,hevc
+  J168 AE14 pid=1782309 log_level=5 copy_on=2 ignored=0 cap_copy=0 check_ok=4 check_failed=0 skipped=0 neg=0 arg= 
+  J168L AE14       1 ch0 g2d crop check ok: 64 sample pixels match (x=1920, 1920x1080)
+  J168L AE14       1 ch1 g2d crop check ok: 64 sample pixels match (x=0, 1920x1080)
+  J168L AE14       1 ch2 g2d crop check ok: 64 sample pixels match (x=1920, 1920x1080)
+  J168L AE14       1 ch3 g2d crop check ok: 64 sample pixels match (x=0, 1920x1080)
+  J168L AE14       1 csi0 g2d_copy ON: camera YUY2 labelled RGB16, the G2D batch copies without colour conversion
+  J168L AE14       1 csi1 g2d_copy ON: camera YUY2 labelled RGB16, the G2D batch copies without colour conversion
+  SEGF AE14 ch0 15361200 /mnt/sd_cam/VD3001_20261213_152300-ch0.mp4
+  SEGF AE14 ch1 15397092 /mnt/sd_cam/VD3001_20261213_152300-ch1.mp4
+  SEGF AE14 ch2 15387551 /mnt/sd_cam/VD3001_20261213_152300-ch2.mp4
+  SEGF AE14 ch3 15377215 /mnt/sd_cam/VD3001_20261213_152300-ch3.mp4
+  GCV run=true file=null filled=0
+  exe=ef7c5bd4cbed05d2 trace=1 gc=0
+RESULT AE14 PSET=p13ae h265 1920x1080@50 2048kbps ae=off 추적=240 ISI가림=- 앱=prod up=y 유효=y 경고=11 log_level=5 copy_on=2 ignored=0 cap_copy=0 check_ok=4 check_failed=0 skipped=0 neg=0 arg= 00:25:34
+
+#### AE16 · 4채널 1920x1080 50fps · h265 · 2048 kbps · 자동 노출 off · 추적 240초 · ISI 가림 - · 앱 prod ef7c5bd4cbed05d2 (00:25:34)
+  wrap on: 앱=prod exec /root/camtest/rel1009/gsprod1013/gstApp "$@" --v4l2-sync-trace-sec 240 --channel-sync-trace-sec 240
+  cfgm: [1920,1080,50,"h265",[true,true,true,true],[[0,0],[0,0],[0,0],[0,0]],[2048,1024],16000,false] 노출2=16000 bps0=[2048,2048,2048,2048] ae=[false,false,false,false] 내용=f3d0c3190345569a
+[15:25:57] stop rc=0 took=9s active=inactive apps=[]
+  rc=0 : modprobe max9296
+  start rc=0
+[15:27:04] after start active=active
+  준비됨: 앱 pid 1811875 경과=66초 CSI(초당)=32e40000.csi=101 32e50000.csi=101  (41초 기다림, 마지막 대기 이유: 앱 경과 54초)
+  CLKREC AE16-a tis=1200000 1064186 1600000 828941 1800000 411439 temp=63000 cool=0 dram=1000000000
+  DRVREC AE16-a up=23048.48 ver=2.12 fm=Y tn=Y cnt=3718 late=0 spin=300 hist=3696,21,1,0,1,0,0,0 fs= fhist= tfm= ttn= tcnt= pdoff=0000 pdtime_us=27546143318
+  BRK AE16-1 창 60.2초 | 보드 바쁨 26.5% (user 11.4 · nice 0.0 · system 12.6 · irq 1.6 · softirq 0.8) | 입출력 대기 1.2
+  BRK AE16-1 상주 프로세스(자기+자식): gstApp 12.95(+0.00) · chk_cam_operate 0.92(+5.20) · wifilog.sh 0.20(+1.90) · BG_Check_for_pi 0.15(+1.54) · wifi_checker.sh 0.15(+1.23) · vcm 1.17(+0.03) · chk_disk_io.sh 0.03(+0.93) · cron 0.00(+0.41) · ord 0.09(+0.31) · automnt_sd_for_ 0.06(+0.29) · automnt_sd 0.08(+0.22) · redis-server 0.18(+0.00)
+  BRK AE16-1 커널 스레드 합 1.24% · 상위: max9296_fsync(1개) 0.38 · galcore_deamon(2개) 0.37 · kworker(28개) 0.24 · kswapd0(1개) 0.08 · rcu_preempt(1개) 0.07 · max9296_enable_(2개) 0.05 · ksoftirqd(4개) 0.02 · khugepaged(1개) 0.01 · jbd2(2개) 0.01 · migration(4개) 0.00
+  BRK AE16-1 나눔: 프로세스 자기 17.7 (그중 커널 스레드 1.2) + 자식 누적 12.5 + 창 안 새 프로세스 0.0(10개) + irq 1.6 + softirq 0.8 = 32.6, 바쁨과 차이 -6.2
+  BRK AE16-1 서비스(cgroup): cam-operate 20.70 · cis 3.55 · rc-local 1.13 · cron 0.39 · ord-operate 0.38 · sd-mount 0.33 · redis-server 0.17 · vsd-operate 0.14 · systemd-udevd 0.14 · containerd 0.06
+  BRK AE16-1 인터럽트/초: 11 arch_timer 2949 · IPI0 interrupts 2032 · IPI1 interrupts 324 · 81 galcore:2d 300 · 79 hx280enc 200 · 60 32e40000.csi 100 · 61 32e50000.csi 100 · IPI5 interrupts 97
+  BRK AE16-1 softirq/초: TIMER 117 · NET_TX 0 · NET_RX 0 · BLOCK 9 · TASKLET 22 · SCHED 540 · RCU 651
+  BRKSUM AE16-1 busy=26.46 user=11.43 sys=12.59 irq=1.61 sirq=0.82 app=12.95 mon=6.55 vcm=1.20 cis=3.55 meas=0.05 othsvc=2.82 kthr=1.24 rest=-4.34 isi_irq=100
+  BRK AE16-2 창 60.1초 | 보드 바쁨 27.3% (user 11.9 · nice 0.0 · system 13.0 · irq 1.6 · softirq 0.8) | 입출력 대기 1.1
+  BRK AE16-2 상주 프로세스(자기+자식): gstApp 13.02(+0.00) · chk_cam_operate 0.97(+5.52) · wifilog.sh 0.21(+1.94) · BG_Check_for_pi 0.16(+1.70) · wifi_checker.sh 0.14(+1.21) · vcm 1.17(+0.04) · chk_disk_io.sh 0.03(+0.85) · cron 0.00(+0.43) · ord 0.09(+0.34) · automnt_sd_for_ 0.06(+0.29) · automnt_sd 0.08(+0.22) · redis-server 0.18(+0.00)
+  BRK AE16-2 커널 스레드 합 1.15% · 상위: max9296_fsync(1개) 0.38 · galcore_deamon(2개) 0.37 · kworker(27개) 0.21 · rcu_preempt(1개) 0.06 · kswapd0(1개) 0.05 · max9296_enable_(2개) 0.05 · ksoftirqd(4개) 0.02 · jbd2(2개) 0.01
+  BRK AE16-2 나눔: 프로세스 자기 17.8 (그중 커널 스레드 1.1) + 자식 누적 13.0 + 창 안 새 프로세스 0.0(15개) + irq 1.6 + softirq 0.8 = 33.1, 바쁨과 차이 -5.8
+  BRK AE16-2 서비스(cgroup): cam-operate 21.29 · cis 3.61 · rc-local 1.06 · cron 0.41 · ord-operate 0.41 · sd-mount 0.33 · redis-server 0.17 · vsd-operate 0.14 · systemd-udevd 0.13 · systemd-journald 0.06
+  BRK AE16-2 인터럽트/초: 11 arch_timer 2918 · IPI0 interrupts 2012 · IPI1 interrupts 319 · 81 galcore:2d 300 · 79 hx280enc 200 · 60 32e40000.csi 100 · 61 32e50000.csi 100 · IPI5 interrupts 98
+  BRK AE16-2 softirq/초: TIMER 113 · NET_TX 0 · NET_RX 0 · BLOCK 9 · TASKLET 16 · SCHED 536 · RCU 644
+  BRKSUM AE16-2 busy=27.34 user=11.93 sys=13.01 irq=1.61 sirq=0.80 app=13.02 mon=7.06 vcm=1.21 cis=3.61 meas=0.05 othsvc=2.79 kthr=1.15 rest=-3.94 isi_irq=100
+  CLKREC AE16-b tis=1200000 1064186 1600000 841241 1800000 411439 temp=63000 cool=0 dram=1000000000
+  DRVREC AE16-b up=23171.55 ver=2.12 fm=Y tn=Y cnt=9872 late=0 spin=300 hist=9829,37,6,1,1,0,0,0 fs= fhist= tfm= ttn= tcnt= pdoff=0000 pdtime_us=27585251774
+  ISP i2c-2 0x11 출력 1920x1080 · ISP 출력 49.9 fps · 주기 50.1 fps · MAX_FPS 30.0 · ERROR 0x0000
+  ISP i2c-2 0x12 출력 1920x1080 · ISP 출력 49.9 fps · 주기 50.0 fps · MAX_FPS 30.0 · ERROR 0x0000
+  ISP i2c-1 0x11 출력 1920x1080 · ISP 출력 49.9 fps · 주기 50.0 fps · MAX_FPS 30.0 · ERROR 0x0000
+  ISP i2c-1 0x12 출력 1920x1080 · ISP 출력 50.3 fps · 주기 50.1 fps · MAX_FPS 30.0 · ERROR 0x0000
+  TRIG AE16 ch0 bus=2 ap=0x11 0x6112=0x0000 0x6116=0x0000
+  TRIG AE16 ch1 bus=2 ap=0x12 0x6112=0x0000 0x6116=0x0000
+  TRIG AE16 ch2 bus=1 ap=0x11 0x6112=0x0000 0x6116=0x0000
+  TRIG AE16 ch3 bus=1 ap=0x12 0x6112=0x0000 0x6116=0x0000
+  EXPO AE16 s1 ch0 bus=2 ap=0x11 ae_ctrl=0x0290 행=902 라인=17.733us 노출=15995us 상한=33333us 0x500c=16000 ISP노출=15994 이득=2.00x
+  EXPO AE16 s1 ch1 bus=2 ap=0x12 ae_ctrl=0x0290 행=902 라인=17.733us 노출=15995us 상한=33333us 0x500c=16000 ISP노출=15994 이득=1.68x
+  EXPO AE16 s1 ch2 bus=1 ap=0x11 ae_ctrl=0x0290 행=902 라인=17.733us 노출=15995us 상한=33333us 0x500c=16000 ISP노출=15994 이득=1.68x
+  EXPO AE16 s1 ch3 bus=1 ap=0x12 ae_ctrl=0x0290 행=902 라인=17.733us 노출=15995us 상한=33333us 0x500c=16000 ISP노출=15994 이득=2.00x
+  준비 bus2: state=CONSUMED generation=7794723943137255 epoch=2 mode=dual-wide table=dual width=3840 height=1080 fps=50 code=0x2006 enable=3 crop_enable=0 errno=0 worker_errno=0 lease=0 match=1
+  준비 bus1: state=CONSUMED generation=7794723943137255 epoch=2 mode=dual-wide table=dual width=3840 height=1080 fps=50 code=0x2006 enable=3 crop_enable=0 errno=0 worker_errno=0 lease=0 match=1
+  M kmsg since=22939.39s 경고=11
+  M kmsg [I2C:2][max9296.c:7256] sysfs_prepare_store mode=3840x1080 fps=50 max_fps=30 over mode max; prepare requested (not validated, actual rate may be lower)
+  M kmsg [I2C:1][max9296.c:7256] sysfs_prepare_store mode=3840x1080 fps=50 max_fps=30 over mode max; prepare requested (not validated, actual rate may be lower)
+  M kmsg [I2C:2][max9296.c:2354] max9296_configure_shared_fsync_locked peer mode=3840x1080 fps=50 max_fps=30 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:2][max9296.c:4677] max9296_s_frame_interval mode=3840x1080 fps=50 max_fps=30 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:1][max9296.c:2354] max9296_configure_shared_fsync_locked peer mode=3840x1080 fps=50 max_fps=30 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:1][max9296.c:4677] max9296_s_frame_interval mode=3840x1080 fps=50 max_fps=30 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:2][max9296.c:2669] max9296_set_fmt mode=3840x1080 fps=50 max_fps=30 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:1][max9296.c:2669] max9296_set_fmt mode=3840x1080 fps=50 max_fps=30 over mode max; proceeding (not validated, actual rate may be lower)
+  #AGE pid=1811875 경과=265s 지금 pid=[1811875] 실행=ef7c5bd4cbed05d2
+  #IRQ20 인코더 200.2/s 변환(G2D) 300.4/s
+  소스 csi0: 받음 11965 건너뜀 36 (240019895 us)
+  소스 csi1: 받음 11963 건너뜀 38 (240019811 us)
+  → csi0: 건너뜀 비율 0.300% (36 / 12001) · 받은 율 49.85 fps
+  → csi1: 건너뜀 비율 0.317% (38 / 12001) · 받은 율 49.84 fps
+  BENCH AE16#1 fork=1.260 0.378 0.860 mem=0.231 0.000 0.227 comp=0.909 0.882 0.005 cur=1600000
+  BENCH AE16#2 fork=1.191 0.395 0.794 mem=0.242 0.001 0.233 comp=0.905 0.878 0.009 cur=1600000
+  BENCH AE16#3 fork=1.210 0.395 0.810 mem=0.230 0.004 0.214 comp=0.901 0.882 0.004 cur=1600000
+  V AE16 15:31:31 pkg=1.0.0.13 boot=a35e06a3 up=23252s lifecycle=ACTIVE 재부팅키=false cam-operate=active
+  V AE16 앱 pid=1811875 경과=296s 실행=ef7c5bd4cbed05d2 파일=7416ba3fe646140b 추적 인자=1
+  V AE16 구성 isi=[cantops,imx8mp-isi-ext cantops,imx8mn-isi-ext ] max9296=2.12 src=BBAD9A7B96B91881E80785C 옵션파일=없음
+  V AE16 설정 파일=[1920,1080,50,"h265",[true,true,true,true],[[0,0],[0,0],[0,0],[0,0]],[2048,1024],16000,false] 내용=f3d0c3190345569a
+  V AE16 실행 사본=[1920,1080,50,"h265",[true,true,true,true],[[0,0],[0,0],[0,0],[0,0]],[2048,1024],16000,false] 내용=b09e92f50103ea19
+  V AE16 Q AE16 csi0=99.8 csi1=99.8 enc=199.8 isi0=49.9 isi1=49.9  err0=0 err1=0 des0312=00/00 app_age=306s lifecycle=ACTIVE hs_now= | 
+  V AE16 SEQ 기동=2026-12-13 15:26:19 모드=3840x1080@50 계획=module_reload 첫준비=o 첫검사=통과 순서=o 매개변수csi_rate=10 덮어쓰기줄=0
+  V AE16 상태 파일=[{"b":"gstreamer","id":"ch0","s":"OK","c":"NONE"},{"b":"recording","id":"ch0","s":"OK","c":"NONE"},{"b":"gstreamer","id":"ch1","s":"OK","c":"NONE"},{"b":"recording","id":"ch1","s":"OK","c":"NONE"},{"b":"gstreamer","id":"ch2","s":"OK","c":"NONE"},{"b":"recording","id":"ch2","s":"OK","c":"NONE"},{"b":"gstreamer","id":"ch3","s":"OK","c":"NONE"},{"b":"recording","id":"ch3","s":"OK","c":"NONE"}]
+  V AE16 SEG ch0 codec=hevc profile=Main 1920x1080 avg=50/1 frames=3000 dur=60.000000 size=15389195 닫힌 지 43초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V AE16 SEG ch1 codec=hevc profile=Main 1920x1080 avg=50/1 frames=3000 dur=60.000000 size=15358533 닫힌 지 43초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V AE16 SEG ch2 codec=hevc profile=Main 1920x1080 avg=50/1 frames=3000 dur=60.000000 size=15361802 닫힌 지 39초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V AE16 SEG ch3 codec=hevc profile=Main 1920x1080 avg=50/1 frames=3000 dur=60.000000 size=15354206 닫힌 지 39초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V AE16 SEGSET 묶음=20261213_153000 채널=4 코덱=hevc,hevc,hevc,hevc
+  J168 AE16 pid=1811875 log_level=5 copy_on=2 ignored=0 cap_copy=0 check_ok=4 check_failed=0 skipped=0 neg=0 arg= 
+  J168L AE16       1 ch0 g2d crop check ok: 64 sample pixels match (x=1920, 1920x1080)
+  J168L AE16       1 ch1 g2d crop check ok: 64 sample pixels match (x=0, 1920x1080)
+  J168L AE16       1 ch2 g2d crop check ok: 64 sample pixels match (x=1920, 1920x1080)
+  J168L AE16       1 ch3 g2d crop check ok: 64 sample pixels match (x=0, 1920x1080)
+  J168L AE16       1 csi0 g2d_copy ON: camera YUY2 labelled RGB16, the G2D batch copies without colour conversion
+  J168L AE16       1 csi1 g2d_copy ON: camera YUY2 labelled RGB16, the G2D batch copies without colour conversion
+  SEGF AE16 ch0 15373990 /mnt/sd_cam/VD3001_20261213_152900-ch0.mp4
+  SEGF AE16 ch1 15347332 /mnt/sd_cam/VD3001_20261213_152900-ch1.mp4
+  SEGF AE16 ch2 15360817 /mnt/sd_cam/VD3001_20261213_152900-ch2.mp4
+  SEGF AE16 ch3 15396941 /mnt/sd_cam/VD3001_20261213_152900-ch3.mp4
+  GCV run=true file=null filled=0
+  exe=ef7c5bd4cbed05d2 trace=1 gc=0
+RESULT AE16 PSET=p13ae h265 1920x1080@50 2048kbps ae=off 추적=240 ISI가림=- 앱=prod up=y 유효=y 경고=11 log_level=5 copy_on=2 ignored=0 cap_copy=0 check_ok=4 check_failed=0 skipped=0 neg=0 arg= 00:31:55
+
+#### AE17 · 4채널 1920x1080 50fps · h265 · 2048 kbps · 자동 노출 off · 추적 240초 · ISI 가림 - · 앱 prod ef7c5bd4cbed05d2 (00:31:55)
+  wrap on: 앱=prod exec /root/camtest/rel1009/gsprod1013/gstApp "$@" --v4l2-sync-trace-sec 240 --channel-sync-trace-sec 240
+  cfgm: [1920,1080,50,"h265",[true,true,true,true],[[0,0],[0,0],[0,0],[0,0]],[2048,1024],17000,false] 노출2=17000 bps0=[2048,2048,2048,2048] ae=[false,false,false,false] 내용=2af5c0692bb0ef0e
+[15:32:18] stop rc=0 took=8s active=inactive apps=[]
+  rc=0 : modprobe max9296
+  start rc=0
+[15:33:18] after start active=active
+  준비됨: 앱 pid 1841352 경과=71초 CSI(초당)=32e40000.csi=102 32e50000.csi=102  (53초 기다림, 마지막 대기 이유: 앱 경과 58초)
+  CLKREC AE17-a tis=1200000 1064186 1600000 867620 1800000 411439 temp=63000 cool=0 dram=1000000000
+  DRVREC AE17-a up=23435.37 ver=2.12 fm=Y tn=Y cnt=3983 late=0 spin=300 hist=3952,14,2,11,5,0,0,0 fs= fhist= tfm= ttn= tcnt= pdoff=0000 pdtime_us=27743495985
+  BRK AE17-1 창 60.1초 | 보드 바쁨 28.2% (user 13.4 · nice 0.0 · system 12.5 · irq 1.5 · softirq 0.8) | 입출력 대기 0.8
+  BRK AE17-1 상주 프로세스(자기+자식): gstApp 12.65(+0.00) · chk_cam_operate 0.92(+5.09) · wifilog.sh 0.19(+1.87) · BG_Check_for_pi 0.15(+1.52) · wifi_checker.sh 0.15(+1.20) · vcm 1.13(+0.03) · chk_disk_io.sh 0.03(+0.89) · cron 0.00(+0.42) · ord 0.09(+0.30) · automnt_sd_for_ 0.06(+0.28) · automnt_sd 0.07(+0.21) · redis-server 0.17(+0.00)
+  BRK AE17-1 커널 스레드 합 1.13% · 상위: max9296_fsync(1개) 0.38 · galcore_deamon(2개) 0.34 · kworker(27개) 0.21 · kswapd0(1개) 0.06 · rcu_preempt(1개) 0.06 · max9296_enable_(2개) 0.05 · ksoftirqd(4개) 0.02 · jbd2(2개) 0.01 · khugepaged(1개) 0.00
+  BRK AE17-1 나눔: 프로세스 자기 17.2 (그중 커널 스레드 1.1) + 자식 누적 12.2 + 창 안 새 프로세스 0.0(11개) + irq 1.5 + softirq 0.8 = 31.8, 바쁨과 차이 -3.6
+  BRK AE17-1 서비스(cgroup): cam-operate 20.78 · cis 3.57 · rc-local 1.10 · cron 0.41 · ord-operate 0.37 · sd-mount 0.33 · redis-server 0.17 · systemd-udevd 0.15 · vsd-operate 0.14 · systemd-journald 0.06
+  BRK AE17-1 인터럽트/초: 11 arch_timer 2934 · IPI0 interrupts 2036 · IPI1 interrupts 324 · 81 galcore:2d 300 · 79 hx280enc 200 · 60 32e40000.csi 100 · 61 32e50000.csi 100 · IPI5 interrupts 97
+  BRK AE17-1 softirq/초: TIMER 118 · NET_TX 0 · NET_RX 0 · BLOCK 8 · TASKLET 22 · SCHED 552 · RCU 647
+  BRKSUM AE17-1 busy=28.24 user=13.44 sys=12.46 irq=1.55 sirq=0.80 app=12.65 mon=6.97 vcm=1.16 cis=3.57 meas=0.04 othsvc=2.81 kthr=1.13 rest=-2.44 isi_irq=100
+  BRK AE17-2 창 60.3초 | 보드 바쁨 28.6% (user 13.5 · nice 0.0 · system 12.7 · irq 1.6 · softirq 0.8) | 입출력 대기 0.7
+  BRK AE17-2 상주 프로세스(자기+자식): gstApp 12.73(+0.00) · chk_cam_operate 0.94(+5.15) · wifilog.sh 0.19(+1.88) · BG_Check_for_pi 0.15(+1.63) · wifi_checker.sh 0.15(+1.40) · vcm 1.15(+0.03) · chk_disk_io.sh 0.03(+0.92) · ord 0.09(+0.31) · cron 0.00(+0.40) · automnt_sd_for_ 0.06(+0.29) · automnt_sd 0.08(+0.22) · bgscan_polling. 0.00(+0.19)
+  BRK AE17-2 커널 스레드 합 1.15% · 상위: max9296_fsync(1개) 0.38 · galcore_deamon(2개) 0.35 · kworker(26개) 0.22 · rcu_preempt(1개) 0.06 · kswapd0(1개) 0.05 · max9296_enable_(2개) 0.05 · ksoftirqd(4개) 0.03 · jbd2(2개) 0.01 · migration(4개) 0.00
+  BRK AE17-2 나눔: 프로세스 자기 17.4 (그중 커널 스레드 1.2) + 자식 누적 12.7 + 창 안 새 프로세스 0.1(11개) + irq 1.6 + softirq 0.8 = 32.5, 바쁨과 차이 -4.0
+  BRK AE17-2 서비스(cgroup): cam-operate 21.06 · cis 3.74 · rc-local 1.16 · ord-operate 0.40 · cron 0.38 · sd-mount 0.33 · redis-server 0.17 · vsd-operate 0.14 · systemd-udevd 0.14 · user.slice 0.08
+  BRK AE17-2 인터럽트/초: 11 arch_timer 2922 · IPI0 interrupts 2027 · IPI1 interrupts 318 · 81 galcore:2d 300 · 79 hx280enc 200 · 60 32e40000.csi 100 · 61 32e50000.csi 100 · IPI5 interrupts 97
+  BRK AE17-2 softirq/초: TIMER 115 · NET_TX 0 · NET_RX 1 · BLOCK 8 · TASKLET 17 · SCHED 549 · RCU 652
+  BRKSUM AE17-2 busy=28.56 user=13.53 sys=12.66 irq=1.56 sirq=0.80 app=12.73 mon=7.15 vcm=1.18 cis=3.74 meas=0.08 othsvc=2.84 kthr=1.15 rest=-2.69 isi_irq=100
+  CLKREC AE17-b tis=1200000 1064186 1600000 879932 1800000 411439 temp=64000 cool=0 dram=1000000000
+  DRVREC AE17-b up=23558.39 ver=2.12 fm=Y tn=Y cnt=10134 late=0 spin=300 hist=10085,32,2,11,5,0,0,0 fs= fhist= tfm= ttn= tcnt= pdoff=0000 pdtime_us=27782930267
+  ISP i2c-2 0x11 출력 1920x1080 · ISP 출력 49.9 fps · 주기 50.0 fps · MAX_FPS 30.0 · ERROR 0x0000
+  ISP i2c-2 0x12 출력 1920x1080 · ISP 출력 49.9 fps · 주기 50.1 fps · MAX_FPS 30.0 · ERROR 0x0000
+  ISP i2c-1 0x11 출력 1920x1080 · ISP 출력 49.9 fps · 주기 50.0 fps · MAX_FPS 30.0 · ERROR 0x0000
+  ISP i2c-1 0x12 출력 1920x1080 · ISP 출력 50.4 fps · 주기 50.0 fps · MAX_FPS 30.0 · ERROR 0x0000
+  TRIG AE17 ch0 bus=2 ap=0x11 0x6112=0x0000 0x6116=0x0000
+  TRIG AE17 ch1 bus=2 ap=0x12 0x6112=0x0000 0x6116=0x0000
+  TRIG AE17 ch2 bus=1 ap=0x11 0x6112=0x0000 0x6116=0x0000
+  TRIG AE17 ch3 bus=1 ap=0x12 0x6112=0x0000 0x6116=0x0000
+  EXPO AE17 s1 ch0 bus=2 ap=0x11 ae_ctrl=0x0290 행=958 라인=17.733us 노출=16989us 상한=33333us 0x500c=17000 ISP노출=16988 이득=2.00x
+  EXPO AE17 s1 ch1 bus=2 ap=0x12 ae_ctrl=0x0290 행=958 라인=17.733us 노출=16989us 상한=33333us 0x500c=17000 ISP노출=16988 이득=1.68x
+  EXPO AE17 s1 ch2 bus=1 ap=0x11 ae_ctrl=0x0290 행=958 라인=17.733us 노출=16989us 상한=33333us 0x500c=17000 ISP노출=16988 이득=1.68x
+  EXPO AE17 s1 ch3 bus=1 ap=0x12 ae_ctrl=0x0290 행=958 라인=17.733us 노출=16989us 상한=33333us 0x500c=17000 ISP노출=16988 이득=2.00x
+  준비 bus2: state=CONSUMED generation=7896634314733608 epoch=2 mode=dual-wide table=dual width=3840 height=1080 fps=50 code=0x2006 enable=3 crop_enable=0 errno=0 worker_errno=0 lease=0 match=1
+  준비 bus1: state=CONSUMED generation=7896634314733608 epoch=2 mode=dual-wide table=dual width=3840 height=1080 fps=50 code=0x2006 enable=3 crop_enable=0 errno=0 worker_errno=0 lease=0 match=1
+  M kmsg since=23321.04s 경고=11
+  M kmsg [I2C:1][max9296.c:7256] sysfs_prepare_store mode=3840x1080 fps=50 max_fps=30 over mode max; prepare requested (not validated, actual rate may be lower)
+  M kmsg [I2C:2][max9296.c:7256] sysfs_prepare_store mode=3840x1080 fps=50 max_fps=30 over mode max; prepare requested (not validated, actual rate may be lower)
+  M kmsg [I2C:1][max9296.c:2354] max9296_configure_shared_fsync_locked peer mode=3840x1080 fps=50 max_fps=30 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:1][max9296.c:4677] max9296_s_frame_interval mode=3840x1080 fps=50 max_fps=30 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:2][max9296.c:2354] max9296_configure_shared_fsync_locked peer mode=3840x1080 fps=50 max_fps=30 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:2][max9296.c:4677] max9296_s_frame_interval mode=3840x1080 fps=50 max_fps=30 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:1][max9296.c:2669] max9296_set_fmt mode=3840x1080 fps=50 max_fps=30 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:2][max9296.c:2669] max9296_set_fmt mode=3840x1080 fps=50 max_fps=30 over mode max; proceeding (not validated, actual rate may be lower)
+  #AGE pid=1841352 경과=266s 지금 pid=[1841352] 실행=ef7c5bd4cbed05d2
+  #IRQ20 인코더 200.2/s 변환(G2D) 300.4/s
+  소스 csi1: 받음 11959 건너뜀 35 (240000104 us)
+  소스 csi0: 받음 11959 건너뜀 35 (240000105 us)
+  → csi1: 건너뜀 비율 0.292% (35 / 11994) · 받은 율 49.83 fps
+  → csi0: 건너뜀 비율 0.292% (35 / 11994) · 받은 율 49.83 fps
+  BENCH AE17#1 fork=1.139 0.427 0.715 mem=0.234 0.004 0.221 comp=0.893 0.878 0.008 cur=1600000
+  BENCH AE17#2 fork=1.094 0.360 0.747 mem=0.237 0.002 0.232 comp=0.906 0.872 0.016 cur=1600000
+  BENCH AE17#3 fork=1.169 0.387 0.789 mem=0.242 0.005 0.227 comp=0.919 0.881 0.009 cur=1600000
+  V AE17 15:37:53 pkg=1.0.0.13 boot=a35e06a3 up=23634s lifecycle=ACTIVE 재부팅키=false cam-operate=active
+  V AE17 앱 pid=1841352 경과=296s 실행=ef7c5bd4cbed05d2 파일=7416ba3fe646140b 추적 인자=1
+  V AE17 구성 isi=[cantops,imx8mp-isi-ext cantops,imx8mn-isi-ext ] max9296=2.12 src=BBAD9A7B96B91881E80785C 옵션파일=없음
+  V AE17 설정 파일=[1920,1080,50,"h265",[true,true,true,true],[[0,0],[0,0],[0,0],[0,0]],[2048,1024],17000,false] 내용=2af5c0692bb0ef0e
+  V AE17 실행 사본=[1920,1080,50,"h265",[true,true,true,true],[[0,0],[0,0],[0,0],[0,0]],[2048,1024],17000,false] 내용=85fa64a6eeb39a1e
+  V AE17 Q AE17 csi0=99.8 csi1=99.8 enc=200.0 isi0=49.9 isi1=49.9  err0=0 err1=0 des0312=00/00 app_age=306s lifecycle=ACTIVE hs_now= | 
+  V AE17 SEQ 기동=2026-12-13 15:32:41 모드=3840x1080@50 계획=module_reload 첫준비=o 첫검사=통과 순서=o 매개변수csi_rate=10 덮어쓰기줄=0
+  V AE17 상태 파일=[{"b":"gstreamer","id":"ch0","s":"OK","c":"NONE"},{"b":"recording","id":"ch0","s":"OK","c":"NONE"},{"b":"gstreamer","id":"ch1","s":"OK","c":"NONE"},{"b":"recording","id":"ch1","s":"OK","c":"NONE"},{"b":"gstreamer","id":"ch2","s":"OK","c":"NONE"},{"b":"recording","id":"ch2","s":"OK","c":"NONE"},{"b":"gstreamer","id":"ch3","s":"OK","c":"NONE"},{"b":"recording","id":"ch3","s":"OK","c":"NONE"}]
+  V AE17 SEG ch0 codec=hevc profile=Main 1920x1080 avg=50/1 frames=3000 dur=60.000000 size=15357912 닫힌 지 67초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V AE17 SEG ch1 codec=hevc profile=Main 1920x1080 avg=50/1 frames=3000 dur=60.000000 size=15376062 닫힌 지 67초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V AE17 SEG ch2 codec=hevc profile=Main 1920x1080 avg=50/1 frames=3000 dur=60.000000 size=15385778 닫힌 지 67초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V AE17 SEG ch3 codec=hevc profile=Main 1920x1080 avg=50/1 frames=3000 dur=60.000000 size=15370066 닫힌 지 67초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V AE17 SEGSET 묶음=20261213_153600 채널=4 코덱=hevc,hevc,hevc,hevc
+  J168 AE17 pid=1841352 log_level=5 copy_on=0 ignored=0 cap_copy=0 check_ok=4 check_failed=0 skipped=0 neg=0 arg= 
+  J168L AE17       1 ch0 g2d crop check ok: 64 sample pixels match (x=1920, 1920x1080)
+  J168L AE17       1 ch1 g2d crop check ok: 64 sample pixels match (x=0, 1920x1080)
+  J168L AE17       1 ch2 g2d crop check ok: 64 sample pixels match (x=1920, 1920x1080)
+  J168L AE17       1 ch3 g2d crop check ok: 64 sample pixels match (x=0, 1920x1080)
+  SEGF AE17 ch0 15357912 /mnt/sd_cam/VD3001_20261213_153600-ch0.mp4
+  SEGF AE17 ch1 15376062 /mnt/sd_cam/VD3001_20261213_153600-ch1.mp4
+  SEGF AE17 ch2 15385778 /mnt/sd_cam/VD3001_20261213_153600-ch2.mp4
+  SEGF AE17 ch3 15370066 /mnt/sd_cam/VD3001_20261213_153600-ch3.mp4
+  GCV run=true file=null filled=0
+  exe=ef7c5bd4cbed05d2 trace=1 gc=0
+RESULT AE17 PSET=p13ae h265 1920x1080@50 2048kbps ae=off 추적=240 ISI가림=- 앱=prod up=y 유효=n(g2d_copy ON 로그가 없다) 경고=11 log_level=5 copy_on=0 ignored=0 cap_copy=0 check_ok=4 check_failed=0 skipped=0 neg=0 arg= 00:38:18
+
+#### AE18 · 4채널 1920x1080 50fps · h265 · 2048 kbps · 자동 노출 off · 추적 240초 · ISI 가림 - · 앱 prod ef7c5bd4cbed05d2 (00:38:18)
+  wrap on: 앱=prod exec /root/camtest/rel1009/gsprod1013/gstApp "$@" --v4l2-sync-trace-sec 240 --channel-sync-trace-sec 240
+  cfgm: [1920,1080,50,"h265",[true,true,true,true],[[0,0],[0,0],[0,0],[0,0]],[2048,1024],18000,false] 노출2=18000 bps0=[2048,2048,2048,2048] ae=[false,false,false,false] 내용=e4eb46bfeff491d3
+[15:38:40] stop rc=0 took=9s active=inactive apps=[]
+  rc=0 : modprobe max9296
+  start rc=0
+[15:40:26] after start active=active
+  준비됨: 앱 pid 1875119 경과=66초 CSI(초당)=32e40000.csi=101 32e50000.csi=101  (41초 기다림, 마지막 대기 이유: 앱 경과 54초)
+  CLKREC AE18-a tis=1200000 1064186 1600000 909162 1800000 411439 temp=63000 cool=0 dram=1000000000
+  DRVREC AE18-a up=23850.73 ver=2.12 fm=Y tn=Y cnt=3734 late=0 spin=300 hist=3713,13,3,2,4,1,0,0 fs= fhist= tfm= ttn= tcnt= pdoff=0000 pdtime_us=27973011761
+  BRK AE18-1 창 60.2초 | 보드 바쁨 26.6% (user 13.0 · nice 0.0 · system 11.5 · irq 1.4 · softirq 0.7) | 입출력 대기 3.3
+  BRK AE18-1 상주 프로세스(자기+자식): gstApp 11.76(+0.00) · chk_cam_operate 0.78(+4.34) · wifilog.sh 0.19(+1.75) · BG_Check_for_pi 0.14(+1.45) · wifi_checker.sh 0.14(+1.12) · vcm 1.08(+0.03) · chk_disk_io.sh 0.03(+0.88) · ord 0.08(+0.27) · automnt_sd_for_ 0.05(+0.26) · automnt_sd 0.07(+0.20) · cron 0.00(+0.27) · redis-server 0.15(+0.00)
+  BRK AE18-1 커널 스레드 합 1.07% · 상위: max9296_fsync(1개) 0.37 · galcore_deamon(2개) 0.34 · kworker(26개) 0.16 · kswapd0(1개) 0.06 · rcu_preempt(1개) 0.06 · max9296_enable_(2개) 0.05 · ksoftirqd(4개) 0.02 · jbd2(2개) 0.01 · migration(4개) 0.00 · kcompactd0(1개) 0.00
+  BRK AE18-1 나눔: 프로세스 자기 16.0 (그중 커널 스레드 1.1) + 자식 누적 10.9 + 창 안 새 프로세스 0.0(10개) + irq 1.4 + softirq 0.7 = 29.0, 바쁨과 차이 -2.4
+  BRK AE18-1 서비스(cgroup): cam-operate 19.15 · cis 3.40 · rc-local 1.04 · ord-operate 0.35 · sd-mount 0.30 · cron 0.26 · redis-server 0.15 · systemd-udevd 0.14 · vsd-operate 0.13 · user.slice 0.05
+  BRK AE18-1 인터럽트/초: 11 arch_timer 2930 · IPI0 interrupts 1988 · IPI1 interrupts 300 · 81 galcore:2d 266 · 79 hx280enc 200 · IPI5 interrupts 97 · 60 32e40000.csi 94 · 61 32e50000.csi 92
+  BRK AE18-1 softirq/초: TIMER 113 · NET_TX 0 · NET_RX 0 · BLOCK 9 · TASKLET 20 · SCHED 548 · RCU 632
+  BRKSUM AE18-1 busy=26.60 user=13.01 sys=11.48 irq=1.40 sirq=0.71 app=11.76 mon=6.28 vcm=1.11 cis=3.40 meas=0.05 othsvc=2.49 kthr=1.07 rest=-1.67 isi_irq=92
+  BRK AE18-2 창 60.2초 | 보드 바쁨 28.9% (user 14.0 · nice 0.0 · system 12.7 · irq 1.5 · softirq 0.7) | 입출력 대기 0.8
+  BRK AE18-2 상주 프로세스(자기+자식): gstApp 12.33(+0.00) · chk_cam_operate 0.92(+5.14) · wifilog.sh 0.18(+1.80) · BG_Check_for_pi 0.14(+1.41) · wifi_checker.sh 0.14(+1.32) · vcm 1.12(+0.03) · chk_disk_io.sh 0.03(+0.87) · ord 0.09(+0.30) · cron 0.00(+0.36) · automnt_sd_for_ 0.06(+0.28) · automnt_sd 0.07(+0.20) · redis-server 0.17(+0.00)
+  BRK AE18-2 커널 스레드 합 1.10% · 상위: max9296_fsync(1개) 0.37 · galcore_deamon(2개) 0.34 · kworker(26개) 0.21 · rcu_preempt(1개) 0.06 · kswapd0(1개) 0.05 · max9296_enable_(2개) 0.04 · ksoftirqd(4개) 0.02 · jbd2(2개) 0.00
+  BRK AE18-2 나눔: 프로세스 자기 16.9 (그중 커널 스레드 1.1) + 자식 누적 12.1 + 창 안 새 프로세스 0.0(10개) + irq 1.5 + softirq 0.7 = 31.2, 바쁨과 차이 -2.3
+  BRK AE18-2 서비스(cgroup): cam-operate 20.64 · cis 3.61 · rc-local 1.09 · ord-operate 0.38 · cron 0.36 · sd-mount 0.33 · redis-server 0.16 · systemd-udevd 0.14 · vsd-operate 0.14 · user.slice 0.07
+  BRK AE18-2 인터럽트/초: 11 arch_timer 2925 · IPI0 interrupts 2006 · IPI1 interrupts 319 · 81 galcore:2d 282 · 79 hx280enc 200 · IPI5 interrupts 97 · 60 32e40000.csi 96 · 61 32e50000.csi 96
+  BRK AE18-2 softirq/초: TIMER 116 · NET_TX 1 · NET_RX 0 · BLOCK 8 · TASKLET 18 · SCHED 554 · RCU 643
+  BRKSUM AE18-2 busy=28.92 user=13.99 sys=12.69 irq=1.50 sirq=0.74 app=12.33 mon=7.15 vcm=1.15 cis=3.61 meas=0.07 othsvc=2.73 kthr=1.10 rest=-1.47 isi_irq=95
+  CLKREC AE18-b tis=1200000 1064186 1600000 921473 1800000 411439 temp=64000 cool=0 dram=1000000000
+  DRVREC AE18-b up=23973.80 ver=2.12 fm=Y tn=Y cnt=9888 late=0 spin=300 hist=9803,33,8,10,26,9,0,0 fs= fhist= tfm= ttn= tcnt= pdoff=0000 pdtime_us=28017640412
+  ISP i2c-2 0x11 출력 1920x1080 · ISP 출력 49.8 fps · 주기 50.2 fps · MAX_FPS 30.0 · ERROR 0x0000
+  ISP i2c-2 0x12 출력 1920x1080 · ISP 출력 49.9 fps · 주기 50.0 fps · MAX_FPS 30.0 · ERROR 0x0000
+  ISP i2c-1 0x11 출력 1920x1080 · ISP 출력 48.5 fps · 주기 50.0 fps · MAX_FPS 30.0 · ERROR 0x0000
+  ISP i2c-1 0x12 출력 1920x1080 · ISP 출력 50.0 fps · 주기 50.0 fps · MAX_FPS 30.0 · ERROR 0x0000
+  TRIG AE18 ch0 bus=2 ap=0x11 0x6112=0x0000 0x6116=0x0000
+  TRIG AE18 ch1 bus=2 ap=0x12 0x6112=0x0000 0x6116=0x0000
+  TRIG AE18 ch2 bus=1 ap=0x11 0x6112=0x0000 0x6116=0x0000
+  TRIG AE18 ch3 bus=1 ap=0x12 0x6112=0x0000 0x6116=0x0000
+  EXPO AE18 s1 ch0 bus=2 ap=0x11 ae_ctrl=0x0290 행=1014 라인=17.733us 노출=17982us 상한=33333us 0x500c=18000 ISP노출=17981 이득=2.00x
+  EXPO AE18 s1 ch1 bus=2 ap=0x12 ae_ctrl=0x0290 행=1014 라인=17.733us 노출=17982us 상한=33333us 0x500c=18000 ISP노출=17981 이득=1.68x
+  EXPO AE18 s1 ch2 bus=1 ap=0x11 ae_ctrl=0x0290 행=1014 라인=17.733us 노출=17982us 상한=33333us 0x500c=18000 ISP노출=17981 이득=1.68x
+  EXPO AE18 s1 ch3 bus=1 ap=0x12 ae_ctrl=0x0290 행=1014 라인=17.733us 노출=17982us 상한=33333us 0x500c=18000 ISP노출=17981 이득=2.00x
+  준비 bus2: state=CONSUMED generation=8032152862341808 epoch=2 mode=dual-wide table=dual width=3840 height=1080 fps=50 code=0x2006 enable=3 crop_enable=0 errno=0 worker_errno=0 lease=0 match=1
+  준비 bus1: state=CONSUMED generation=8032152862341808 epoch=2 mode=dual-wide table=dual width=3840 height=1080 fps=50 code=0x2006 enable=3 crop_enable=0 errno=0 worker_errno=0 lease=0 match=1
+  M kmsg since=23702.39s 경고=18
+  M kmsg [I2C:1][max9296.c:7256] sysfs_prepare_store mode=3840x1080 fps=50 max_fps=30 over mode max; prepare requested (not validated, actual rate may be lower)
+  M kmsg [I2C:2][max9296.c:7256] sysfs_prepare_store mode=3840x1080 fps=50 max_fps=30 over mode max; prepare requested (not validated, actual rate may be lower)
+  M kmsg [I2C:1][max9296.c:2354] max9296_configure_shared_fsync_locked peer mode=3840x1080 fps=50 max_fps=30 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:1][max9296.c:4677] max9296_s_frame_interval mode=3840x1080 fps=50 max_fps=30 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:2][max9296.c:2354] max9296_configure_shared_fsync_locked peer mode=3840x1080 fps=50 max_fps=30 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:1][max9296.c:2669] max9296_set_fmt mode=3840x1080 fps=50 max_fps=30 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:2][max9296.c:4677] max9296_s_frame_interval mode=3840x1080 fps=50 max_fps=30 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:2][max9296.c:2669] max9296_set_fmt mode=3840x1080 fps=50 max_fps=30 over mode max; proceeding (not validated, actual rate may be lower)
+  #AGE pid=1875119 경과=266s 지금 pid=[1875119] 실행=ef7c5bd4cbed05d2
+  #IRQ20 인코더 200.2/s 변환(G2D) 298.3/s
+  소스 csi1: 받음 11511 건너뜀 79 (240044232 us)
+  소스 csi0: 받음 11193 건너뜀 289 (240044666 us)
+  → csi1: 건너뜀 비율 0.682% (79 / 11590) · 받은 율 47.95 fps
+  → csi0: 건너뜀 비율 2.517% (289 / 11482) · 받은 율 46.63 fps
+  BENCH AE18#1 fork=1.126 0.368 0.761 mem=0.231 0.001 0.225 comp=0.912 0.883 0.004 cur=1600000
+  BENCH AE18#2 fork=1.205 0.423 0.775 mem=0.238 0.005 0.225 comp=0.909 0.878 0.008 cur=1600000
+  BENCH AE18#3 fork=1.229 0.386 0.820 mem=0.236 0.001 0.228 comp=0.894 0.882 0.005 cur=1600000
+  V AE18 15:44:54 pkg=1.0.0.13 boot=a35e06a3 up=24055s lifecycle=ACTIVE 재부팅키=false cam-operate=active
+  V AE18 앱 pid=1875119 경과=297s 실행=ef7c5bd4cbed05d2 파일=7416ba3fe646140b 추적 인자=1
+  V AE18 구성 isi=[cantops,imx8mp-isi-ext cantops,imx8mn-isi-ext ] max9296=2.12 src=BBAD9A7B96B91881E80785C 옵션파일=없음
+  V AE18 설정 파일=[1920,1080,50,"h265",[true,true,true,true],[[0,0],[0,0],[0,0],[0,0]],[2048,1024],18000,false] 내용=e4eb46bfeff491d3
+  V AE18 실행 사본=[1920,1080,50,"h265",[true,true,true,true],[[0,0],[0,0],[0,0],[0,0]],[2048,1024],18000,false] 내용=de7b169d6a0bce82
+  V AE18 Q AE18 csi0=93.6 csi1=93.6 enc=200.2 isi0=46.3 isi1=46.3  err0=0 err1=0 des0312=03/03 app_age=307s lifecycle=ACTIVE hs_now= | 
+  V AE18 SEQ 기동=2026-12-13 15:39:02 모드=3840x1080@50 계획=module_reload 첫준비=X 첫검사=[ch0,ch1] 순서=XFmo 매개변수csi_rate=10 덮어쓰기줄=0
+  V AE18 상태 파일=[{"b":"gstreamer","id":"ch0","s":"OK","c":"NONE"},{"b":"recording","id":"ch0","s":"OK","c":"NONE"},{"b":"gstreamer","id":"ch1","s":"OK","c":"NONE"},{"b":"recording","id":"ch1","s":"OK","c":"NONE"},{"b":"gstreamer","id":"ch2","s":"OK","c":"NONE"},{"b":"recording","id":"ch2","s":"OK","c":"NONE"},{"b":"gstreamer","id":"ch3","s":"OK","c":"NONE"},{"b":"recording","id":"ch3","s":"OK","c":"NONE"}]
+  V AE18 SEG ch0 codec=hevc profile=Main 1920x1080 avg=50/1 frames=3000 dur=60.000000 size=15327380 닫힌 지 65초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V AE18 SEG ch1 codec=hevc profile=Main 1920x1080 avg=50/1 frames=3000 dur=60.000000 size=15319301 닫힌 지 65초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V AE18 SEG ch2 codec=hevc profile=Main 1920x1080 avg=50/1 frames=3000 dur=60.000000 size=15322439 닫힌 지 65초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V AE18 SEG ch3 codec=hevc profile=Main 1920x1080 avg=50/1 frames=3000 dur=60.000000 size=15399363 닫힌 지 65초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V AE18 SEGSET 묶음=20261213_154300 채널=4 코덱=hevc,hevc,hevc,hevc
+  J168 AE18 pid=1875119 log_level=5 copy_on=2 ignored=0 cap_copy=0 check_ok=4 check_failed=0 skipped=0 neg=0 arg= 
+  J168L AE18       1 ch0 g2d crop check ok: 64 sample pixels match (x=1920, 1920x1080)
+  J168L AE18       1 ch1 g2d crop check ok: 64 sample pixels match (x=0, 1920x1080)
+  J168L AE18       1 ch2 g2d crop check ok: 64 sample pixels match (x=1920, 1920x1080)
+  J168L AE18       1 ch3 g2d crop check ok: 64 sample pixels match (x=0, 1920x1080)
+  J168L AE18       1 csi0 g2d_copy ON: camera YUY2 labelled RGB16, the G2D batch copies without colour conversion
+  J168L AE18       1 csi1 g2d_copy ON: camera YUY2 labelled RGB16, the G2D batch copies without colour conversion
+  SEGF AE18 ch0 15327380 /mnt/sd_cam/VD3001_20261213_154300-ch0.mp4
+  SEGF AE18 ch1 15319301 /mnt/sd_cam/VD3001_20261213_154300-ch1.mp4
+  SEGF AE18 ch2 15322439 /mnt/sd_cam/VD3001_20261213_154300-ch2.mp4
+  SEGF AE18 ch3 15399363 /mnt/sd_cam/VD3001_20261213_154300-ch3.mp4
+  GCV run=true file=null filled=0
+  exe=ef7c5bd4cbed05d2 trace=1 gc=0
+RESULT AE18 PSET=p13ae h265 1920x1080@50 2048kbps ae=off 추적=240 ISI가림=- 앱=prod up=y 유효=y 경고=18 log_level=5 copy_on=2 ignored=0 cap_copy=0 check_ok=4 check_failed=0 skipped=0 neg=0 arg= 00:45:18
+
+#### AE19 · 4채널 1920x1080 50fps · h265 · 2048 kbps · 자동 노출 off · 추적 240초 · ISI 가림 - · 앱 prod ef7c5bd4cbed05d2 (00:45:18)
+  wrap on: 앱=prod exec /root/camtest/rel1009/gsprod1013/gstApp "$@" --v4l2-sync-trace-sec 240 --channel-sync-trace-sec 240
+  cfgm: [1920,1080,50,"h265",[true,true,true,true],[[0,0],[0,0],[0,0],[0,0]],[2048,1024],19000,false] 노출2=19000 bps0=[2048,2048,2048,2048] ae=[false,false,false,false] 내용=6755534fb6ee2bed
+[15:45:41] stop rc=0 took=9s active=inactive apps=[]
+  rc=0 : modprobe max9296
+  start rc=0
+[15:46:48] after start active=active
+  준비됨: 앱 pid 1904813 경과=66초 CSI(초당)=32e40000.csi=101 32e50000.csi=101  (40초 기다림, 마지막 대기 이유: 앱 경과 54초)
+  CLKREC AE19-a tis=1200000 1064186 1600000 947314 1800000 411439 temp=63000 cool=0 dram=1000000000
+  DRVREC AE19-a up=24232.32 ver=2.12 fm=Y tn=Y cnt=3710 late=0 spin=300 hist=3694,15,2,0,0,0,0,0 fs= fhist= tfm= ttn= tcnt= pdoff=0000 pdtime_us=28180692048
+  BRK AE19-1 창 60.2초 | 보드 바쁨 26.4% (user 11.5 · nice 0.0 · system 12.4 · irq 1.6 · softirq 0.8) | 입출력 대기 1.1
+  BRK AE19-1 상주 프로세스(자기+자식): gstApp 13.27(+0.00) · chk_cam_operate 0.88(+4.94) · wifilog.sh 0.20(+1.94) · BG_Check_for_pi 0.15(+1.59) · wifi_checker.sh 0.16(+1.23) · vcm 1.18(+0.03) · chk_disk_io.sh 0.03(+0.93) · cron 0.00(+0.42) · ord 0.10(+0.30) · automnt_sd_for_ 0.06(+0.30) · automnt_sd 0.08(+0.22) · redis-server 0.18(+0.00)
+  BRK AE19-1 커널 스레드 합 1.18% · 상위: max9296_fsync(1개) 0.39 · galcore_deamon(2개) 0.36 · kworker(28개) 0.22 · rcu_preempt(1개) 0.07 · kswapd0(1개) 0.05 · max9296_enable_(2개) 0.05 · ksoftirqd(4개) 0.02 · jbd2(2개) 0.01 · migration(4개) 0.00 · khugepaged(1개) 0.00
+  BRK AE19-1 나눔: 프로세스 자기 17.9 (그중 커널 스레드 1.2) + 자식 누적 12.3 + 창 안 새 프로세스 0.0(11개) + irq 1.6 + softirq 0.8 = 32.7, 바쁨과 차이 -6.3
+  BRK AE19-1 서비스(cgroup): cam-operate 20.78 · cis 3.61 · rc-local 1.10 · cron 0.40 · ord-operate 0.38 · sd-mount 0.34 · redis-server 0.17 · vsd-operate 0.14 · systemd-udevd 0.14 · systemd-journald 0.05
+  BRK AE19-1 인터럽트/초: 11 arch_timer 2910 · IPI0 interrupts 2028 · IPI1 interrupts 323 · 81 galcore:2d 300 · 79 hx280enc 200 · 60 32e40000.csi 100 · 61 32e50000.csi 100 · IPI5 interrupts 97
+  BRK AE19-1 softirq/초: TIMER 113 · NET_TX 0 · NET_RX 0 · BLOCK 8 · TASKLET 17 · SCHED 530 · RCU 633
+  BRKSUM AE19-1 busy=26.37 user=11.52 sys=12.44 irq=1.61 sirq=0.81 app=13.27 mon=6.30 vcm=1.21 cis=3.61 meas=0.05 othsvc=2.79 kthr=1.18 rest=-4.45 isi_irq=100
+  BRK AE19-2 창 60.2초 | 보드 바쁨 27.1% (user 11.8 · nice 0.0 · system 12.8 · irq 1.6 · softirq 0.8) | 입출력 대기 1.1
+  BRK AE19-2 상주 프로세스(자기+자식): gstApp 12.98(+0.00) · chk_cam_operate 0.86(+4.91) · wifilog.sh 0.20(+1.89) · BG_Check_for_pi 0.15(+1.68) · wifi_checker.sh 0.15(+1.49) · vcm 1.18(+0.04) · chk_disk_io.sh 0.03(+0.94) · ord 0.09(+0.36) · cron 0.00(+0.39) · automnt_sd_for_ 0.06(+0.28) · automnt_sd 0.08(+0.22) · redis-server 0.18(+0.00)
+  BRK AE19-2 커널 스레드 합 1.18% · 상위: max9296_fsync(1개) 0.39 · galcore_deamon(2개) 0.35 · kworker(27개) 0.23 · rcu_preempt(1개) 0.07 · kswapd0(1개) 0.06 · max9296_enable_(2개) 0.05 · ksoftirqd(4개) 0.02 · khugepaged(1개) 0.01 · jbd2(2개) 0.01 · migration(4개) 0.00
+  BRK AE19-2 나눔: 프로세스 자기 17.7 (그중 커널 스레드 1.2) + 자식 누적 12.6 + 창 안 새 프로세스 0.0(12개) + irq 1.6 + softirq 0.8 = 32.7, 바쁨과 차이 -5.7
+  BRK AE19-2 서비스(cgroup): cam-operate 20.63 · cis 3.74 · rc-local 1.13 · ord-operate 0.43 · cron 0.37 · sd-mount 0.31 · redis-server 0.17 · vsd-operate 0.14 · systemd-udevd 0.14 · systemd-journald 0.06
+  BRK AE19-2 인터럽트/초: 11 arch_timer 2936 · IPI0 interrupts 2025 · IPI1 interrupts 318 · 81 galcore:2d 300 · 79 hx280enc 200 · 60 32e40000.csi 100 · 61 32e50000.csi 100 · IPI5 interrupts 98
+  BRK AE19-2 softirq/초: TIMER 117 · NET_TX 0 · NET_RX 1 · BLOCK 10 · TASKLET 21 · SCHED 534 · RCU 652
+  BRKSUM AE19-2 busy=27.06 user=11.80 sys=12.81 irq=1.62 sirq=0.82 app=12.98 mon=6.43 vcm=1.21 cis=3.74 meas=0.05 othsvc=2.86 kthr=1.18 rest=-3.85 isi_irq=100
+  CLKREC AE19-b tis=1200000 1064186 1600000 959636 1800000 411439 temp=64000 cool=0 dram=1000000000
+  DRVREC AE19-b up=24355.46 ver=2.12 fm=Y tn=Y cnt=9866 late=0 spin=300 hist=9839,26,2,0,1,0,0,0 fs= fhist= tfm= ttn= tcnt= pdoff=0000 pdtime_us=28221339027
+  ISP i2c-2 0x11 출력 1920x1080 · ISP 출력 49.9 fps · 주기 50.0 fps · MAX_FPS 30.0 · ERROR 0x0000
+  ISP i2c-2 0x12 출력 1920x1080 · ISP 출력 49.9 fps · 주기 50.0 fps · MAX_FPS 30.0 · ERROR 0x0000
+  ISP i2c-1 0x11 출력 1920x1080 · ISP 출력 49.8 fps · 주기 49.9 fps · MAX_FPS 30.0 · ERROR 0x0000
+  ISP i2c-1 0x12 출력 1920x1080 · ISP 출력 49.8 fps · 주기 50.0 fps · MAX_FPS 30.0 · ERROR 0x0000
+  TRIG AE19 ch0 bus=2 ap=0x11 0x6112=0x0000 0x6116=0x0000
+  TRIG AE19 ch1 bus=2 ap=0x12 0x6112=0x0000 0x6116=0x0000
+  TRIG AE19 ch2 bus=1 ap=0x11 0x6112=0x0000 0x6116=0x0000
+  TRIG AE19 ch3 bus=1 ap=0x12 0x6112=0x0000 0x6116=0x0000
+  EXPO AE19 s1 ch0 bus=2 ap=0x11 ae_ctrl=0x0290 행=1070 라인=17.733us 노출=18975us 상한=33333us 0x500c=19000 ISP노출=18974 이득=2.00x
+  EXPO AE19 s1 ch1 bus=2 ap=0x12 ae_ctrl=0x0290 행=1070 라인=17.733us 노출=18975us 상한=33333us 0x500c=19000 ISP노출=18974 이득=1.68x
+  EXPO AE19 s1 ch2 bus=1 ap=0x11 ae_ctrl=0x0290 행=1070 라인=17.733us 노출=18975us 상한=33333us 0x500c=19000 ISP노출=18974 이득=1.68x
+  EXPO AE19 s1 ch3 bus=1 ap=0x12 ae_ctrl=0x0290 행=1070 라인=17.733us 노출=18975us 상한=33333us 0x500c=19000 ISP노출=18974 이득=2.00x
+  준비 bus2: state=CONSUMED generation=8168651008926226 epoch=2 mode=dual-wide table=dual width=3840 height=1080 fps=50 code=0x2006 enable=3 crop_enable=0 errno=0 worker_errno=0 lease=0 match=1
+  준비 bus1: state=CONSUMED generation=8168651008926226 epoch=2 mode=dual-wide table=dual width=3840 height=1080 fps=50 code=0x2006 enable=3 crop_enable=0 errno=0 worker_errno=0 lease=0 match=1
+  M kmsg since=24123.47s 경고=11
+  M kmsg [I2C:1][max9296.c:7256] sysfs_prepare_store mode=3840x1080 fps=50 max_fps=30 over mode max; prepare requested (not validated, actual rate may be lower)
+  M kmsg [I2C:2][max9296.c:7256] sysfs_prepare_store mode=3840x1080 fps=50 max_fps=30 over mode max; prepare requested (not validated, actual rate may be lower)
+  M kmsg [I2C:1][max9296.c:2354] max9296_configure_shared_fsync_locked peer mode=3840x1080 fps=50 max_fps=30 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:2][max9296.c:4677] max9296_s_frame_interval mode=3840x1080 fps=50 max_fps=30 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:1][max9296.c:4677] max9296_s_frame_interval mode=3840x1080 fps=50 max_fps=30 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:2][max9296.c:2354] max9296_configure_shared_fsync_locked peer mode=3840x1080 fps=50 max_fps=30 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:2][max9296.c:2669] max9296_set_fmt mode=3840x1080 fps=50 max_fps=30 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:1][max9296.c:2669] max9296_set_fmt mode=3840x1080 fps=50 max_fps=30 over mode max; proceeding (not validated, actual rate may be lower)
+  #AGE pid=1904813 경과=266s 지금 pid=[1904813] 실행=ef7c5bd4cbed05d2
+  #IRQ20 인코더 200.3/s 변환(G2D) 300.4/s
+  소스 csi0: 받음 11928 건너뜀 65 (240019910 us)
+  소스 csi1: 받음 11910 건너뜀 83 (240019540 us)
+  → csi0: 건너뜀 비율 0.542% (65 / 11993) · 받은 율 49.70 fps
+  → csi1: 건너뜀 비율 0.692% (83 / 11993) · 받은 율 49.62 fps
+  BENCH AE19#1 fork=1.209 0.388 0.793 mem=0.266 0.000 0.251 comp=0.901 0.875 0.013 cur=1600000
+  BENCH AE19#2 fork=1.139 0.412 0.733 mem=0.225 0.001 0.222 comp=0.892 0.885 0.002 cur=1600000
+  BENCH AE19#3 fork=1.343 0.369 0.955 mem=0.247 0.000 0.231 comp=0.920 0.875 0.013 cur=1600000
+  V AE19 15:51:15 pkg=1.0.0.13 boot=a35e06a3 up=24436s lifecycle=ACTIVE 재부팅키=false cam-operate=active
+  V AE19 앱 pid=1904813 경과=296s 실행=ef7c5bd4cbed05d2 파일=7416ba3fe646140b 추적 인자=1
+  V AE19 구성 isi=[cantops,imx8mp-isi-ext cantops,imx8mn-isi-ext ] max9296=2.12 src=BBAD9A7B96B91881E80785C 옵션파일=없음
+  V AE19 설정 파일=[1920,1080,50,"h265",[true,true,true,true],[[0,0],[0,0],[0,0],[0,0]],[2048,1024],19000,false] 내용=6755534fb6ee2bed
+  V AE19 실행 사본=[1920,1080,50,"h265",[true,true,true,true],[[0,0],[0,0],[0,0],[0,0]],[2048,1024],19000,false] 내용=a8db6f17fe03864c
+  V AE19 Q AE19 csi0=100.2 csi1=100.2 enc=199.6 isi0=50.1 isi1=50.1  err0=0 err1=0 des0312=00/00 app_age=306s lifecycle=ACTIVE hs_now= | 
+  V AE19 SEQ 기동=2026-12-13 15:46:03 모드=3840x1080@50 계획=module_reload 첫준비=o 첫검사=통과 순서=o 매개변수csi_rate=10 덮어쓰기줄=0
+  V AE19 상태 파일=[{"b":"gstreamer","id":"ch0","s":"OK","c":"NONE"},{"b":"recording","id":"ch0","s":"OK","c":"NONE"},{"b":"gstreamer","id":"ch1","s":"OK","c":"NONE"},{"b":"recording","id":"ch1","s":"OK","c":"NONE"},{"b":"gstreamer","id":"ch2","s":"OK","c":"NONE"},{"b":"recording","id":"ch2","s":"OK","c":"NONE"},{"b":"gstreamer","id":"ch3","s":"OK","c":"NONE"},{"b":"recording","id":"ch3","s":"OK","c":"NONE"}]
+  V AE19 SEG ch0 codec=hevc profile=Main 1920x1080 avg=50/1 frames=3000 dur=60.000000 size=15402296 닫힌 지 29초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V AE19 SEG ch1 codec=hevc profile=Main 1920x1080 avg=50/1 frames=3000 dur=60.000000 size=15373323 닫힌 지 29초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V AE19 SEG ch2 codec=hevc profile=Main 1920x1080 avg=50/1 frames=3000 dur=60.000000 size=15386040 닫힌 지 28초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V AE19 SEG ch3 codec=hevc profile=Main 1920x1080 avg=50/1 frames=3000 dur=60.000000 size=15347441 닫힌 지 28초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V AE19 SEGSET 묶음=20261213_155000 채널=4 코덱=hevc,hevc,hevc,hevc
+  J168 AE19 pid=1904813 log_level=5 copy_on=2 ignored=0 cap_copy=0 check_ok=4 check_failed=0 skipped=0 neg=0 arg= 
+  J168L AE19       1 ch0 g2d crop check ok: 64 sample pixels match (x=1920, 1920x1080)
+  J168L AE19       1 ch1 g2d crop check ok: 64 sample pixels match (x=0, 1920x1080)
+  J168L AE19       1 ch2 g2d crop check ok: 64 sample pixels match (x=1920, 1920x1080)
+  J168L AE19       1 ch3 g2d crop check ok: 64 sample pixels match (x=0, 1920x1080)
+  J168L AE19       1 csi0 g2d_copy ON: camera YUY2 labelled RGB16, the G2D batch copies without colour conversion
+  J168L AE19       1 csi1 g2d_copy ON: camera YUY2 labelled RGB16, the G2D batch copies without colour conversion
+  SEGF AE19 ch0 15380734 /mnt/sd_cam/VD3001_20261213_154900-ch0.mp4
+  SEGF AE19 ch1 15386672 /mnt/sd_cam/VD3001_20261213_154900-ch1.mp4
+  SEGF AE19 ch2 15342578 /mnt/sd_cam/VD3001_20261213_154900-ch2.mp4
+  SEGF AE19 ch3 15387008 /mnt/sd_cam/VD3001_20261213_154900-ch3.mp4
+  GCV run=true file=null filled=0
+  exe=ef7c5bd4cbed05d2 trace=1 gc=0
+RESULT AE19 PSET=p13ae h265 1920x1080@50 2048kbps ae=off 추적=240 ISI가림=- 앱=prod up=y 유효=y 경고=11 log_level=5 copy_on=2 ignored=0 cap_copy=0 check_ok=4 check_failed=0 skipped=0 neg=0 arg= 00:51:40
+
+#### AE10b · 4채널 1920x1080 50fps · h265 · 2048 kbps · 자동 노출 off · 추적 240초 · ISI 가림 - · 앱 prod ef7c5bd4cbed05d2 (00:51:40)
+  wrap on: 앱=prod exec /root/camtest/rel1009/gsprod1013/gstApp "$@" --v4l2-sync-trace-sec 240 --channel-sync-trace-sec 240
+  cfgm: [1920,1080,50,"h265",[true,true,true,true],[[0,0],[0,0],[0,0],[0,0]],[2048,1024],10000,false] 노출2=10000 bps0=[2048,2048,2048,2048] ae=[false,false,false,false] 내용=c5bc6799ccb2cfbf
+[15:52:02] stop rc=0 took=9s active=inactive apps=[]
+  rc=0 : modprobe max9296
+  start rc=0
+[15:53:02] after start active=active
+  준비됨: 앱 pid 1934396 경과=71초 CSI(초당)=32e40000.csi=101 32e50000.csi=101  (53초 기다림, 마지막 대기 이유: 앱 경과 59초)
+  CLKREC AE10b-a tis=1200000 1064186 1600000 986023 1800000 411439 temp=63000 cool=0 dram=1000000000
+  DRVREC AE10b-a up=24619.32 ver=2.12 fm=Y tn=Y cnt=3969 late=0 spin=300 hist=3937,13,3,3,10,4,0,0 fs= fhist= tfm= ttn= tcnt= pdoff=0000 pdtime_us=28377088067
+  BRK AE10b-1 창 60.2초 | 보드 바쁨 26.8% (user 12.1 · nice 0.0 · system 12.4 · irq 1.6 · softirq 0.8) | 입출력 대기 0.7
+  BRK AE10b-1 상주 프로세스(자기+자식): gstApp 12.92(+0.00) · chk_cam_operate 0.92(+5.23) · wifilog.sh 0.20(+1.90) · BG_Check_for_pi 0.16(+1.58) · wifi_checker.sh 0.15(+1.20) · vcm 1.17(+0.04) · chk_disk_io.sh 0.03(+0.91) · cron 0.00(+0.43) · ord 0.09(+0.31) · automnt_sd_for_ 0.06(+0.28) · automnt_sd 0.08(+0.21) · bgscan_polling. 0.00(+0.18)
+  BRK AE10b-1 커널 스레드 합 1.20% · 상위: galcore_deamon(2개) 0.38 · max9296_fsync(1개) 0.38 · kworker(26개) 0.22 · rcu_preempt(1개) 0.07 · kswapd0(1개) 0.07 · max9296_enable_(2개) 0.04 · ksoftirqd(4개) 0.02 · khugepaged(1개) 0.01 · jbd2(2개) 0.01 · migration(4개) 0.00
+  BRK AE10b-1 나눔: 프로세스 자기 17.7 (그중 커널 스레드 1.2) + 자식 누적 12.5 + 창 안 새 프로세스 0.0(10개) + irq 1.6 + softirq 0.8 = 32.5, 바쁨과 차이 -5.7
+  BRK AE10b-1 서비스(cgroup): cam-operate 20.85 · cis 3.55 · rc-local 1.11 · cron 0.40 · ord-operate 0.38 · sd-mount 0.34 · redis-server 0.16 · vsd-operate 0.14 · systemd-udevd 0.14 · user.slice 0.07
+  BRK AE10b-1 인터럽트/초: 11 arch_timer 2918 · IPI0 interrupts 2019 · IPI1 interrupts 310 · 81 galcore:2d 298 · 79 hx280enc 200 · 60 32e40000.csi 99 · 61 32e50000.csi 99 · IPI5 interrupts 97
+  BRK AE10b-1 softirq/초: TIMER 113 · NET_TX 0 · NET_RX 1 · BLOCK 9 · TASKLET 15 · SCHED 533 · RCU 642
+  BRKSUM AE10b-1 busy=26.82 user=12.10 sys=12.35 irq=1.59 sirq=0.78 app=12.92 mon=6.72 vcm=1.21 cis=3.55 meas=0.07 othsvc=2.82 kthr=1.20 rest=-4.04 isi_irq=99
+  BRK AE10b-2 창 60.1초 | 보드 바쁨 27.0% (user 12.0 · nice 0.0 · system 12.6 · irq 1.6 · softirq 0.8) | 입출력 대기 1.0
+  BRK AE10b-2 상주 프로세스(자기+자식): gstApp 12.91(+0.00) · chk_cam_operate 0.95(+5.28) · wifilog.sh 0.20(+1.91) · BG_Check_for_pi 0.15(+1.60) · wifi_checker.sh 0.15(+1.36) · vcm 1.17(+0.04) · chk_disk_io.sh 0.03(+0.89) · ord 0.10(+0.32) · cron 0.00(+0.35) · automnt_sd_for_ 0.06(+0.28) · automnt_sd 0.08(+0.22) · redis-server 0.17(+0.00)
+  BRK AE10b-2 커널 스레드 합 1.20% · 상위: galcore_deamon(2개) 0.39 · max9296_fsync(1개) 0.38 · kworker(25개) 0.24 · rcu_preempt(1개) 0.07 · kswapd0(1개) 0.06 · max9296_enable_(2개) 0.05 · ksoftirqd(4개) 0.02 · jbd2(2개) 0.00
+  BRK AE10b-2 나눔: 프로세스 자기 17.7 (그중 커널 스레드 1.2) + 자식 누적 12.7 + 창 안 새 프로세스 0.0(11개) + irq 1.6 + softirq 0.8 = 32.8, 바쁨과 차이 -5.7
+  BRK AE10b-2 서비스(cgroup): cam-operate 20.88 · cis 3.67 · rc-local 1.07 · ord-operate 0.40 · cron 0.33 · sd-mount 0.32 · redis-server 0.16 · vsd-operate 0.14 · systemd-udevd 0.13 · systemd-journald 0.06
+  BRK AE10b-2 인터럽트/초: 11 arch_timer 2953 · IPI0 interrupts 2037 · IPI1 interrupts 309 · 81 galcore:2d 300 · 79 hx280enc 200 · 60 32e40000.csi 100 · 61 32e50000.csi 100 · IPI5 interrupts 98
+  BRK AE10b-2 softirq/초: TIMER 116 · NET_TX 0 · NET_RX 0 · BLOCK 8 · TASKLET 20 · SCHED 542 · RCU 648
+  BRKSUM AE10b-2 busy=27.05 user=12.03 sys=12.58 irq=1.61 sirq=0.82 app=12.91 mon=6.75 vcm=1.21 cis=3.67 meas=0.05 othsvc=2.70 kthr=1.20 rest=-3.88 isi_irq=100
+  CLKREC AE10b-b tis=1200000 1064186 1600000 998342 1800000 411439 temp=64000 cool=0 dram=1000000000
+  DRVREC AE10b-b up=24742.47 ver=2.12 fm=Y tn=Y cnt=10125 late=0 spin=300 hist=10058,26,7,8,24,4,0,0 fs= fhist= tfm= ttn= tcnt= pdoff=0000 pdtime_us=28416451382
+  ISP i2c-2 0x11 출력 1920x1080 · ISP 출력 49.8 fps · 주기 50.0 fps · MAX_FPS 30.0 · ERROR 0x0000
+  ISP i2c-2 0x12 출력 1920x1080 · ISP 출력 49.9 fps · 주기 50.0 fps · MAX_FPS 30.0 · ERROR 0x0000
+  ISP i2c-1 0x11 출력 1920x1080 · ISP 출력 48.3 fps · 주기 50.0 fps · MAX_FPS 30.0 · ERROR 0x0000
+  ISP i2c-1 0x12 출력 1920x1080 · ISP 출력 49.9 fps · 주기 50.0 fps · MAX_FPS 30.0 · ERROR 0x0000
+  TRIG AE10b ch0 bus=2 ap=0x11 0x6112=0x0000 0x6116=0x0000
+  TRIG AE10b ch1 bus=2 ap=0x12 0x6112=0x0000 0x6116=0x0000
+  TRIG AE10b ch2 bus=1 ap=0x11 0x6112=0x0000 0x6116=0x0000
+  TRIG AE10b ch3 bus=1 ap=0x12 0x6112=0x0000 0x6116=0x0000
+  EXPO AE10b s1 ch0 bus=2 ap=0x11 ae_ctrl=0x0290 행=563 라인=17.733us 노출=9984us 상한=33333us 0x500c=10000 ISP노출=9983 이득=2.00x
+  EXPO AE10b s1 ch1 bus=2 ap=0x12 ae_ctrl=0x0290 행=563 라인=17.733us 노출=9984us 상한=33333us 0x500c=10000 ISP노출=9983 이득=1.68x
+  EXPO AE10b s1 ch2 bus=1 ap=0x11 ae_ctrl=0x0290 행=563 라인=17.733us 노출=9984us 상한=33333us 0x500c=10000 ISP노출=9983 이득=1.68x
+  EXPO AE10b s1 ch3 bus=1 ap=0x12 ae_ctrl=0x0290 행=563 라인=17.733us 노출=9984us 상한=33333us 0x500c=10000 ISP노출=9983 이득=2.00x
+  준비 bus2: state=CONSUMED generation=8323792901925196 epoch=2 mode=dual-wide table=dual width=3840 height=1080 fps=50 code=0x2006 enable=3 crop_enable=0 errno=0 worker_errno=0 lease=0 match=1
+  준비 bus1: state=CONSUMED generation=8323792901925196 epoch=2 mode=dual-wide table=dual width=3840 height=1080 fps=50 code=0x2006 enable=3 crop_enable=0 errno=0 worker_errno=0 lease=0 match=1
+  M kmsg since=24504.84s 경고=11
+  M kmsg [I2C:1][max9296.c:7256] sysfs_prepare_store mode=3840x1080 fps=50 max_fps=30 over mode max; prepare requested (not validated, actual rate may be lower)
+  M kmsg [I2C:2][max9296.c:7256] sysfs_prepare_store mode=3840x1080 fps=50 max_fps=30 over mode max; prepare requested (not validated, actual rate may be lower)
+  M kmsg [I2C:1][max9296.c:2354] max9296_configure_shared_fsync_locked peer mode=3840x1080 fps=50 max_fps=30 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:1][max9296.c:4677] max9296_s_frame_interval mode=3840x1080 fps=50 max_fps=30 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:2][max9296.c:2354] max9296_configure_shared_fsync_locked peer mode=3840x1080 fps=50 max_fps=30 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:2][max9296.c:4677] max9296_s_frame_interval mode=3840x1080 fps=50 max_fps=30 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:1][max9296.c:2669] max9296_set_fmt mode=3840x1080 fps=50 max_fps=30 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:2][max9296.c:2669] max9296_set_fmt mode=3840x1080 fps=50 max_fps=30 over mode max; proceeding (not validated, actual rate may be lower)
+  #AGE pid=1934396 경과=265s 지금 pid=[1934396] 실행=ef7c5bd4cbed05d2
+  #IRQ20 인코더 200.2/s 변환(G2D) 299.9/s
+  소스 csi1: 받음 11898 건너뜀 31 (240019903 us)
+  소스 csi0: 받음 11915 건너뜀 14 (240019847 us)
+  → csi1: 건너뜀 비율 0.260% (31 / 11929) · 받은 율 49.57 fps
+  → csi0: 건너뜀 비율 0.117% (14 / 11929) · 받은 율 49.64 fps
+  BENCH AE10b#1 fork=1.218 0.423 0.780 mem=0.237 0.005 0.223 comp=0.897 0.876 0.012 cur=1600000
+  BENCH AE10b#2 fork=1.129 0.439 0.702 mem=0.242 0.000 0.229 comp=0.897 0.880 0.004 cur=1600000
+  BENCH AE10b#3 fork=1.150 0.439 0.714 mem=0.248 0.009 0.225 comp=0.896 0.875 0.012 cur=1600000
+  V AE10b 15:57:36 pkg=1.0.0.13 boot=a35e06a3 up=24817s lifecycle=ACTIVE 재부팅키=false cam-operate=active
+  V AE10b 앱 pid=1934396 경과=295s 실행=ef7c5bd4cbed05d2 파일=7416ba3fe646140b 추적 인자=1
+  V AE10b 구성 isi=[cantops,imx8mp-isi-ext cantops,imx8mn-isi-ext ] max9296=2.12 src=BBAD9A7B96B91881E80785C 옵션파일=없음
+  V AE10b 설정 파일=[1920,1080,50,"h265",[true,true,true,true],[[0,0],[0,0],[0,0],[0,0]],[2048,1024],10000,false] 내용=c5bc6799ccb2cfbf
+  V AE10b 실행 사본=[1920,1080,50,"h265",[true,true,true,true],[[0,0],[0,0],[0,0],[0,0]],[2048,1024],10000,false] 내용=ee2afcd0358e6d6b
+  V AE10b Q AE10b csi0=99.9 csi1=99.9 enc=200.0 isi0=49.9 isi1=49.9  err0=0 err1=0 des0312=01/03 app_age=305s lifecycle=ACTIVE hs_now= | 
+  V AE10b SEQ 기동=2026-12-13 15:52:25 모드=3840x1080@50 계획=module_reload 첫준비=o 첫검사=통과 순서=o 매개변수csi_rate=10 덮어쓰기줄=0
+  V AE10b 상태 파일=[{"b":"gstreamer","id":"ch0","s":"OK","c":"NONE"},{"b":"recording","id":"ch0","s":"OK","c":"NONE"},{"b":"gstreamer","id":"ch1","s":"OK","c":"NONE"},{"b":"recording","id":"ch1","s":"OK","c":"NONE"},{"b":"gstreamer","id":"ch2","s":"OK","c":"NONE"},{"b":"recording","id":"ch2","s":"OK","c":"NONE"},{"b":"gstreamer","id":"ch3","s":"OK","c":"NONE"},{"b":"recording","id":"ch3","s":"OK","c":"NONE"}]
+  V AE10b SEG ch0 codec=hevc profile=Main 1920x1080 avg=50/1 frames=3000 dur=60.000000 size=15345347 닫힌 지 52초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V AE10b SEG ch1 codec=hevc profile=Main 1920x1080 avg=50/1 frames=3000 dur=60.000000 size=15358445 닫힌 지 51초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V AE10b SEG ch2 codec=hevc profile=Main 1920x1080 avg=50/1 frames=3000 dur=60.000000 size=15333442 닫힌 지 51초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V AE10b SEG ch3 codec=hevc profile=Main 1920x1080 avg=50/1 frames=3000 dur=60.000000 size=15374071 닫힌 지 51초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V AE10b SEGSET 묶음=20261213_155600 채널=4 코덱=hevc,hevc,hevc,hevc
+  J168 AE10b pid=1934396 log_level=5 copy_on=0 ignored=0 cap_copy=0 check_ok=4 check_failed=0 skipped=0 neg=0 arg= 
+  J168L AE10b       1 ch0 g2d crop check ok: 64 sample pixels match (x=1920, 1920x1080)
+  J168L AE10b       1 ch1 g2d crop check ok: 64 sample pixels match (x=0, 1920x1080)
+  J168L AE10b       1 ch2 g2d crop check ok: 64 sample pixels match (x=1920, 1920x1080)
+  J168L AE10b       1 ch3 g2d crop check ok: 64 sample pixels match (x=0, 1920x1080)
+  SEGF AE10b ch0 15380777 /mnt/sd_cam/VD3001_20261213_155500-ch0.mp4
+  SEGF AE10b ch1 15380645 /mnt/sd_cam/VD3001_20261213_155500-ch1.mp4
+  SEGF AE10b ch2 15387400 /mnt/sd_cam/VD3001_20261213_155500-ch2.mp4
+  SEGF AE10b ch3 15356627 /mnt/sd_cam/VD3001_20261213_155500-ch3.mp4
+  GCV run=true file=null filled=0
+  exe=ef7c5bd4cbed05d2 trace=1 gc=0
+RESULT AE10b PSET=p13ae h265 1920x1080@50 2048kbps ae=off 추적=240 ISI가림=- 앱=prod up=y 유효=n(g2d_copy ON 로그가 없다) 경고=11 log_level=5 copy_on=0 ignored=0 cap_copy=0 check_ok=4 check_failed=0 skipped=0 neg=0 arg= 00:58:00
+
+## 되돌리기 (00:58:00)
+  CLK free cpus=0 1 2 3 gov=ondemand min=1200000 max=1800000 cur=1800000
+  IDLE on pdoff=0000
+  wrap off: 파일=ef7c5bd4cbed05d2 (제품 판 ef7c5bd4cbed05d2)
+  rbkey: 재부팅키=true
+ALLDONE 2026-12-14 00:58:07
