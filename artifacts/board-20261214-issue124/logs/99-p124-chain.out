@@ -1,0 +1,10 @@
+CHAIN p124 시작 2026-12-14 07:55:40
+== 2026-12-14 07:55:40 시작: max9296 #124 시험 모듈 설치(.4 modprobe 자리, 적재는 다음 단계 리셋) (점유 15분, 로그 99-p124-i.log)
+== 2026-12-14 07:55:48 끝: rc=0 · RESULT i ok=y ALLDONE 2026-12-14 07:55:48 
+== 2026-12-14 07:55:48 시작: max9296 #124 노출 시드 상한 확인: 4채널 360p120·FHD30·FHD50·720p60(시험 모듈, 제품 앱, 래퍼·재부팅 키 되돌림) (점유 60분, 로그 99-p124-m.log)
+== 2026-12-14 08:35:52 끝: rc=0 · RESULT P120a PSET=p124 h265 640x360@120 2048kbps ae=on 추적=240 ISI가림=- 앱=prod up=y 유효=n(g2d_copy ON 로그가 없다) 경고=1 x500c=[ch0=6667 ch1=6667 ch2=6667 ch3=6667] capped=4 outside=8 log_level=5 copy_on=0 ignored=0 cap_copy=0 check_ok=4 check_failed=0 skipped=0 neg=0 arg= 08:02:23 RESULT P120b PSET=p124 h265 640x360@120 2048kbps ae=on 추적=240 ISI가림=- 앱=prod up=y 유효=n(g2d_copy ON 로그가 없다) 경고=3 x500c=[ch0=6667 ch1=6667 ch2=6667 ch3=6667] capped=8 outside=16 log_level=5 copy_on=0 ignored=0 cap_copy=0 check_ok=4 check_failed=0 skipped=0 neg=0 arg= 08:10:17 RESULT PF3 PSET=p124 h265 1920x1080@30 2048kbps ae=on 추적=240 ISI가림=- 앱=prod up=y 유효=n(g2d_copy ON 로그가 없다) 경고=0 x500c=[ch0=10000 ch1=10000 ch2=10000 ch3=10000] capped=0 outside=0 log_level=5 copy_on=0 ignored=0 cap_copy=0 check_ok=4 check_failed=0 skipped=0 neg=0 arg= 08:22:45 RESULT PF5M PSET=p124 h265 1920x1080@50 2048kbps ae=off 추적=240 ISI가림=- 앱=prod up=y 유효=y 경고=11 x500c=[ch0=16000 ch1=16000 ch2=16000 ch3=16000] capped=4 outside=8 log_level=5 copy_on=2 ignored=0 cap_copy=0 check_ok=4 check_failed=0 skipped=0 neg=0 arg= 08:29:17 RESULT PH6 PSET=p124 h265 1280x720@60 2048kbps ae=on 추적=240 ISI가림=- 앱=prod up=y 유효=y 경고=0 x500c=[ch0=10000 ch1=10000 ch2=10000 ch3=10000] capped=0 outside=8 log_level=5 copy_on=2 ignored=0 cap_copy=0 check_ok=4 check_failed=0 skipped=0 neg=0 arg= 08:35:48 ALLDONE 2026-12-14 08:35:52 
+== 2026-12-14 08:35:52 시작: max9296 #124 제품 모듈 복원과 적재 확인 (점유 25분, 로그 99-p124-u.log)
+== 2026-12-14 08:38:32 끝: rc=0 · RESULT u ok=y ALLDONE 2026-12-14 08:38:32 
+== 2026-12-14 08:38:32 시작: max9296 #124 마무리: 설치된 설정 복귀 (점유 30분, 로그 99-p124-z.log)
+== 2026-12-14 08:44:44 끝: rc=0 · RESULT z ok=y boot=a35e06a3 ALLDONE 2026-12-14 08:44:44 
+ALLDONE-CHAIN 2026-12-14 08:44:44

@@ -257,9 +257,12 @@ prepare 의 cached replay 는 AE auto·수동과 상관없이 초기 `0x500c` ex
 `exposure write outside qualified range` 경고가 나므로, 재생마다 이 경고도 함께 남는다
 (쌍이면 ch0·ch1 차례마다 한 줄). 명시적 `exp_time_chX` override 는
 자르지 않고 그대로 복원한다. dual 에서는 override 가 하나라도 있으면 두 채널 모두 자르지
-않는다. 런타임 `exp_time`/`exp_time_chX` 쓰기의 경고 뒤 쓰기 정책도 그대로다. 30 FPS
-이하에서는 자르지 않는다. 따뜻한 재사용의 하드웨어 신원은 자른 값이 아니라 "상한이
-걸리는가"(30 FPS 위/아래)만 비교한다. 자른 `0x500c` 값은 STREAMON 재생이 매번 현재 FPS
+않는다. 런타임 `exp_time`/`exp_time_chX` 쓰기의 경고 뒤 쓰기 정책도 그대로다. 스트리밍 중
+채널별 `AE On`(`V4L2_CID_EXPOSURE_AUTO_CH0/CH1`)을 끄면 `max9296_s_ctrl()` 이
+`max9296_cached_exposure_value()` 값(재정의가 없으면 공유 `exp_time`)을 자르지 않고 쓴다.
+그래서 30 FPS 를 넘는 모드에서 공유 `exp_time` 이 상한보다 크면, 다음 STREAMON 재생이 다시
+자를 때까지 자르지 않은 값이 남는다. 30 FPS 이하에서는 자르지 않는다. 따뜻한 재사용의
+하드웨어 신원은 자른 값이 아니라 "상한이 걸리는가"(30 FPS 위/아래)만 비교한다. 자른 `0x500c` 값은 STREAMON 재생이 매번 현재 FPS
 로 다시 쓴다.
 gstApp 도 같은 판에서 고FPS AE auto 의 `exp_time` 쓰기를 건너뛰지 않도록 함께 바꾼다
 (gstApp #167). SoC 정지 이력이 있는 수동 WB `0x510a` 쓰기는 이 구현에

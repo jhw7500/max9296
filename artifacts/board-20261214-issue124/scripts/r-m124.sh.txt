@@ -1,0 +1,37 @@
+#!/bin/bash
+# 보드(.4)에서 돈다. max9296 #124(30fps 초과 노출 시드 상한) 시험 전용 도구. r-m122.sh 를 바탕으로 제품 판을
+# 패키지 1.0.0.13 의 모듈(560dd382…)로 바꾸고, 되돌리기는 패키지 보관본 /opt/pim/driver/max9296.ko 를 쓴다(#128 방식).
+#   state                 적재된 모듈·modprobe 자리 파일·패키지 보관본 해시
+#   install <ko> <sha16>  시험 모듈을 modprobe 자리에 놓는다(지금 파일과 보관본이 둘 다 제품 판일 때만). 적재는 리셋 단계의 rmmod → modprobe 가 한다
+#   restore               보관본(제품 판일 때만)으로 modprobe 자리를 되돌린다
+#   kmsg <uptime 초>       그 뒤의 'exposure seed capped'·'exposure write outside qualified range'·'over mode max' 줄 수와 서로 다른 capped 줄
+set -u
+step=${1:?step}; shift
+KO=/lib/modules/$(uname -r)/kernel/drivers/media/i2c/max9296.ko; OPTKO=/opt/pim/driver/max9296.ko
+PROD=560dd38299a58ace
+sha() { sha256sum "$1" 2>/dev/null | cut -c1-16; }
+case "$step" in
+state)
+  echo "M state 적재 ver=$(cat /sys/module/max9296/version 2>/dev/null) src=$(cat /sys/module/max9296/srcversion 2>/dev/null) | 파일=$(sha "$KO") src=$(modinfo -F srcversion "$KO" 2>/dev/null) | opt=$(sha "$OPTKO")"
+  ;;
+install)
+  ko=${1:?ko}; want=${2:?sha}
+  [ "$(sha "$OPTKO")" = $PROD ] || { echo "ABORT: 패키지 보관본이 제품 판이 아니다($(sha "$OPTKO"))"; exit 3; }
+  [ "$(sha "$KO")" = $PROD ] || { echo "ABORT: 지금 파일이 제품 판이 아니다($(sha "$KO"))"; exit 3; }
+  [ "$(sha "$ko")" = "$want" ] || { echo "ABORT: 시험 모듈 해시 불일치"; exit 3; }
+  cp "$ko" "$KO.new" && mv "$KO.new" "$KO" && sync || { echo "ABORT: 복사 실패"; exit 4; }
+  echo "M install 파일=$(sha "$KO") src=$(modinfo -F srcversion "$KO")"
+  ;;
+restore)
+  [ "$(sha "$OPTKO")" = $PROD ] || { echo "ABORT: 패키지 보관본이 제품 판이 아니다 — 손대지 않음"; exit 3; }
+  if [ "$(sha "$KO")" != $PROD ]; then cp -p "$OPTKO" "$KO.new" && mv "$KO.new" "$KO" && sync; fi
+  echo "M restore 파일=$(sha "$KO") src=$(modinfo -F srcversion "$KO") opt=$(sha "$OPTKO")"
+  ;;
+kmsg)
+  u=${1:?since}
+  k=$(dmesg | awk -v u="$u" -F'[][]' '($2+0) >= u')
+  echo "M4 kmsg since=${u}s capped=$(printf '%s\n' "$k" | grep -c 'exposure seed capped') outside=$(printf '%s\n' "$k" | grep -c 'exposure write outside qualified range') overmax=$(printf '%s\n' "$k" | grep -c 'over mode max')"
+  printf '%s\n' "$k" | grep 'exposure seed capped' | sed -E 's/^\[[ 0-9.]+\] ?//' | awk '!seen[$0]++' | head -8 | cut -c1-240 | sed 's/^/M4 kmsg /'
+  ;;
+*) echo "사용: $0 state|install|restore|kmsg"; exit 2 ;;
+esac
