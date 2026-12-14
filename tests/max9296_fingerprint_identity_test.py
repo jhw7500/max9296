@@ -23,7 +23,7 @@ SOURCE = ROOT / "max9296.c"
 FUNCTIONS = (
     "max9296_mode_is_dual",
     "max9296_fingerprint_preview_max_fps",
-    "max9296_fingerprint_exposure_seed_route",
+    "max9296_fingerprint_exposure_seed_capped",
     "max9296_fingerprint_equal",
 )
 
@@ -165,14 +165,27 @@ int main(void) {{
   CHECK(max9296_fingerprint_preview_max_fps(&hd_20) == 0U);
   CHECK(max9296_fingerprint_equal(&hd_30, &hd_20));
 
-  /* The seed route is the other derived axis, and 720p isolates it: the preview
-   * ceiling is 0 at every 720p rate, so only the exposure route can differ. */
+  /* The seed cap class is the other derived axis, and 720p isolates it: the
+   * preview ceiling is 0 at every 720p rate, so only the exposure seed class
+   * can differ. */
   struct max9296_hw_fingerprint hd_40 =
       make(&dual_hd, 2560U, 720U, MAX9296_EXPOSURE_SAFE_MAX_FPS + 10U, ENABLE_DUAL);
   CHECK(max9296_fingerprint_preview_max_fps(&hd_40) == 0U);
-  CHECK(max9296_fingerprint_exposure_seed_route(&hd_40) !=
-        max9296_fingerprint_exposure_seed_route(&hd_30));
+  CHECK(max9296_fingerprint_exposure_seed_capped(&hd_40) !=
+        max9296_fingerprint_exposure_seed_capped(&hd_30));
   CHECK(!max9296_fingerprint_equal(&hd_30, &hd_40));
+
+  /* max9296 #124: above the exposure ceiling the replay caps the seed at a
+   * share of each rate's own frame period, but every STREAMON replay rewrites
+   * 0x500c at the current rate.  Two rates there are still the same class, so
+   * warm reuse keeps joining them as it did before #124. */
+  struct max9296_hw_fingerprint hd_45 = make(&dual_hd, 2560U, 720U, 45U, ENABLE_DUAL);
+  struct max9296_hw_fingerprint hd_60 = make(&dual_hd, 2560U, 720U, 60U, ENABLE_DUAL);
+  CHECK(max9296_fingerprint_preview_max_fps(&hd_45) == 0U);
+  CHECK(max9296_fingerprint_preview_max_fps(&hd_60) == 0U);
+  CHECK(max9296_fingerprint_exposure_seed_capped(&hd_45) ==
+        max9296_fingerprint_exposure_seed_capped(&hd_60));
+  CHECK(max9296_fingerprint_equal(&hd_45, &hd_60));
 
   /* The left and right single tables, which share an id and every field the
    * derived axes read, so only the mode pointer tells the tables themselves
@@ -196,8 +209,8 @@ int main(void) {{
       make(&single_360p_right, 640U, 360U, 30U, ENABLE_RIGHT);
   CHECK(max9296_fingerprint_preview_max_fps(&left_30) ==
         max9296_fingerprint_preview_max_fps(&right_30));
-  CHECK(max9296_fingerprint_exposure_seed_route(&left_30) ==
-        max9296_fingerprint_exposure_seed_route(&right_30));
+  CHECK(max9296_fingerprint_exposure_seed_capped(&left_30) ==
+        max9296_fingerprint_exposure_seed_capped(&right_30));
   CHECK(!max9296_fingerprint_equal(&left_30, &right_30));
 
   /* Which fields the predicate compares at all, one synthetic single-field delta

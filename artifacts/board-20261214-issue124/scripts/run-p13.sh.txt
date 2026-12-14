@@ -1,0 +1,419 @@
+#!/bin/bash
+# 12-13 p13c 판: s 단계에서 파일 검사 실패·첫 조각 실패가 난 회차는 journal 전체를 보드 $FT/jrn-<회차>.txt 로 남기고
+#   관련 줄(JCHK)을 찍는다(p13b 에서 실패 문구가 측정 뒤 journal 에서 사라졌다). NS50·NS30 이 0 이면 그 묶음을 건너뛴다.
+# 12-14 p13ae 판(#287 50fps 자동 노출 상한, 사용자 승인 '권장으로'): PSET=p13ae — 4채널 FHD50 H.265 2048 자동 노출 끔,
+#   노출 10000(대조)·14000·16000·17000·18000·19000·10000(끝 대조), 추적 240초, 제품 앱. 설계 메모 ae50-design-note.md
+# 12-13 p13b 판(#287 패키지 판 남은 시험): 아래 p13 판에 두 가지를 더했다. 체인은 m(PSET=p13m6) → s → z 순서다(m 이 bk13 설정을 전제로 하므로 s 보다 먼저).
+#   PSET=p13m6 : m 단계 점 목록을 기존 모드 6개(HD30·FHD15·FHD30·720p60·360p60·360p120, H.265 2048, 자동 노출, 추적 240초, 제품 앱)로 바꾼다.
+#   s : 기동 반복. 4채널 FHD50 NS50번(기본 16) → FHD30 NS30번(기본 12). 제품 앱 그대로(추적 래퍼 없음), 정지·드라이버 재적재·시작.
+#       회차마다 첫 조각 파일(r-catch.sh)·REG 되읽기·파일 검사 실패 수·quick 두 번(포트별 CSI·ISI 율과 CSI 오류)을 남긴다.
+#       포트 깨끗함(portclean) = CSI 1.6×fps 이상·400 미만, ISI 0.8×fps 이상, CSI 오류 0. 준비 실패도 깨끗하지 않음으로 센다.
+#       두 포트가 세 번 잇달아 깨끗하지 않으면 그 묶음을 멈춘다.
+# 12-13 p13 판(#287 2단계 패키지 1.0.0.13): run-g168.sh 복사. 보드 도구는 r-1013.sh(제품 앱 ef7c5bd4).
+#   a : 1.0.0.12·제품 앱 a2fcf3b4·max9296 560dd382·시험 전 설정 85e3e9c3 확인 → 설정 보관 → 1.0.0.13 설치(dpkg -i)
+#       → 설치 직후 버전·앱·모듈·기준 설정 g2d_copy·장비 설정 차이(g2d_copy 추가 1개 기대) → 설치된 설정을 bk13 보관본으로
+#       → 재부팅 → 시험 전 설정(2채널) 기동·녹화·g2d_copy 로그 확인
+#   m : 서비스 모드 4채널 H.265 2048 자동 노출 QP30·QP50(앱 = 패키지 판). 점마다 g2d_copy 로그 수·실행 설정의 g2d_copy
+#   z : 설치된 설정(bk13)으로 되돌리고 확인
+# 12-13 gstApp#168 보드 검증 판: run-p12b-m6.sh 복사. 앱 g168 = gstApp 095ade9 빌드(acd5d9b6…, g2d_copy 기본 켬), g168off = 같은 파일 + --g2dcopy 0(키 끔), gctl = a6701b5 대조 빌드.
+#   m : 서비스 모드 4채널 H.265 2048 자동 노출 KC30(gctl)·KA30(g168)·KO30(g168off)·KA50(g168 FHD50). 점마다 g2d_copy 로그 수와 닫힌 녹화 조각(30 점만 호스트로 가져옴, g168col/)
+#   c : 서비스를 내리고 캡처 모드(녹화+turbo 캡처) 단독 실행 CC(gctl)·CA(g168)·CDc(gctl direct_yuv)·CD(g168 direct_yuv) — 캡처 JPEG·녹화 조각을 g168col/ 로 가져옴
+#   z : p12b 와 같은 복원·확인
+# 12-13 p12b 판: run-p12-m6.sh 복사. 패키지 1.0.0.12 재빌드(6e5acac, max9296 33fe190 = 560dd382, srcversion BBAD9A7B…). 개발 빌드라 사내 전압 도구가 없어 PSET=p12 에서는 그 검사를 건너뛴다.
+# (m6 판) 12-11 20:55: run-284-meas-r.sh 를 복사했다. #287 완료 조건 "기존 모드 6개가 제품 판보다 나빠지지 않음"의 제품 판 대조. PSET pm6 = 제품 판 MPH30·MPF15·MPF30·MPH60·MPS60·MPQ120(앱 gctl, H.265 2048, 자동 노출 시드 10000, 추적 240초). 원시 로그 284m6-*.
+# (r 판) 12-09 12:40: run-284-meas-y.sh 를 복사했다. #120 커밋 38165c7 빌드 45fef53d 회귀 측정. PSET rz = 새 판 RH30·RF15·RF30·RE1(노출 1ms)·RH60·RS60·RQ120(옵션 없음, 기본값), rp = 같은 체인의 제품 판 PRE1·PRH60·PRS60·PRQ120
+# (y 판) 12-09 11:15: run-284-meas-x.sh 를 복사했다. 실험 빌드 728bacf6(펄스 끝 대기·분포 추가). PSET ye = FHD30 노출 1ms YE0(대기 없음)·YER(시작만 300us)·YERFa·YERFb(시작+끝 300us) + 360p120 노출 10000 YQRF(시작+끝)
+# (x 판) 12-09: run-284-meas-v.sh 를 mk-meas-x.py 로 복사했다. #120 판이 4채널 FHD 30 노출 1ms 에서 29.3~29.7fps(w 측정 DE1a·DE1b)라
+#   일찍 깨어 대기로 되살아나는지, F2·제품 판은 어떤지 같은 조건에서 잰다. 점마다 r-trig.sh 되읽기와 실제 노출(expo)도 남긴다.
+#   PSET xe = 실험 판 XE0(대기 0 = c1ac038 과 같은 동작)·XE3a·XE3b(300us 대기) / f2e = F2 FE1 / prode = 제품 판 PE1
+# 12-09 v 판(#120 360p120 원인 가르기 실험): PSET=xq — 실험 빌드 683a6dc4(=c1ac038 + fsync_spin_us 일찍 깨어 잠금 안 대기 + fsync_lat_hist 늦음 분포). 점마다 12번째 열(xo)로 파라미터·chrt 를 쓴다
+# 12-09 s 판(#120 제품 사양 모드): PSET=prods(제품 판) | grids(#120 판 dbe99367 기본값) | f2s(정밀 FSYNC 시험 판). 4채널 1280x720 30 과 1920x1080 15, 제품 앱만
+# 12-09 j 판(30fps 초과 FSYNC 비교): PSET=prod(제품 판) | gridhi(#120 판 기본값) | f2hi(정밀 FSYNC 시험 판 fsync_mode=2 trig_nolimit=1). 세 PSET 모두 같은 세 모드(640x360 60, 1280x720 60, 640x360 120)를 제품 앱으로만 잰다. 깊은 유휴는 켜 둔다
+# 12-09 i 판(max9296 #120 확인): PSET=grid(#120 판 드라이버 9742bf5c 기본값 = 절대 격자 FSYNC + 트리거 한도 0) | PSET=gridoff(같은 파일 + 옵션 fsync_grid=0 trigger_no_skip=0 = 이전 동작, 양성 대조). 나머지 제품 구성 그대로
+# 12-12 p12 판: run-284-meas-m6.sh 복사, 패키지 1.0.0.12(max9296 42d41a7 a204056e) 기대, PSET=p12 = pm6 와 같은 6개 점(이름 NP*).
+# 12-08 밤 h 판: PSET=idle(제품 FSYNC 그대로 깊은 CPU 유휴 cpu-pd-wait 끔) | PSET=f2(시험 드라이버 2.12-fhdtest6 의 정밀 FSYNC fsync_mode=2 trig_nolimit=1, 링크·펌웨어·dtb·ISI 는 제품). 점마다 DRVREC(드라이버 판·FSYNC 펄스 수·깊은 유휴 시간)를 남기고 구성이 의도와 다르면 무효로 한다.
+# (g 판) 12-08 저녁: k 판을 복사했다. CPU 클럭을 1.6 GHz 로 묶고(점마다 클럭 분포·온도·DDR 클럭 기록), 점 목록에 앱 열(prod|gctl|ga1)을 더해
+#   제품 구성에서 대조 빌드 대 A1 을 번갈아 재고(FHD30 세 쌍, FHD35 한 쌍), 점마다 앱 추적(받은 fps·건너뜀)·작은 일 시간(r-bench.sh)·녹화 확인을 더했다.
+#   z 는 원래 설정에서 클럭을 묶은 채 CPU 나눔·작은 일을 재고 클럭을 푼다. 보관 이름 prep1208h, 원시 로그 284g-*.
+# 호스트에서 돈다(보드 점유 래퍼 안, B_HOST 는 부르는 쪽이 넘긴다). 기준 보드 .4 에 설치한 사내 빌드 1.0.0.11 로 자동 노출(제품 기본) 측정을 한다.
+# 12-08 저녁(k 판): run-284-meas-c.sh 를 복사했다. 사용자 요청 "CPU 를 세분화해서 평균값으로, 테스트 스크립트와 ISI 도 별도로". 점마다 r-cpubrk2.py 60초 x 2(평균은 호스트에서),
+#   FHD30·720p60 은 같은 앱 실행에서 ISI 패닉 인터럽트를 가리고(r-isi.py mask) 60초 x 2 더, FHD30 은 추적 옵션을 끈 앱으로 한 번 더(추적 비용).
+#   시작 전에 설정 보관본 $T/bk/edgeconf_pim.json.orig 가 없으면 bk.old-1201 의 것(해시 85e3e9c3 일 때만)을 복사한다(개선 구성 체인이 bk 를 옮겼다).
+# 12-08 오후(c 판): run-284-meas-f.sh 를 복사해 점을 4채널 FHD15 H.265 2048 자동 노출(양산 구성) 하나로 바꾸고 r-cpubrk.py(CPU 나눔)를 점 측정과 복원 뒤 원래 설정에서 돌린다.
+# 12-08 낮(10시대): run-284-meas-p.sh 를 복사해 점 목록·보관 이름·원시 로그 이름만 바꿨다. 밝은 조건에서 8192 kbps 자동 노출 — 밤 DF8·DP8·DQ8a·b(run-284-meas-ae.sh)와 같은 점. 아래 줄은 p 판의 설명이다.
+# (p 판) 12-08 아침: run-284-meas-q.sh 를 복사했다. 720p60 H.265 2048 kbps exp_time 10000 에서 자동 노출 켬(AP)·끔(MP) 짝 3번 — 밤 측정의 건너뜀 10배 차이가
+#   자동 노출 탓인지 가린다(밤의 수동 대조 P60E10 은 1024 kbps 였다). 노출(0x500c·0x0194)·이득(0x0192)도 읽는다. 낮 조명.
+#   바꾼 것: 점 목록, 보관 이름 prep1208, 원시 로그 284p-*, 준비 확인을 r-ready.sh 로(두 역직렬화기 준비 성공 + 두 CSI 수신까지 본다), 준비 대기 900초.
+#   m : 사내 1.0.0.11 인지 확인(패키지·앱·모듈·전압 도구) → 지금 설정 보관 → 추적 래퍼·재부팅 키 끄기 → 점마다 기동
+#       → CPU(61초 x 2, 4코어=100%) → ISP 출력 fps·MAX_FPS → 준비 상태 → 커널 경고 → 앱 추적(받은 fps·건너뜀) → 녹화 확인
+#       점(추가 측정) = 4채널 1280x720 60 H.265 노출 8000us·10000us(기준 설정 기본값) 각 1회, 640x360 120 H.265 노출 2000us 3회(첫 측정에서 ch0·ch1 무출력 재현 여부). 모두 1024 kbps. 첫 측정의 P60 은 노출 2000us
+#       끝나면(어떻게 끝나든) 래퍼·재부팅 키를 되돌린다. 설정은 z 가 되돌린다.
+#   z : 래퍼·재부팅 키 확인 → 시험 전 설정(바이트 해시까지) → 기동 → 확인
+# 공용 함수(bx … loss)는 run-282-rel1010.sh 22~82행을 그대로 붙였다. 측정 절차는 run-282-rel1010.sh 의 m·z 와 같다.
+set -u
+R=<pim-package>
+L=$R/.omc/research/fhd-4ch-limit-2026-12-02
+G=$R/.omc/research/gstlaunch-direct-2026-11-27
+BX=$R/.omc/research/192/board-merged-2026-11-24/bx.sh
+: "${B_HOST:?B_HOST 가 필요하다}"; export B_HOST
+T=/root/camtest/fhd4; D=/root/camtest/rel1009; M=/root/camtest/m122; TF=/root/camtest/fwtest
+APP=ef7c5bd4cbed05d2; OLDAPP=a2fcf3b4bda903d0; DEB=<scratch>/build13/release/pim-mp-1.0.0.13.deb; DEBSHA=fae841b99ff36855ad5c64367a44a29c9f8814bf514a2d48bc205d147f40ccc5; KO=560dd38299a58ace; SRC=BBAD9A7B96B91881E80785C; VOLT=a922ea20c68a598e; ORIGSHA=85e3e9c3a93fa5fc
+SCTL=e81af17f50a6c333; SA1=47028722e6d4207e; PSET=${PSET:-}; KOT=84deb27ffd8aa1a6; KOI=dbe99367ef8e19ec; KOX=45fef53d3b0580a6; S168=7525d4d0a5adbf09; WB=<worktree>/bin/gstApp; PSET=${PSET:-p13}   # 대조 빌드(gctl) / A1 v2(ga1) / gstApp#168 095ade9(g168)
+bx() { timeout "${BXT:-120}" "$BX" "$@"; }
+r() { BXT=${RT:-60} bx run "$1" 2>&1 | tr -d '\r'; }
+h() { r "bash $D/r-1013.sh $*"; }
+fd() { r "bash $T/r-direct.sh $*"; }
+m() { r "bash $M/r-m122.sh $*"; }
+put() { BXT=${PT:-90} bx put "$1" "$2" > /dev/null 2>&1 || die "복사 실패: ${1##*/}"; }
+mask() { grep -a -v -i -E 'passw|rtsp_id|rtsp://|token|ssid' | sed -E 's/(192\.168|10\.[0-9]+|172\.[0-9]+)\.[0-9]+\.([0-9]+)/x.x.x.\2/g'; }
+die() { echo "ABORT: $*"; echo "ALLDONE FAIL $(date '+%F %T')"; exit 2; }
+bootid() { BXT=12 bx run 'cut -c1-8 /proc/sys/kernel/random/boot_id' 2>/dev/null | tr -d '\r'; }
+apppid() { BXT=12 bx run 'pidof gstApp | cut -d" " -f1' 2>/dev/null | tr -d '\r'; }
+upnow() { BXT=12 bx run 'cut -d" " -f1 /proc/uptime' 2>/dev/null | tr -d '\r'; }
+wait_ready() {   # wait_ready <초> : ACTIVE + 앱 60초 이상 + 두 역직렬화기 준비 성공 + 두 CSI 수신(r-ready.sh)
+  local t1 ok last=""; t1=$(date +%s)
+  while :; do
+    ok=$(BXT=25 bx run "bash $T/r-ready.sh" 2>/dev/null | tr -d '\r' | grep -a -E '^[yw] ' | tail -1)
+    case "$ok" in "y "*) echo "  준비됨: 앱 pid ${ok#y } ($(( $(date +%s) - t1 ))초 기다림, 마지막 대기 이유: ${last:-없음})"; return 0 ;; "w "*) last=${ok#w } ;; esac
+    [ $(( $(date +%s) - t1 )) -gt "$1" ] && { echo "  ($1초 안에 준비 안 됨, 마지막 이유: ${last:-응답 없음})"; return 1; }
+    sleep 10
+  done
+}
+reboot_wait() {   # 재부팅하고, 새 부팅에서 ACTIVE + 앱 60초 이상이 될 때까지 기다린다
+  local b0 b1="" t1 ok
+  b0=$(bootid); [ -n "$b0" ] || { echo "  (재부팅 전 부팅 ID 를 읽지 못함)"; return 1; }
+  BXT=20 bx run 'sync; systemctl reboot' > /dev/null 2>&1
+  t1=$(date +%s)
+  while :; do
+    sleep 10
+    b1=$(bootid)
+    if [ -n "$b1" ] && [ "$b1" != "$b0" ]; then
+      ok=$(BXT=20 bx run '[ "$(cam-recoveryctl status 2>/dev/null | jq -r .owner.lifecycle)" = ACTIVE ] && p=$(pidof gstApp | cut -d" " -f1) && [ -n "$p" ] && [ "$(ps -o etimes= -p "$p" | tr -d " ")" -ge 60 ] && echo y' 2>/dev/null | tr -d '\r')
+      [ "$ok" = y ] && { echo "  재부팅 뒤 준비됨: boot $b0 → $b1 ($(( $(date +%s) - t1 ))초)"; return 0; }
+    fi
+    if [ $(( $(date +%s) - t1 )) -gt "${1:-600}" ]; then
+      [ -n "$b1" ] && [ "$b1" != "$b0" ] && { echo "  (새 부팅 $b1 은 떴지만 ${1:-600}초 안에 ACTIVE 가 아니다)"; return 2; }
+      echo "  (${1:-600}초 안에 보드 응답 없음)"; return 3
+    fi
+  done
+}
+show() { echo "$1" | cut -c1-520 | sed 's/^/  /'; }
+clk() {   # clk fix|free|show : CPU 클럭 묶기(1.6 GHz) / 풀기(1.2~1.8) / 보기
+  r "d=/sys/devices/system/cpu/cpufreq/policy0; case $1 in fix) echo 1600000 > \$d/scaling_min_freq; echo 1600000 > \$d/scaling_max_freq ;; free) echo 1800000 > \$d/scaling_max_freq; echo 1200000 > \$d/scaling_min_freq ;; esac; echo \"CLK $1 cpus=\$(cat \$d/affected_cpus) gov=\$(cat \$d/scaling_governor) min=\$(cat \$d/scaling_min_freq) max=\$(cat \$d/scaling_max_freq) cur=\$(cat \$d/scaling_cur_freq)\"" | grep -a '^CLK'
+}
+drvrec() {   # drvrec <표시> : 드라이버 판·FSYNC 옵션·펄스 수(시험 판만)·깊은 유휴 꺼짐(cpu0~3)·깊은 유휴 누적 시간(us, cpu0~3 합)
+  r "m=/sys/module/max9296/parameters; s=0; for c in /sys/devices/system/cpu/cpu[0-3]/cpuidle/state1; do s=\$((s + \$(cat \$c/time))); done; echo \"DRVREC $1 up=\$(cut -d' ' -f1 /proc/uptime) ver=\$(cat /sys/module/max9296/version) fm=\$(cat \$m/fsync_grid 2>/dev/null) tn=\$(cat \$m/trigger_no_skip 2>/dev/null) cnt=\$(cat \$m/fsync_pulses 2>/dev/null) late=\$(cat \$m/fsync_late 2>/dev/null) spin=\$(cat \$m/fsync_spin_us 2>/dev/null) hist=\$(cat \$m/fsync_lat_hist 2>/dev/null) fs=\$(cat \$m/fsync_fall_spin_us 2>/dev/null) fhist=\$(cat \$m/fsync_fall_hist 2>/dev/null) tfm=\$(cat \$m/fsync_mode 2>/dev/null) ttn=\$(cat \$m/trig_nolimit 2>/dev/null) tcnt=\$(cat \$m/fsync_cnt 2>/dev/null) pdoff=\$(cat /sys/devices/system/cpu/cpu[0-3]/cpuidle/state1/disable | tr -d '\\n') pdtime_us=\$s\"" | grep -a '^DRVREC' | sed 's/^/  /'
+}
+idle() {   # idle off|on : 깊은 CPU 유휴(cpu-pd-wait) 끄기/켜기
+  local v=1; [ "$1" = on ] && v=0
+  r "for c in /sys/devices/system/cpu/cpu[0-3]/cpuidle/state1/disable; do echo $v > \$c; done; echo IDLE $1 pdoff=\$(cat /sys/devices/system/cpu/cpu[0-3]/cpuidle/state1/disable | tr -d '\\n')" | grep -a '^IDLE'
+}
+clkrec() {   # clkrec <표시> : 클럭별 누적 시간(10ms)·온도·온도 제한 상태·DDR 클럭
+  r "d=/sys/devices/system/cpu/cpufreq/policy0; echo \"CLKREC $1 tis=\$(tr '\\n' ' ' < \$d/stats/time_in_state)temp=\$(cat /sys/class/thermal/thermal_zone0/temp) cool=\$(cat /sys/class/thermal/cooling_device2/cur_state) dram=\$(cat /sys/kernel/debug/clk/dram_core_clk/clk_rate 2>/dev/null)\"" | grep -a '^CLKREC' | sed 's/^/  /'
+}
+tools() {   # 보드 도구를 올리고 해시를 맞춘다
+  local o want
+  r "mkdir -p $D $T $M" > /dev/null
+  put "$L/r-1013.sh" "$D/r-1013.sh"; put "$L/r-m122.sh" "$M/r-m122.sh"; put "$L/r-fhd.sh" "$T/r-fhd.sh"; put "$L/r-seq.sh" "$T/r-seq.sh"; put "$L/r-cpu.sh" "$T/r-cpu.sh"; put "$G/r-test.sh" "$T/r-direct.sh"; put "$L/r-ready.sh" "$T/r-ready.sh"
+  o=$(r "sha256sum $D/r-1013.sh $M/r-m122.sh $T/r-fhd.sh $T/r-seq.sh $T/r-cpu.sh $T/r-direct.sh $T/r-ready.sh | cut -c1-16 | tr '\n' ' '; echo; ls $TF/r-fwx.sh 2>&1 | cut -c1-80")
+  want=$(sha256sum "$L/r-1013.sh" "$L/r-m122.sh" "$L/r-fhd.sh" "$L/r-seq.sh" "$L/r-cpu.sh" "$G/r-test.sh" "$L/r-ready.sh" | cut -c1-16 | tr '\n' ' ')
+  echo "  보드 도구 해시: $(echo "$o" | head -1)"; echo "  ISP 도구: $(echo "$o" | sed -n 2p)"
+  [ "$(echo "$o" | head -1)" = "$want" ] || die "보드에 올린 도구 해시가 호스트와 다르다(호스트 $want)"
+}
+cpu() { BXT=200 bx run "$(cat "$L/r-soak-status.sh")" 2>&1 | tr -d '\r' | grep -a -E '^#(APP|CONF|IRQ|CPU|TEMP|KERN)' | cut -c1-330 | sed "s/^/  [$1] /"; }
+isp() {   # isp <태그> : ISP 마다 출력 크기·ISP 출력 fps·전체 주기 fps·MAX_FPS(0x2020/256)·오류
+  RT=90 r "bash $TF/r-fwx.sh isp $1" | grep -a -E 'i2c-[12] 0x1[12]:' \
+    | LC_ALL=C sed -nE 's/.*(i2c-[12] 0x1[12]): 출력 ([0-9x]+) · ISP 출력 [0-9]+프레임\/[0-9.]+s = ([0-9.]+) fps .*전체 주기 [0-9]+ us\(= ([0-9.]+) fps\) · MAX_FPS ([0-9.]+) · ERROR (0x[0-9a-fA-F]+).*/  ISP \1 출력 \2 · ISP 출력 \3 fps · 주기 \4 fps · MAX_FPS \5 · ERROR \6/p'
+}
+prepst() { r 'for b in 2 1; do echo "  준비 bus$b: $(cut -c1-230 /sys/bus/i2c/devices/$b-0048/prepare 2>&1)"; done'; }
+loss() {   # loss <원시 추적> : 소스별 받은 fps·건너뜀 비율
+  local s
+  s=$(echo "$1" | sed -nE 's/.*\[V4L2_SYNC\].*csi=([0-9]+) summary duration_us=([0-9]+).* frames=([0-9]+) lost=([0-9]+).*/  소스 csi\1: 받음 \3 건너뜀 \4 (\2 us)/p')
+  if [ -n "$s" ]; then echo "$s"; echo "$s" | awk '{ f = $4; l = $6; d = $7; sub(/^\(/, "", d); if (f + l > 0) printf "  → %s 건너뜀 비율 %.3f%% (%d / %d) · 받은 율 %.2f fps\n", $2, 100 * l / (f + l), l, f + l, (d > 0 ? f * 1000000 / d : 0) }'; return 0; fi
+  echo "  (추적 요약 줄이 없다 — 손실 값 없음)"; return 1
+}
+
+restore_m() {
+  local o
+  echo; echo "## 되돌리기 ($(date '+%T'))"
+  o=$(clk free); show "$o"
+  o=$(idle on); show "$o"
+  o=$(h wrap off); show "$o"; echo "$o" | grep -q "파일=$APP" || echo "주의: 실행 파일이 제품 판으로 돌아가지 않았다"
+  o=$(h rbkey true); show "$o"; echo "$o" | grep -q '재부팅키=true' || echo "주의: 재부팅 키가 켜지지 않았다"
+}
+
+pts() {   # 점 목록: 이름 코덱 폭 높이 fps 노출 kbps 자동노출 추적초 ISI가림 앱
+  local p=h265 z="10000 2048 on 240 -"
+  case "$PSET" in
+    p13ae) local e; for e in 10000:AE10a 14000:AE14 16000:AE16 17000:AE17 18000:AE18 19000:AE19 10000:AE10b; do echo "${e#*:} $p 1920 1080 50 ${e%%:*} 2048 off 240 - prod"; done ;;
+    p13m6) printf '%s\n' "RPH30 $p 1280 720 30 $z prod" "RPF15 $p 1920 1080 15 $z prod" "RPF30 $p 1920 1080 30 $z prod" "RPH60 $p 1280 720 60 $z prod" "RPS60 $p 640 360 60 $z prod" "RPQ120 $p 640 360 120 $z prod" ;;
+    *) printf '%s\n' "QP30 $p 1920 1080 30 10000 2048 on 240 - prod" "QP50 $p 1920 1080 50 10000 2048 on 240 - prod" ;;
+  esac
+}
+qv() { echo "$1" | grep -o "$2=[0-9.]*" | head -1 | cut -d= -f2 | cut -d. -f1; }
+portclean() {   # portclean <Q 줄> <0|1> <fps> : 포트 깨끗함 y/n (CSI 1.6×fps~399, ISI 0.8×fps 이상, CSI 오류 0)
+  local c f e lo=$(( $3 * 16 / 10 )) im=$(( $3 * 8 / 10 ))
+  c=$(qv "$1" "csi$2"); f=$(qv "$1" "isi$2"); e=$(qv "$1" "err$2")
+  if [ -n "$c" ] && [ -n "$f" ] && [ "$e" = 0 ] && [ "$c" -ge "$lo" ] && [ "$c" -lt 400 ] && [ "$f" -ge "$im" ]; then echo y; else echo n; fi
+}
+mask() { grep -a -v -i -E 'passw|rtsp_id|rtsp://|token|ssid' | sed -E 's/(192\.168|10\.[0-9]+|172\.[0-9]+)\.[0-9]+\.[0-9]+/<ip>/g'; }
+phase_a() {
+  local o v
+  echo "### #287 2단계 1.0.0.13 설치 시작 $(date '+%F %T') KST · 보드 .${B_HOST##*.}"
+  [ "$(sha256sum "$DEB" 2>/dev/null | cut -c1-64)" = "$DEBSHA" ] || die "호스트의 패키지 파일 해시가 기대와 다르다"
+  echo "## 0) 도구 복사, 시작 상태 ($(date '+%T'))"
+  tools
+  o=$(h pkgstate start); show "$o"
+  echo "$o" | grep -q ' pkg=1\.0\.0\.12 ' || die "시작 패키지가 1.0.0.12 가 아니다"
+  echo "$o" | grep -q "앱 파일=$OLDAPP " || die "실행 파일이 1.0.0.12 제품 판이 아니다"
+  echo "$o" | grep -q '재부팅키=true' || die "재부팅 키가 true 가 아니다"
+  o=$(m state); show "$o"
+  echo "$o" | grep -q "적재 ver=2.12 src=$SRC | 파일=$KO src=$SRC | opt=$KO" || die "max9296 이 1.0.0.12 판이 아니다"
+  o=$(r "sha256sum /root/shared_v/edgeconf_pim.json | cut -c1-16; jq -c .VHL_CAM.g2d_copy /root/shared_v/edgeconf_pim.json /opt/pim/config/edgeconf_pim_base.json | tr '\n' ' '"); show "$o"
+  [ "$(echo "$o" | head -1)" = "$ORIGSHA" ] || die "시험 전 설정 해시가 기대($ORIGSHA)와 다르다"
+  show "$(h keep pre1013)"
+  v=$(RT=280 h verify before 2 120); show "$v"
+
+  echo "## 1) 1.0.0.13 설치 ($(date '+%T'))"
+  PT=300 put "$DEB" "$D/pim-mp-1.0.0.13.deb"
+  o=$(r "sha256sum $D/pim-mp-1.0.0.13.deb | cut -c1-64"); [ "$o" = "$DEBSHA" ] || die "보드에 복사된 패키지 해시가 다르다"
+  o=$(RT=400 r "dpkg -i $D/pim-mp-1.0.0.13.deb < /dev/null > $D/dpkg-install-1013.log 2>&1; echo \"dpkg rc=\$?\"; wc -l < $D/dpkg-install-1013.log; tail -n 14 $D/dpkg-install-1013.log")
+  echo "$o" | mask | cut -c1-230 | sed 's/^/  /'
+  echo "$o" | grep -q '^dpkg rc=0' || die "dpkg 가 실패했다"
+  o=$(h pkgstate after-install); show "$o"
+  echo "$o" | grep -q ' pkg=1\.0\.0\.13 ' || die "설치 뒤 버전이 1.0.0.13 이 아니다"
+  echo "$o" | grep -q "앱 파일=$APP " || die "설치 뒤 실행 파일이 1.0.0.13 판(ef7c5bd4)이 아니다"
+  o=$(m state); show "$o"
+  echo "$o" | grep -q "파일=$KO src=$SRC | opt=$KO" || die "설치 뒤 모듈 파일이 바뀌었다"
+  o=$(r "dpkg --audit 2>&1 | wc -l"); echo "  dpkg --audit: ${o}줄"
+  o=$(r "jq -c .VHL_CAM.g2d_copy /opt/pim/config/edgeconf_pim_base.json /root/shared_v/edgeconf_pim.json | tr '\n' ' '; grep -c 'g2d_copy == null' /opt/pim/bin/update_edgeconf.sh"); echo "  g2d_copy 기준·장비·갱신기 줄: $o"
+  echo "$o" | grep -q '^true true 1' || die "설치 뒤 기준 또는 장비 설정에 g2d_copy true 가 없다"
+  o=$(h diff pre1013); show "$o"
+  echo "$o" | grep -q '값이 다른 경로 1개' && echo "$o" | grep -q 'DIFF VHL_CAM.g2d_copy: (값 생략, 추가)' || echo "주의: 설치가 g2d_copy 추가 말고 다른 경로도 바꿨다(위 목록)"
+  o=$(r "mkdir -p $T/bk13 && cp -p /root/shared_v/edgeconf_pim.json $T/bk13/edgeconf_pim.json.orig && chmod 600 $T/bk13/edgeconf_pim.json.orig && sync && sha256sum $T/bk13/edgeconf_pim.json.orig /root/shared_v/edgeconf_pim.json | cut -c1-16 | tr '\n' ' '"); echo "  설치 뒤 설정 보관(bk13): $o"
+  sleep 30
+  show "$(h pkgstate after-install-30s)"
+
+  echo "## 2) 재부팅 → 1.0.0.13 으로 시험 전 설정 기동·녹화·g2d_copy 확인 ($(date '+%T'))"
+  reboot_wait 600 || die "재부팅 뒤 준비되지 않았다"
+  sleep 75
+  v=$(RT=280 h verify after-boot 2 200); show "$v"
+  o=$(m state); show "$o"
+  echo "$v" | grep -q 'pkg=1\.0\.0\.13 ' || die "재부팅 뒤 버전이 1.0.0.13 이 아니다"
+  echo "$v" | grep -q "실행=$APP 파일=$APP 추적 인자=0" || die "재부팅 뒤 실행 중인 앱이 1.0.0.13 판이 아니다"
+  echo "$v" | grep -q "max9296=2.12 src=$SRC " || die "재부팅 뒤 적재된 모듈이 1.0.0.12 와 같은 판이 아니다"
+  echo "$v" | grep -q 'SEGSET .* 채널=2 코덱=hevc,hevc' || die "재부팅 뒤 녹화가 두 채널 H.265 가 아니다"
+  put "$L/r-g168j.sh" "$T/r-g168j.sh"
+  o=$(RT=60 r "bash $T/r-g168j.sh boot" | grep -a -E '^(J168|J168L|SEGF) '); show "$o"
+  o=$(RT=30 r "echo GCV run=\$(jq -c .VHL_CAM.g2d_copy /run/pim-camera/config/edgeconf_pim.json) file=\$(jq -c .VHL_CAM.g2d_copy /root/shared_v/edgeconf_pim.json)" | grep -a '^GCV'); show "$o"
+  echo "RESULT a ok=y boot=$(bootid)"
+  echo "ALLDONE $(date '+%F %T')"
+}
+
+phase_m() {
+  local n c w hh f x k a tr p0 p1 raw v okt kq wn ok want o U0 nf=0
+  echo "### #287 2단계 1.0.0.13 서비스 모드 측정 시작 PSET=$PSET $(date '+%F %T') KST · 보드 .${B_HOST##*.}"
+  tools
+  o=$(h pkgstate m-start); show "$o"
+  echo "$o" | grep -q ' pkg=1\.0\.0\.13 ' || die "패키지가 1.0.0.13 이 아니다"
+  echo "$o" | grep -q "앱 파일=$APP " || die "실행 파일이 제품 판이 아니다(앞 실행이 래퍼를 남겼을 수 있다)"
+  o=$(r "sha256sum $T/bk13/edgeconf_pim.json.orig /root/shared_v/edgeconf_pim.json | cut -c1-16 | tr '\\n' ' '; echo; jq -c .VHL_CAM.g2d_copy $T/bk13/edgeconf_pim.json.orig"); show "$o"
+  CFG13=$(echo "$o" | head -1 | cut -d' ' -f1)
+  [ -n "$CFG13" ] && [ "$(echo "$o" | head -1)" = "$CFG13 $CFG13 " ] || die "설치 뒤 설정 보관본(bk13)과 지금 설정의 해시가 다르다"
+  [ "$(echo "$o" | sed -n 2p)" = true ] || die "설정 보관본(bk13)에 g2d_copy true 가 없다"
+  o=$(m state); show "$o"
+  case "$PSET" in
+    idle|prod|prods|prode|rp|pm6|p12|g168|p13|p13m6|p13ae) echo "$o" | grep -q "적재 ver=2.12 src=$SRC | 파일=$KO src=$SRC | opt=$KO" || die "max9296 이 최종판이 아니다" ;;
+    f2|f2hi|f2s|f2e) echo "$o" | grep -q "| 파일=$KOT src=" || die "max9296 파일이 시험 판($KOT)이 아니다(run-f2p.sh install 을 먼저)" ;;
+    xq|xe|ye|rz) echo "$o" | grep -q "| 파일=$KOX src=" || die "max9296 파일이 실험 판($KOX)이 아니다(run-gridx.sh install 을 먼저)" ;;
+    grid|gridoff|gridhi|grids) echo "$o" | grep -q "| 파일=$KOI src=" || die "max9296 파일이 #120 판($KOI)이 아니다(run-grid.sh install 을 먼저)" ;;
+    *) die "PSET 은 idle 또는 f2 여야 한다[$PSET]" ;;
+  esac
+  o=$(RT=120 h expo pre 1); show "$o"   # 시험 전 설정(자동 노출)에서 노출 읽기 — 도구 확인 겸 밝기 기준
+  o=$(h keep prep1213); show "$o"
+  put "$L/r-cpubrk2.py" "$T/r-cpubrk2.py"; put "$L/r-isi.py" "$T/r-isi.py"; put "$L/r-bench.sh" "$T/r-bench.sh"; put "$L/r-trig.sh" "$T/r-trig.sh"; put "$L/r-g168j.sh" "$T/r-g168j.sh"
+  mkdir -p "$L/p13col"   # 12-08 k 판: CPU 나눔 2판, ISI 가림 / g 판: 작은 일 시간
+  trap restore_m EXIT
+  o=$(h rbkey false); show "$o"; echo "$o" | grep -q '재부팅키=false' || die "재부팅 키를 끄지 못했다"
+  o=$(clk fix); show "$o"; echo "$o" | grep -q 'min=1600000 max=1600000' || die "CPU 클럭을 묶지 못했다"
+  if [ "$PSET" = idle ]; then o=$(idle off); show "$o"; echo "$o" | grep -q 'pdoff=1111' || die "깊은 CPU 유휴를 끄지 못했다"; fi
+  while read -r -u 3 n c w hh f x k a tr im app xo; do   # 점 목록은 fd 3 으로 읽는다(반복문 안의 ssh 가 표준 입력을 먹지 않게)
+    [ -n "$n" ] || continue
+    app=${app:-prod}; case "$app" in prod) XS=$APP ;; gctl) XS=$SCTL ;; ga1) XS=$SA1 ;; g168|g168off) XS=$S168 ;; *) echo "RESULT $n up=n (앱 이름이 틀렸다 $app)"; continue ;; esac
+    echo; echo "#### $n · 4채널 ${w}x${hh} ${f}fps · $c · ${k} kbps · 자동 노출 $a · 추적 ${tr}초 · ISI 가림 $im · 앱 $app $XS ($(date '+%T'))"
+    if [ "$tr" = 0 ]; then
+      o=$(h wrap off); show "$o"; echo "$o" | grep -q "파일=$APP" || { echo "RESULT $n up=n (래퍼 끄기 실패)"; break; }
+    else
+      o=$(h wrap on "$tr" "$app"); show "$o"; echo "$o" | grep -q "^wrap on: 앱=$app " || { echo "RESULT $n up=n (래퍼 실패)"; break; }
+    fi
+    o=$(h cfgm "$c" "$w" "$hh" "$f" "$x" "$k" "$a"); show "$o"
+    echo "$o" | grep -q "^cfgm: \[$w,$hh,$f,\"$c\",\[true,true,true,true\]" || { echo "RESULT $n up=n (설정 실패)"; break; }
+    want=true; [ "$a" = off ] && want=false
+    echo "$o" | grep -q "bps0=\[$k,$k,$k,$k\] ae=\[$want,$want,$want,$want\]" || { echo "RESULT $n up=n (비트레이트·자동 노출 설정 실패)"; break; }
+    RT=120 fd stop | grep -aE 'stop rc=' | cut -c1-160
+    RT=150 fd reset | grep -aE 'ABORT|FAIL|modprobe max9296' | cut -c1-200
+    U0=$(upnow)
+    RT=200 fd start | grep -aE 'start rc=|after start' | cut -c1-160
+    if ! wait_ready 900; then echo "RESULT $n up=n (준비 안 됨)"; show "$(m kmsg "${U0:-0}")"; nf=$((nf + 1)); [ "$nf" -ge 2 ] && { echo "두 점이 잇달아 준비되지 않아 멈춘다"; break; }; continue; fi
+    nf=0
+    sleep 20   # 기동 직후 흔들림을 피한다
+    p0=$(apppid)
+    if [ -n "${xo:-}" ] && [ "$xo" != "-" ]; then   # v 실험: 점마다 파라미터·FSYNC 스레드 우선순위
+      xc=""; for kv in ${xo//,/ }; do case "$kv" in chrt=*) xc="$xc for p in \$(pgrep -x max9296_fsync); do chrt -f -p ${kv#*=} \$p; done;" ;; *) xc="$xc echo ${kv#*=} > /sys/module/max9296/parameters/${kv%%=*};" ;; esac; done
+      o=$(r "$xc echo XO $n spin=\$(cat /sys/module/max9296/parameters/fsync_spin_us) fall=\$(cat /sys/module/max9296/parameters/fsync_fall_spin_us) prio=\$(for p in \$(pgrep -x max9296_fsync); do chrt -p \$p | tr '\n' ' '; done)" | grep -a '^XO'); show "$o"
+      echo "$o" | grep -q "^XO $n " || { echo "RESULT $n up=n (실험 파라미터 실패)"; break; }
+      case "$xo" in *chrt=*) pv=${xo##*chrt=}; pv=${pv%%,*}; echo "$o" | grep -q "priority: $pv" || { echo "RESULT $n up=n (FSYNC 스레드 우선순위를 $pv 로 바꾸지 못했다)"; break; } ;; esac
+    fi
+    clkrec "$n-a"; drvrec "$n-a"
+    for i in 1 2; do RT=120 r "python3 $T/r-cpubrk2.py 60 $n-$i" | grep -a -E '^BRK' | cut -c1-600 | sed 's/^/  /'; done
+    clkrec "$n-b"; dv=$(drvrec "$n-b"); echo "$dv"
+    if [ "$im" = m ]; then
+      RT=60 r "python3 $T/r-isi.py mask" | sed 's/^/  ISIMASK /'
+      for i in 1 2; do RT=120 r "python3 $T/r-cpubrk2.py 60 ${n}M-$i" | grep -a -E '^BRK' | cut -c1-600 | sed 's/^/  /'; done
+      RT=60 r "timeout 20 python3 $T/r-isi.py probe 3" | grep -aE 'IER=|인터럽트 ' | cut -c1-200 | sed 's/^/  ISI /'
+    fi
+    isp "$n"
+    RT=60 r "bash $T/r-trig.sh $n" | grep -a '^TRIG' | cut -c1-200 | sed 's/^/  /'
+    RT=120 h expo "$n" 1 | grep -a '^EXPO' | cut -c1-260 | sed 's/^/  /'
+    prepst
+    kq=$(m kmsg "${U0:-0}"); show "$kq"; wn=$(echo "$kq" | sed -nE 's/^M kmsg since=.* 경고=([0-9]+).*/\1/p')
+    okt=-; v=""
+    if [ "$tr" != 0 ]; then
+      raw=$(BXT=$((tr + 180)) bx run "bash $D/r-1013.sh trace $tr" 2>&1 | tr -d '\r'); echo "$raw" > "$L/p13-$n.raw.log"
+      echo "$raw" | grep -E '^#(AGE|IRQ20)' | sed 's/^/  /'
+      okt=n; loss "$raw" && okt=y
+    fi
+    RT=150 r "bash $T/r-bench.sh $n 3" | grep -a '^BENCH' | sed 's/^/  /'
+    v=$(RT=160 h verify "$n" 4 60); show "$v"
+    jq=$(RT=60 r "bash $T/r-g168j.sh $n" | grep -a -E '^(J168|J168L|SEGF) '); show "$jq"
+    gcv=$(RT=30 r "echo GCV run=\$(jq -c .VHL_CAM.g2d_copy /run/pim-camera/config/edgeconf_pim.json) file=\$(jq -c .VHL_CAM.g2d_copy /root/shared_v/edgeconf_pim.json) filled=\$(journalctl -b -o cat | grep -a -c CONFIG_FILLED)" | grep -a '^GCV'); show "$gcv"
+    case "$n" in *30*) echo "$jq" | sed -nE 's/^SEGF [^ ]+ (ch[0-3]) [0-9]+ (\/mnt\/sd_cam\/.*\.mp4)$/\1 \2/p' | while read -r sc sf; do BXT=120 bx get "$sf" "$L/p13col/$n-$sc.mp4" < /dev/null > /dev/null 2>&1 || echo "  (가져오기 실패 $n $sc)"; done
+      echo "  녹화 조각 가져옴: $(ls "$L/p13col" | grep -c "^$n-ch[0-3]\.mp4$")개" ;; esac
+    o=$(RT=30 r "p=\$(pidof gstApp | cut -d' ' -f1); echo exe=\$(sha256sum /proc/\$p/exe | cut -c1-16) trace=\$(tr '\\0' ' ' < /proc/\$p/cmdline | grep -c sync-trace) gc=\$(tr '\\0' ' ' < /proc/\$p/cmdline | grep -c -- '--g2dcopy 0')"); show "$o"
+    p1=$(apppid); ok=y
+    [ -n "$p0" ] && [ "$p0" = "$p1" ] || ok="n(측정 중 앱 pid 가 바뀜 $p0 → $p1)"
+    echo "$o" | grep -q "exe=$XS " || ok="n(실행 파일이 고른 앱($app)이 아니다)"
+    if [ "$tr" = 0 ]; then echo "$o" | grep -q 'trace=0' || ok="n(추적을 끄지 못했다)"; else echo "$o" | grep -q 'trace=1' || ok="n(추적 인자가 없다)"; fi
+    [ "$(echo "$(prepst)" | grep -c 'state=CONSUMED')" -ge 2 ] || ok="n(준비 상태가 두 포트 CONSUMED 가 아니다)"
+    [ "$okt" = n ] && ok="n(추적 요약 없음)"
+    echo "$gcv" | grep -q 'GCV run=true ' || ok="n(실행 설정의 g2d_copy 가 true 가 아니다)"
+    echo "$jq" | grep -qE ' copy_on=[1-9]' || ok="n(g2d_copy ON 로그가 없다)"
+    case "$app" in prod|g168) echo "$o" | grep -q 'gc=0' || ok="n(키 끔 인자가 붙어 있다)" ;; g168off) echo "$o" | grep -q 'gc=1' || ok="n(--g2dcopy 0 인자가 없다)" ;; esac
+    echo "$jq" | grep -q ' neg=0 ' || ok="n(협상 실패 로그가 있다)"
+    case "$PSET" in
+      idle) echo "$dv" | grep -q ' ver=2.12 ' || ok="n(드라이버가 제품 판이 아니다)"; echo "$dv" | grep -q 'pdoff=1111 ' || ok="n(깊은 유휴가 꺼져 있지 않다)" ;;
+      f2) echo "$dv" | grep -q ' ver=2.12-fhdtest6 fm=2 tn=1 ' || ok="n(정밀 FSYNC 시험 드라이버가 아니다)"; echo "$dv" | grep -q 'pdoff=0000 ' || ok="n(깊은 유휴가 꺼져 있다)" ;;
+      grid) echo "$dv" | grep -q ' ver=2.12 fm=Y tn=Y ' || ok="n(#120 판 기본값이 아니다)"; echo "$dv" | grep -q 'pdoff=0000 ' || ok="n(깊은 유휴가 꺼져 있다)" ;;
+      gridoff) echo "$dv" | grep -q ' ver=2.12 fm=N tn=N ' || ok="n(되돌리기 옵션이 적용되지 않았다)"; echo "$dv" | grep -q 'pdoff=0000 ' || ok="n(깊은 유휴가 꺼져 있다)" ;;
+      prod|prods|prode|rp|pm6) echo "$dv" | grep -q ' ver=2.12 fm= tn= ' || ok="n(드라이버가 제품 판이 아니다)"; echo "$dv" | grep -q 'pdoff=0000 ' || ok="n(깊은 유휴가 꺼져 있다)" ;;
+      rz) echo "$dv" | grep -q ' ver=2.12 fm=Y tn=Y ' || ok="n(#120 판 기본값이 아니다)"; echo "$dv" | grep -q ' spin=300 ' || ok="n(fsync_spin_us 가 300 이 아니다)"; echo "$dv" | grep -q 'pdoff=0000 ' || ok="n(깊은 유휴가 꺼져 있다)" ;;
+      gridhi|grids|xq|xe|ye|p12|g168|p13|p13m6|p13ae) echo "$dv" | grep -q ' ver=2.12 fm=Y tn=Y ' || ok="n(#120 판 기본값이 아니다)"; echo "$dv" | grep -q 'pdoff=0000 ' || ok="n(깊은 유휴가 꺼져 있다)" ;;
+      f2hi|f2s|f2e) echo "$dv" | grep -q ' ver=2.12-fhdtest6 .* tfm=2 ttn=1 ' || ok="n(정밀 FSYNC 시험 드라이버가 아니다)"; echo "$dv" | grep -q 'pdoff=0000 ' || ok="n(깊은 유휴가 꺼져 있다)" ;;
+    esac
+    want=hevc; [ "$c" = h264 ] && want=h264
+    echo "$v" | grep -q "코덱=$want,$want,$want,$want" || ok="n(녹화 코덱이 네 채널 $want 가 아니다)"
+    [ "$(echo "$v" | grep -c "^V $n SEG ch[0-3] .* ${w}x${hh} ")" -ge 4 ] || ok="n(녹화 해상도가 네 채널 ${w}x${hh} 가 아니다)"
+    echo "RESULT $n PSET=$PSET $c ${w}x${hh}@${f} ${k}kbps ae=$a 추적=$tr ISI가림=$im 앱=$app up=y 유효=$ok 경고=${wn:-?} $(echo "$jq" | grep -a "^J168 " | cut -d' ' -f4-12) $(date '+%T')"
+  done 3< <(pts)
+  restore_m; trap - EXIT
+  echo "ALLDONE $(date '+%F %T')"
+}
+
+
+phase_s() {   # 12-13 p13b: 기동 반복(머리말 참고). 환경 NS50 NS30
+  local o fps nb i n cur v j q1 q2 k0 k1 st both rd t0 na ca sta rf cf ck run c0 c1
+  local NS50=${NS50:-16} NS30=${NS30:-12} FT=/root/camtest/fhd60 FC=$R/.omc/research/fhd60-2026-12-09 PRE
+  echo "### #287 패키지 판 1.0.0.13 기동 반복 시작 FHD50 ${NS50}번 · FHD30 ${NS30}번 $(date '+%F %T') KST · 보드 .${B_HOST##*.}"
+  tools
+  o=$(h pkgstate s-start); show "$o"
+  echo "$o" | grep -q ' pkg=1\.0\.0\.13 ' || die "패키지가 1.0.0.13 이 아니다"
+  echo "$o" | grep -q "앱 파일=$APP " || die "실행 파일이 제품 판이 아니다(앞 실행이 래퍼를 남겼을 수 있다)"
+  o=$(m state); show "$o"
+  echo "$o" | grep -q "적재 ver=2.12 src=$SRC | 파일=$KO src=$SRC | opt=$KO" || die "max9296 이 최종판이 아니다"
+  PRE='dt=/proc/device-tree/soc@0/bus@32c00000/camera; echo PRE isi=$(tr "\0" " " < $dt/isi@32e00000/compatible | cut -d" " -f1) hs=$(od -An -tu4 --endian=big $dt/csi@32e40000/port@0/endpoint/csis-hs-settle | tr -d " "),$(od -An -tu4 --endian=big $dt/csi@32e50000/port@1/endpoint/csis-hs-settle | tr -d " ") rate=$(cat /sys/module/max9296/parameters/csi_rate) fw=$(cat /sys/module/max9296/parameters/firmware) isiko=$(ls -d /sys/module/imx8_isi_ext > /dev/null 2>&1 && echo y)'
+  o=$(r "$PRE" | grep -a '^PRE' | tail -1); show "$o"
+  echo "$o" | grep -q "isi=cantops,imx8mp-isi-ext hs=40,40 rate=10 fw=v4l-ap1302-ar0234-450c.fw isiko=y" || die "사양 안 구성(외부 ISI·hs-settle 40·csi_rate 10·펌웨어 450c)이 아니다"
+  r "mkdir -p $FT" > /dev/null; put "$FC/r-catch.sh" "$FT/r-catch.sh"; put "$L/r-g168j.sh" "$T/r-g168j.sh"
+  o=$(r "sha256sum $FT/r-catch.sh | cut -c1-16" | tail -1); [ "$o" = "$(sha256sum "$FC/r-catch.sh" | cut -c1-16)" ] || die "r-catch.sh 보드 사본 해시가 다르다"
+  trap restore_m EXIT
+  o=$(h rbkey false); show "$o"; echo "$o" | grep -q '재부팅키=false' || die "재부팅 키를 끄지 못했다"
+  o=$(h wrap off); show "$o"; echo "$o" | grep -q "파일=$APP" || die "실행 파일이 제품 판이 아니다"
+  for fps in 50 30; do
+    nb=$NS50; [ "$fps" = 30 ] && nb=$NS30
+    [ "$nb" -gt 0 ] || { echo; echo "RESULT s$fps n=0 (건너뜀)"; continue; }
+    echo; echo "### 4채널 FHD$fps 기동 ${nb}번 ($(date '+%T')) — 판정: 포트마다 CSI $((fps * 16 / 10))~399·ISI $((fps * 8 / 10)) 이상·CSI 오류 0"
+    o=$(h cfgm h265 1920 1080 "$fps" 10000 2048 on); show "$o"
+    echo "$o" | grep -q "^cfgm: \[1920,1080,$fps,\"h265\",\[true,true,true,true\]" || die "FHD$fps 설정 실패"
+    echo "$o" | grep -q 'bps0=\[2048,2048,2048,2048\] ae=\[true,true,true,true\]' || die "FHD$fps 비트레이트·자동 노출 설정 실패"
+    na=0; ca=0; sta=0; rf=0; cf=0; ck=0; run=0
+    for i in $(seq 1 "$nb"); do
+      n=s$fps-$i
+      echo; echo "#### 시작 $n ($(date '+%T'))"
+      RT=120 fd stop | grep -aE 'stop rc=' | cut -c1-160
+      cur=$(r "journalctl -n 0 --show-cursor 2>/dev/null | tail -1 | sed 's/^-- cursor: //'" | tail -1)
+      r "rm -f $FT/catch-$n.txt; setsid nohup bash $FT/r-catch.sh $n > /dev/null 2>&1 < /dev/null & echo launched" | tail -1 | sed 's/^/  catch /'
+      RT=150 fd reset | grep -aE 'ABORT|FAIL' | cut -c1-200
+      RT=200 fd start | grep -aE 'start rc=' | cut -c1-160
+      t0=$(date +%s); rd=y; wait_ready 300 || rd=n; echo "  준비 $rd 대기 $(( $(date +%s) - t0 ))s"
+      v=$(RT=30 r "cat $FT/catch-$n.txt" | grep -a '^VERDICT' | tail -1); echo "  $v"
+      echo "  REG $(RT=20 r "for b in 1 2; do echo des\$b 0331=\$(i2ctransfer -f -y -a \$b w2@0x48 0x03 0x31 r1) 0320=\$(i2ctransfer -f -y -a \$b w2@0x48 0x03 0x20 r1); done | tr '\n' ' '" | tail -1)"
+      j=$(RT=40 r "journalctl --after-cursor='$cur' -o cat --no-pager 2>/dev/null | grep -a -c -E 'file chk fail'" | tail -1)
+      if [ "${j:-0}" != 0 ] || ! echo "$v" | grep -q " $n ok "; then
+        RT=60 r "journalctl --after-cursor='$cur' -o short-precise --no-pager 2>/dev/null > $FT/jrn-$n.txt; echo JLINES \$(wc -l < $FT/jrn-$n.txt) file=$FT/jrn-$n.txt; grep -a -iE 'file chk|chk fail|restart|recover|ladder|stall' $FT/jrn-$n.txt | cut -c1-240 | head -24" | grep -a -v '^ *$' | sed 's/^/  JCHK /'
+      fi
+      q1=$(RT=40 r "bash $T/r-fhd.sh quick $n-a 4" | grep -a '^Q ' | cut -c1-300); q2=$(RT=40 r "bash $T/r-fhd.sh quick $n-b 4" | grep -a '^Q ' | cut -c1-300)
+      echo "  지금 $q1"; echo "  지금 $q2"
+      [ "$i" = 1 ] && RT=40 r "bash $T/r-g168j.sh $n" | grep -a -E '^J168 ' | cut -c1-260 | sed 's/^/  /'
+      k0=$(portclean "$q2" 0 "$fps"); k1=$(portclean "$q2" 1 "$fps")
+      c0=$(qv "$q2" csi0); c1=$(qv "$q2" csi1); st=n; { [ "${c0:-0}" -gt 100000 ] || [ "${c1:-0}" -gt 100000 ]; } && st=y
+      both=n; [ "$k0$k1$rd" = yyy ] && both=y
+      na=$((na + 1)); [ "$both" = y ] && ca=$((ca + 1)); [ "$st" = y ] && sta=$((sta + 1)); [ "$rd" = n ] && rf=$((rf + 1))
+      case "$j" in ''|*[!0-9]*) cf=$((cf + 1)) ;; 0) ;; *) cf=$((cf + 1)) ;; esac
+      echo "$v" | grep -q " $n ok " && ck=$((ck + 1))
+      echo "TRY $n ready=$rd catch=$(echo "$v" | awk '{print $3}') clean0=$k0 clean1=$k1 both=$both storm=$st chk_fail=${j:-?} $(date '+%T')"
+      if [ "$both" = y ]; then run=0; else run=$((run + 1)); fi
+      [ "$run" -ge 3 ] && { echo "  두 포트가 세 번 잇달아 깨끗하지 않다 → 이 묶음을 멈춘다"; break; }
+    done
+    echo "RESULT s$fps n=$na both_clean=$ca ready_fail=$rf storm=$sta chk_fail_runs=$cf catch_ok=$ck"
+  done
+  echo "ALLDONE $(date '+%F %T')"
+}
+
+phase_z() {
+  local o v
+  echo "### 마무리 시작 $(date '+%F %T') KST · 보드 .${B_HOST##*.}"
+  tools
+  o=$(h wrap off); show "$o"; echo "$o" | grep -q "파일=$APP" || die "실행 파일이 제품 판이 아니다"
+  o=$(h rbkey true); show "$o"; echo "$o" | grep -q '재부팅키=true' || die "재부팅 키가 켜지지 않았다"
+  o=$(h cfg orig); show "$o"
+  o=$(h diff prep1213); show "$o"
+  echo "$o" | grep -q '값이 다른 경로 0개' || echo "주의: 측정 전 설정과 다른 경로가 있다(위 목록)"
+  CFG13=$(r "sha256sum $T/bk13/edgeconf_pim.json.orig | cut -c1-16" | tail -1)
+  o=$(r "sha256sum /root/shared_v/edgeconf_pim.json | cut -c1-16" | tail -1); echo "  설정 파일 바이트 해시: $o (기대 bk13 $CFG13)"
+  RT=120 fd stop | grep -aE 'stop rc=' | cut -c1-160
+  RT=200 fd start | grep -aE 'start rc=|after start' | cut -c1-160
+  wait_ready 900 || die "시험 전 설정으로 준비되지 않았다"
+  sleep 75   # 정지에 잘린 녹화 묶음 말고 재시작 뒤 첫 묶음이 닫힌 다음 검사한다(12-08 i·h 의 z 오판)
+  v=$(RT=280 h verify final 2 200); show "$v"
+  o2=$(m state); show "$o2"
+  if [ -n "$CFG13" ] && [ "$o" = "$CFG13" ] && echo "$v" | grep -q 'pkg=1\.0\.0\.13 ' && echo "$v" | grep -q 'SEGSET .* 채널=2 코덱=hevc,hevc' && echo "$v" | grep -q "실행=$APP 파일=$APP 추적 인자=0" && echo "$v" | grep -q '재부팅키=true' && echo "$v" | grep -q "max9296=2.12 src=$SRC "; then
+    put "$L/r-cpubrk2.py" "$T/r-cpubrk2.py"; put "$L/r-bench.sh" "$T/r-bench.sh"; o=$(clk fix); show "$o"; sleep 30
+    clkrec orig-a
+    for i in 1 2; do RT=120 r "python3 $T/r-cpubrk2.py 60 orig-$i" | grep -a -E '^BRK' | cut -c1-600 | sed 's/^/  /'; done   # 원래 설정(2채널 FHD15, 추적 끔)
+    clkrec orig-b
+    RT=150 r "bash $T/r-bench.sh orig 3" | grep -a '^BENCH' | sed 's/^/  /'
+    o=$(clk free); show "$o"
+    echo "RESULT z ok=y boot=$(bootid)"
+  else
+    echo "RESULT z ok=n (위 상태 참고)"
+  fi
+  echo "ALLDONE $(date '+%F %T')"
+}
+
+case "${1:-}" in
+  a) phase_a ;;
+  m) phase_m ;;
+  s) phase_s ;;
+  z) phase_z ;;
+  *) echo "사용: $0 a | m | s | z"; exit 2 ;;
+esac

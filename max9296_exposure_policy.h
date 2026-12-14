@@ -8,17 +8,30 @@
 #define MAX9296_EXPOSURE_UPDATE_CH1 MAX9296_EXPOSURE_OVERRIDE_CH1
 #define MAX9296_EXPOSURE_UPDATE_SHARED (1U << 2)
 
+/* Above a mode's exposure_safe_max_fps the replayed seed is capped at this
+ * share of the frame period (max9296 #124).  The board kept every frame with
+ * exposure at 84% of the period, so 80% leaves a margin below a measured pass. */
+#define MAX9296_EXPOSURE_SEED_CAP_PERCENT 80U
+
 enum max9296_exposure_seed_route {
-  MAX9296_EXPOSURE_SEED_SKIP = 0,
-  MAX9296_EXPOSURE_SEED_PAIR,
+  MAX9296_EXPOSURE_SEED_PAIR = 1,
   MAX9296_EXPOSURE_SEED_CHANNEL,
 };
 
 struct max9296_exposure_replay_decision {
   enum max9296_exposure_seed_route route;
   unsigned int value;
+  unsigned int requested;
+  unsigned int clamped;
   unsigned int has_runtime_override;
 };
+
+/* MAX9296_EXPOSURE_SEED_CAP_PERCENT of the frame period in microseconds,
+ * rounded to nearest: 6667 at 120 fps, 13333 at 60, 16000 at 50. */
+static inline unsigned int max9296_exposure_seed_cap_us(unsigned int fps) {
+  return fps ? (MAX9296_EXPOSURE_SEED_CAP_PERCENT * 10000U + fps / 2U) / fps
+             : 0U;
+}
 
 struct max9296_exposure_control_state {
   unsigned int shared;
@@ -63,11 +76,17 @@ max9296_exposure_control_update(
 /* Decide only the cached replay operation. Shared EXP_TIME establishes the
  * normal pair baseline. An explicit EXPOSURE_CHx write changes the contract
  * for the current userspace prepare generation: replay restores each channel
- * exactly, even when that can make a dual-wide pair unusable. */
+ * exactly, even when that can make a dual-wide pair unusable.
+ *
+ * The seed is always written, auto or manual exposure alike: on the board the
+ * ISP applied the seeded exposure under the product's AE mode too, so skipping
+ * it above safe_max_fps left the firmware default in place (max9296 #124).  Above
+ * that rate the shared baseline is capped at MAX9296_EXPOSURE_SEED_CAP_PERCENT
+ * of the frame period; an explicit EXPOSURE_CHx value is restored as written. */
 static inline struct max9296_exposure_replay_decision
 max9296_exposure_replay_decision(
     unsigned int dual, unsigned int local_channel,
-    unsigned int override_mask, unsigned int pair_ae_on, unsigned int fps,
+    unsigned int override_mask, unsigned int fps,
     unsigned int safe_max_fps, unsigned int shared_value,
     unsigned int ch0_value, unsigned int ch1_value) {
   struct max9296_exposure_replay_decision decision;
@@ -78,39 +97,52 @@ max9296_exposure_replay_decision(
       dual ? override_mask != 0U : (override_mask & channel_override) != 0U;
 
   decision.has_runtime_override = has_runtime_override;
-  decision.value = has_runtime_override
-                       ? (local_channel ? ch1_value : ch0_value)
-                       : shared_value;
+  decision.requested = has_runtime_override
+                           ? (local_channel ? ch1_value : ch0_value)
+                           : shared_value;
+  decision.value = decision.requested;
+  decision.clamped = 0U;
 
-  if (!has_runtime_override && pair_ae_on && fps > safe_max_fps)
-    decision.route = MAX9296_EXPOSURE_SEED_SKIP;
-  else if (dual && !has_runtime_override)
-    decision.route = MAX9296_EXPOSURE_SEED_PAIR;
-  else
-    decision.route = MAX9296_EXPOSURE_SEED_CHANNEL;
+  if (!has_runtime_override && fps > safe_max_fps) {
+    unsigned int cap = max9296_exposure_seed_cap_us(fps);
+
+    if (decision.requested > cap) {
+      decision.value = cap;
+      decision.clamped = 1U;
+    }
+  }
+
+  decision.route = dual && !has_runtime_override
+                       ? MAX9296_EXPOSURE_SEED_PAIR
+                       : MAX9296_EXPOSURE_SEED_CHANNEL;
 
   return decision;
 }
 
 /*
- * The fps footprint of the route above.  The rate decides whether a cached
- * replay writes the EXP_TIME seed (0x500c) and the AE_CTRL MANUAL pre-write
- * (0x5002) at all, so a hardware identity that lets warm reuse skip that replay
- * has to compare this.
+ * The fps footprint of the decision above: whether a cached replay caps the
+ * EXP_TIME seed (0x500c) at this rate -- 1 above safe_max_fps, 0 at or below
+ * it.  A hardware identity compares this class, not the capped value.  Every
+ * STREAMON replays the cache (max9296_s_stream() calls
+ * max9296_apply_cached_controls() whether or not prepare reused the epoch), and
+ * that replay rewrites 0x500c at the current rate, so a warm reuse cannot leave
+ * an earlier rate's seed streaming.  The class keeps the identity at the
+ * granularity it had before max9296 #124, when crossing the ceiling decided
+ * whether the replay wrote the seed at all; widening warm reuse across the
+ * ceiling is a separate decision.  The route itself no longer depends on fps.
  *
  * It asks the real decision rather than restating its condition.  fps is the
- * only axis varied; the others are pinned to the one combination under which
- * the route depends on fps at all (no runtime override, pair AE on), which is
- * also the combination warm reuse would replay under.  Changing the condition
- * above therefore changes this value in the same edit -- restating a writer's
- * predicate instead of reusing it is exactly what made the preview-ceiling
- * comparison wrong for dual modes.
+ * only axis varied; the others are pinned to an unbounded shared baseline with
+ * no runtime override, which is the combination warm reuse would replay under.
+ * Changing the condition above therefore changes this value in the same edit --
+ * restating a writer's predicate instead of reusing it is exactly what made the
+ * preview-ceiling comparison wrong for dual modes.
  */
-static inline enum max9296_exposure_seed_route max9296_exposure_fps_seed_route(
+static inline unsigned int max9296_exposure_fps_seed_capped(
     unsigned int dual, unsigned int fps, unsigned int safe_max_fps) {
-  return max9296_exposure_replay_decision(dual, 0U, 0U, 1U, fps, safe_max_fps,
-                                          0U, 0U, 0U)
-      .route;
+  return max9296_exposure_replay_decision(dual, 0U, 0U, fps, safe_max_fps,
+                                          ~0U, 0U, 0U)
+      .clamped;
 }
 
 static inline unsigned int max9296_exposure_channel_is_active(

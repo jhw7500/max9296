@@ -82,8 +82,9 @@ before `prepare`; the prepare fingerprint includes enable state. A streaming
 enable transition fails with `EBUSY`.
 
 Above the 30 FPS exposure-safety limit — any rate from 31 to 120 FPS, for
-example 640x360 at 31-120 FPS or 1280x720 at 31-60 FPS — AE-auto preparation skips the `0x500c` exposure seed but preserves
-the remaining AE/gain/AWB controls. A pending manual exposure is **applied after
+example 640x360 at 31-120 FPS or 1280x720 at 31-60 FPS — preparation still writes the `0x500c` exposure seed, AE auto or
+manual alike, but caps the shared baseline at 80% of the frame period and logs `exposure seed capped` when it does
+(max9296 #124); an explicit `exp_time_chX` override is restored uncapped. A pending manual exposure is **applied after
 an operator-visible warning**, not rejected: the write proceeds and the log
 records the channel, mode, FPS, requested exposure, frame period, `over_period`
 and `action=write`. Only a zero FPS, an FPS above 120 (`MAX9296_FPS_HARD_MAX`, the AR0234 rating) or
@@ -157,10 +158,12 @@ the requested tuple including `fps`, and the initialized hardware fingerprint
 equals the runtime one.
 
 That second term compares what `fps` actually programs -- the preview ceiling
-and the cached-exposure seed route -- rather than the raw rate, so `match=1`
-does not by itself prove the hardware was initialized at the exact `fps` printed
-on the same line. It proves no register the driver derives from the rate
-differs. Two rates that program the same registers are the same hardware, which
+and whether the cached-exposure seed is capped -- rather than the raw rate, so
+`match=1` does not by itself prove the hardware was initialized at the exact
+`fps` printed on the same line. It proves no register the driver derives from
+the rate differs, except the capped `0x500c` seed value above 30 FPS: every
+STREAMON replays the exposure cache and rewrites that value at the current rate
+(max9296 #124). Two rates that program the same registers are the same hardware, which
 is what lets a cadence change reuse an initialized epoch; a rate change that
 moves either derivation reports `match=0` until the hardware is reprogrammed.
 
