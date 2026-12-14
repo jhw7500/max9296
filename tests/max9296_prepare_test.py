@@ -670,7 +670,7 @@ def check_model(failures: list[str]) -> None:
         "1 12 2560 720 60 3",
         # Above the mode's max_fps is no longer a parse failure (#122): the
         # driver warns and proceeds up to MAX9296_FPS_HARD_MAX.
-        "1 13 2560 720 61 3",
+        "1 13 2560 720 101 3",
         "1 14 3840 1080 31 3",
         "1 15 1920 1080 120 2",
         "1 18446744073709551615 2560 720 30 3",

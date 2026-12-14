@@ -40,11 +40,11 @@ at least 1 and must not exceed the selected tuple's ordinary limit:
 
 | width x height | enable | table | ordinary max FPS | exposure-write max FPS |
 | --- | --- | --- | ---: | ---: |
-| 2560x720 | 3 | dual-wide (1280x720 per channel) | 60 | 30 |
+| 2560x720 | 3 | dual-wide (1280x720 per channel) | 100 | 30 |
 | 3840x1080 | 3 | dual-wide (1920x1080 per channel) | 30 | 30 |
 | 1280x360 | 3 | dual-wide (640x360 per channel) | 120 | 30 |
-| 1280x720 | 1 | single left | 60 | 30 |
-| 1280x720 | 2 | single right | 60 | 30 |
+| 1280x720 | 1 | single left | 100 | 30 |
+| 1280x720 | 2 | single right | 100 | 30 |
 | 1920x1080 | 1 | single left | 30 | 30 |
 | 1920x1080 | 2 | single right | 30 | 30 |
 | 640x360 | 1 | single left | 120 | 30 |
@@ -57,9 +57,11 @@ and out-of-range FPS are rejected.
 `ordinary max FPS` is the rate the driver accepts, not a rate it delivers.
 Commit `eb3c54a` raised the 720p value to 60 in 2.12, citing a measurement this
 repository records: `docs/fps-limit-analysis.md` logs 54.0-55.5 FPS for a 60 FPS
-request on a single 1280x720 channel. That same file states the delivered rate
-under the raised ceiling was not measured, and draws the same distinction for
-360p, whose 120 ceiling has a recorded 113-115. This ABI cannot close that gap:
+request on a single 1280x720 channel. max9296 #133 raised it to 100 after a
+four-channel sweep on 2026-12-14 (`artifacts/board-20261214-issue133/`): a
+100 FPS request delivered 98.7 FPS with 1.27% of frames skipped, and 110 and
+120 FPS requests delivered less than half the request. The same distinction
+holds for 360p, whose 120 ceiling has a recorded 113-115. This ABI cannot close that gap:
 the `fps` in the status line below is the requested value, and
 `V4L2_CID_PIXEL_RATE` is derived from that same value, so neither can disagree
 with what was asked for. Delivered rate is measured out of band --
@@ -82,7 +84,7 @@ before `prepare`; the prepare fingerprint includes enable state. A streaming
 enable transition fails with `EBUSY`.
 
 Above the 30 FPS exposure-safety limit — any rate from 31 to 120 FPS, for
-example 640x360 at 31-120 FPS or 1280x720 at 31-60 FPS — preparation still writes the `0x500c` exposure seed, AE auto or
+example 640x360 at 31-120 FPS or 1280x720 at 31-100 FPS — preparation still writes the `0x500c` exposure seed, AE auto or
 manual alike, but caps the shared baseline at 80% of the frame period and logs `exposure seed capped` when it does
 (max9296 #124); an explicit `exp_time_chX` override is restored uncapped. A pending manual exposure is **applied after
 an operator-visible warning**, not rejected: the write proceeds and the log

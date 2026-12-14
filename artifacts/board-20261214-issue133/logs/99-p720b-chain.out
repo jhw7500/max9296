@@ -1,0 +1,10 @@
+CHAIN p720b 시작 2026-12-14 12:30:51
+== 2026-12-14 12:30:51 시작: 4채널 720p 상한 후속: #124 시험 모듈 설치(.4 modprobe 자리) (점유 15분, 로그 99-p720b-i.log)
+== 2026-12-14 12:30:58 끝: rc=0 · RESULT i ok=y ALLDONE 2026-12-14 12:30:58 
+== 2026-12-14 12:30:58 시작: 4채널 720p 상한 후속: 90 자동 노출, 110·120 수동 노출 2000us(#124 시험 모듈, 제품 앱, 래퍼·재부팅 키 되돌림) (점유 45분, 로그 99-p720b-m.log)
+== 2026-12-14 12:54:08 끝: rc=0 · RESULT PH90 PSET=p720b h265 1280x720@90 2048kbps ae=on 추적=240 ISI가림=- 앱=prod up=y 유효=y 경고=12 x500c=[ch0=8889 ch1=8889 ch2=8889 ch3=8889] capped=4 outside=8 log_level=5 copy_on=1 ignored=0 cap_copy=0 check_ok=4 check_failed=0 skipped=0 neg=0 arg= 12:37:37 RESULT PH110M PSET=p720b h265 1280x720@110 2048kbps ae=off 추적=240 ISI가림=- 앱=prod up=y 유효=n(추적 요약 없음) 경고=28 x500c=[ch0=2000 ch1=2000 ch2=2000 ch3=2000] capped=0 outside=18 log_level=5 copy_on=2 ignored=0 cap_copy=0 check_ok=4 check_failed=0 skipped=0 neg=0 arg=g2dCopy:1 12:46:59 RESULT PH120M PSET=p720b h265 1280x720@120 2048kbps ae=off 추적=240 ISI가림=- 앱=prod up=y 유효=y 경고=20 x500c=[ch0=2000 ch1=2000 ch2=2000 ch3=2000] capped=0 outside=12 log_level=5 copy_on=2 ignored=0 cap_copy=0 check_ok=4 check_failed=0 skipped=0 neg=0 arg= 12:54:04 ALLDONE 2026-12-14 12:54:08 
+== 2026-12-14 12:54:08 시작: 4채널 720p 상한 후속: 제품 모듈 복원과 적재 확인 (점유 25분, 로그 99-p720b-u.log)
+== 2026-12-14 13:00:57 끝: rc=0 · RESULT u ok=y ALLDONE 2026-12-14 13:00:57 
+== 2026-12-14 13:00:57 시작: 4채널 720p 상한 후속: 설치된 설정 복귀 (점유 30분, 로그 99-p720b-z.log)
+== 2026-12-14 13:07:05 끝: rc=0 · RESULT z ok=y boot=bacaa517 ALLDONE 2026-12-14 13:07:05 
+ALLDONE-CHAIN 2026-12-14 13:07:05

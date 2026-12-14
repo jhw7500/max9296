@@ -1,0 +1,24 @@
+#!/bin/bash
+# 12-14 p720b: 4채널 720p 상한 후속(.4). 사용자 "순서대로". run-p720-chain.sh 복사.
+#   i : 시험 모듈(a7dae02 빌드 acf487c3…)을 modprobe 자리에 놓는다
+#   m : PSET=p720b 점 3개(720p 90 자동 노출 → 110·120 수동 노출 2000us), 추적 240초, 제품 앱, #124 시험 모듈
+#   u : 패키지 보관본으로 되돌리고 제품 모듈 적재 확인 — m 이 어떻게 끝나든 돈다
+#   z : 설치된 설정(bk13)으로 복귀·확인
+# 단계마다 따로 점유한다. 로그: 99-p720b-{i,m,u,z}.log
+set -u
+L=<pim-package>/.omc/research/fhd-4ch-limit-2026-12-02
+JH="$HOME/.local/bin/jhw-control-host"; SES=<session>; HOSTV=<board>
+for f in i m u z; do [ -e "$L/99-p720b-$f.log" ] && { echo "CHAIN 중단: 99-p720b-$f.log 가 이미 있다"; exit 5; }; done
+h=$("$JH" board status pim 2>&1 | grep -o '"holders":\[[^]]*\]' | cut -c1-14); [ "$h" = '"holders":[]' ] || { echo "CHAIN 중단: 보드 점유가 비어 있지 않다[$h]"; exit 4; }
+lease() {   # lease <분> <목적> <로그> <명령...>
+  local m=$1 p=$2 log=$3; shift 3
+  echo "== $(date '+%F %T') 시작: $p (점유 ${m}분, 로그 ${log##*/})"
+  "$JH" board with pim --mode exclusive --for "${m}m" --session "$SES" --purpose "$p" -- env B_HOST=$HOSTV "$@" > "$log" 2>&1 < /dev/null
+  echo "== $(date '+%F %T') 끝: rc=$? · $(grep -a -E '^ALLDONE|^RESULT|^ABORT' "$log" | tail -n 9 | tr '\n' ' ')"
+}
+echo "CHAIN p720b 시작 $(date '+%F %T')"
+lease 15 "4채널 720p 상한 후속: #124 시험 모듈 설치(.4 modprobe 자리)" "$L/99-p720b-i.log" bash "$L/run-p720b.sh" i
+lease 45 "4채널 720p 상한 후속: 90 자동 노출, 110·120 수동 노출 2000us(#124 시험 모듈, 제품 앱, 래퍼·재부팅 키 되돌림)" "$L/99-p720b-m.log" env PSET=p720b bash "$L/run-p720b.sh" m
+lease 25 "4채널 720p 상한 후속: 제품 모듈 복원과 적재 확인" "$L/99-p720b-u.log" bash "$L/run-p720b.sh" u
+lease 30 "4채널 720p 상한 후속: 설치된 설정 복귀" "$L/99-p720b-z.log" bash "$L/run-p720b.sh" z
+echo "ALLDONE-CHAIN $(date '+%F %T')"

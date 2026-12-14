@@ -1,0 +1,12 @@
+CHAIN p133 시작 2026-12-14 18:44:50
+== 2026-12-14 18:44:50 시작: max9296#133 확인: #133 시험 모듈 설치(.4 modprobe 자리) (점유 15분, 로그 99-p133-i.log)
+== 2026-12-14 18:44:57 끝: rc=0 · RESULT i ok=y ALLDONE 2026-12-14 18:44:57 
+== 2026-12-14 18:44:57 시작: max9296#133 확인: 720p100 자동 노출 30분(#133 시험 모듈, 제품 앱, 래퍼·재부팅 키 되돌림) (점유 60분, 로그 99-p133-m.log)
+== 2026-12-14 19:17:49 끝: rc=0 · RESULT PH100L PSET=p133 h265 1280x720@100 2048kbps ae=on 추적=1800 ISI가림=- 앱=prod up=y 유효=n(g2d_copy ON 로그가 없다) 경고=0 x500c=[ch0=8000 ch1=8000 ch2=8000 ch3=8000] capped=4 outside=8 log_level=5 copy_on=0 ignored=0 cap_copy=0 check_ok=0 check_failed=0 skipped=0 neg=0 arg= 19:17:43 ALLDONE 2026-12-14 19:17:49 
+== 2026-12-14 19:17:49 시작: max9296#133 확인: 720p100 기동 반복 10번(#133 시험 모듈, 재부팅 키 끔·되돌림) (점유 90분, 로그 99-p133-b.log)
+== 2026-12-14 19:53:30 끝: rc=0 · RESULT b100 n=10 both_clean=9 ready_fail=1 storm=0 chk_fail_runs=6 catch_ok=3 overmax_runs=0 overmax_unread=0 ALLDONE 2026-12-14 19:53:25 
+== 2026-12-14 19:53:30 시작: max9296#133 확인: 제품 모듈 복원과 적재 확인 (점유 25분, 로그 99-p133-u.log)
+== 2026-12-14 19:56:07 끝: rc=0 · RESULT u ok=y ALLDONE 2026-12-14 19:56:06 
+== 2026-12-14 19:56:07 시작: max9296#133 확인: 설치된 설정 복귀 (점유 30분, 로그 99-p133-z.log)
+== 2026-12-14 20:03:08 끝: rc=0 · RESULT z ok=y boot=bacaa517 ALLDONE 2026-12-14 20:03:08 
+ALLDONE-CHAIN 2026-12-14 20:03:08

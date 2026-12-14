@@ -1,0 +1,470 @@
+{"command":"board with","coordinates":{"holder":{"board_id":"pim","holder_id":"<holder>","session":"<session>","mode":"exclusive","purpose":"4채널 720p fps 상한 측정: 60·80·100·110·120(#124 시험 모듈, 제품 앱, 래퍼·재부팅 키 되돌림)","acquired_at":"2026-12-14T01:08:58.610Z","granted_until":"2026-12-14T02:08:58.610Z","liveness_tracked":true},"shortened":false,"evicted_expired":[],"cross_session":false}}
+### #287 2단계 1.0.0.13 서비스 모드 측정 시작 PSET=p720 2026-12-14 10:08:58 KST · 보드 .4
+  보드 도구 해시: cc91445ea628f9cb 3a94a295b9bd478a 0a22b0fc22845f79 ce9be960aaed53c1 1c36e85834535f42 39e211bf58dc2eba 0e448c477d6ec24c 
+  ISP 도구: /root/camtest/fwtest/r-fwx.sh
+  #124 도구 해시: 0b3accdce3860195 (호스트 0b3accdce3860195)
+  P m-start 01:09:02 pkg=1.0.0.13 dpkg상태=ii audit=0줄 cam-operate=active ord=active vsd=active 앱 pid=[3919285] 앱 파일=ef7c5bd4cbed05d2 update_edgeconf=bbcc8b9a2602 기준 설정=2dd591262a3a 재부팅키=true boot=a35e06a3
+  d97a702252a9517e d97a702252a9517e 
+  true
+  M state 적재 ver=2.12 src=BBAD9A7B96B91881E80785C | 파일=acf487c3c32b63ec src=A533DCF9DA5C6F81E61F1D6 | opt=560dd38299a58ace | 보관=ed0f2e54bb6b55ec | 부팅 뒤 경고 누적=0
+  M state 적재 ver=2.12 src=BBAD9A7B96B91881E80785C | 파일=acf487c3c32b63ec src=A533DCF9DA5C6F81E61F1D6 | opt=560dd38299a58ace
+  EXPO pre s1 ch0 bus=2 ap=0x3c ae_ctrl=0x0299 행=281 라인=17.733us 노출=4983us 상한=33333us 0x500c=5000 ISP노출=4983 이득=6.69x
+  EXPO pre s1 ch1 bus=2 ap=0x3c ae_ctrl=0x0299 행=281 라인=17.733us 노출=4983us 상한=33333us 0x500c=5000 ISP노출=4983 이득=6.69x
+  EXPO pre s1 ch2 bus=1 ap=0x3c ae_ctrl=0x0299 행=1127 라인=17.733us 노출=19985us 상한=33333us 0x500c=20000 ISP노출=19985 이득=1.68x
+  EXPO pre s1 ch3 bus=1 ap=0x3c ae_ctrl=0x0299 행=1127 라인=17.733us 노출=19985us 상한=33333us 0x500c=20000 ISP노출=19985 이득=1.68x
+  keep prep1213: [1920,1080,15,"h265",[false,true,false,true],[[0,0],[0,0],[0,0],[0,0]],[2048,1024],5000,true] 내용=d9b7f38b7287ebd3
+  rbkey: 재부팅키=false
+  CLK fix cpus=0 1 2 3 gov=ondemand min=1600000 max=1600000 cur=1600000
+
+#### PH60 · 4채널 1280x720 60fps · h265 · 2048 kbps · 자동 노출 on · 추적 240초 · ISI 가림 - · 앱 prod ef7c5bd4cbed05d2 (10:09:12)
+  wrap on: 앱=prod exec /root/camtest/rel1009/gsprod1013/gstApp "$@" --v4l2-sync-trace-sec 240 --channel-sync-trace-sec 240
+  cfgm: [1280,720,60,"h265",[true,true,true,true],[[0,0],[0,0],[0,0],[0,0]],[2048,1024],10000,true] 노출2=10000 bps0=[2048,2048,2048,2048] ae=[true,true,true,true] 내용=82f954ebadfe2f8a
+[01:09:23] stop rc=0 took=5s active=inactive apps=[]
+  rc=0 : modprobe max9296
+  start rc=0
+[01:10:50] after start active=active
+  준비됨: 앱 pid 109545 경과=61초 CSI(초당)=32e40000.csi=120 32e50000.csi=120  (38초 기다림, 마지막 대기 이유: 앱 경과 50초)
+  M state 적재 ver=2.12 src=A533DCF9DA5C6F81E61F1D6 | 파일=acf487c3c32b63ec src=A533DCF9DA5C6F81E61F1D6 | opt=560dd38299a58ace
+  CLKREC PH60-a tis=1200000 3341826 1600000 1877156 1800000 587818 temp=58000 cool=0 dram=1000000000
+  DRVREC PH60-a up=58070.75 ver=2.12 fm=Y tn=Y cnt=4201 late=0 spin=300 hist=4156,31,7,4,3,1,0,0 fs= fhist= tfm= ttn= tcnt= pdoff=0000 pdtime_us=77327536037
+  BRK PH60-1 창 60.1초 | 보드 바쁨 20.9% (user 9.7 · nice 0.0 · system 9.7 · irq 1.0 · softirq 0.4) | 입출력 대기 1.0
+  BRK PH60-1 상주 프로세스(자기+자식): gstApp 9.50(+0.00) · chk_cam_operate 0.61(+3.77) · wifilog.sh 0.11(+1.20) · BG_Check_for_pi 0.08(+0.97) · vcm 0.84(+0.03) · wifi_checker.sh 0.08(+0.77) · chk_disk_io.sh 0.01(+0.57) · ord 0.05(+0.19) · cron 0.00(+0.23) · automnt_sd_for_ 0.03(+0.19) · automnt_sd 0.05(+0.14) · systemd-udevd 0.02(+0.09)
+  BRK PH60-1 커널 스레드 합 0.93% · 상위: max9296_fsync(1개) 0.44 · galcore_deamon(2개) 0.25 · kworker(28개) 0.12 · rcu_preempt(1개) 0.04 · kswapd0(1개) 0.03 · max9296_enable_(2개) 0.03 · ksoftirqd(4개) 0.02 · khugepaged(1개) 0.00
+  BRK PH60-1 나눔: 프로세스 자기 12.7 (그중 커널 스레드 0.9) + 자식 누적 8.3 + 창 안 새 프로세스 0.0(12개) + irq 1.0 + softirq 0.4 = 22.5, 바쁨과 차이 -1.6
+  BRK PH60-1 서비스(cgroup): cam-operate 15.64 · cis 2.33 · rc-local 0.72 · ord-operate 0.24 · cron 0.22 · sd-mount 0.21 · systemd-udevd 0.10 · redis-server 0.09 · vsd-operate 0.08 · containerd 0.03
+  BRK PH60-1 인터럽트/초: 11 arch_timer 2987 · IPI0 interrupts 2488 · IPI1 interrupts 367 · 81 galcore:2d 360 · 79 hx280enc 240 · 60 32e40000.csi 120 · 61 32e50000.csi 120 · IPI5 interrupts 97
+  BRK PH60-1 softirq/초: TIMER 112 · NET_TX 0 · NET_RX 0 · BLOCK 8 · TASKLET 18 · SCHED 530 · RCU 623
+  BRKSUM PH60-1 busy=20.86 user=9.71 sys=9.68 irq=1.02 sirq=0.45 app=9.50 mon=5.27 vcm=0.87 cis=2.33 meas=0.03 othsvc=1.76 kthr=0.93 rest=-1.29 isi_irq=120
+  BRK PH60-2 창 60.1초 | 보드 바쁨 21.0% (user 9.6 · nice 0.0 · system 9.9 · irq 1.0 · softirq 0.4) | 입출력 대기 1.4
+  BRK PH60-2 상주 프로세스(자기+자식): gstApp 9.35(+0.00) · chk_cam_operate 0.60(+3.73) · wifilog.sh 0.12(+1.21) · BG_Check_for_pi 0.09(+1.05) · vcm 0.83(+0.02) · wifi_checker.sh 0.08(+0.76) · chk_disk_io.sh 0.02(+0.57) · ord 0.05(+0.24) · cron 0.00(+0.23) · automnt_sd_for_ 0.03(+0.18) · automnt_sd 0.05(+0.14) · redis-server 0.09(+0.00)
+  BRK PH60-2 커널 스레드 합 0.99% · 상위: max9296_fsync(1개) 0.44 · galcore_deamon(2개) 0.27 · kworker(30개) 0.13 · rcu_preempt(1개) 0.04 · kswapd0(1개) 0.03 · max9296_enable_(2개) 0.03 · ksoftirqd(4개) 0.01 · migration(4개) 0.01 · khugepaged(1개) 0.01 · jbd2(2개) 0.01
+  BRK PH60-2 나눔: 프로세스 자기 12.6 (그중 커널 스레드 1.0) + 자식 누적 8.4 + 창 안 새 프로세스 0.0(12개) + irq 1.0 + softirq 0.4 = 22.5, 바쁨과 차이 -1.5
+  BRK PH60-2 서비스(cgroup): cam-operate 15.55 · cis 2.34 · rc-local 0.71 · ord-operate 0.29 · cron 0.23 · sd-mount 0.22 · systemd-udevd 0.09 · redis-server 0.09 · vsd-operate 0.08 · systemd-journald 0.04
+  BRK PH60-2 인터럽트/초: 11 arch_timer 2985 · IPI0 interrupts 2483 · 81 galcore:2d 360 · IPI1 interrupts 352 · 79 hx280enc 240 · 60 32e40000.csi 120 · 61 32e50000.csi 120 · IPI5 interrupts 97
+  BRK PH60-2 softirq/초: TIMER 112 · NET_TX 0 · NET_RX 0 · BLOCK 11 · TASKLET 19 · SCHED 526 · RCU 629
+  BRKSUM PH60-2 busy=20.99 user=9.65 sys=9.88 irq=1.01 sirq=0.44 app=9.35 mon=5.35 vcm=0.85 cis=2.34 meas=0.03 othsvc=1.79 kthr=0.99 rest=-1.17 isi_irq=120
+  CLKREC PH60-b tis=1200000 3341826 1600000 1889358 1800000 587818 temp=59000 cool=0 dram=1000000000
+  DRVREC PH60-b up=58192.73 ver=2.12 fm=Y tn=Y cnt=11520 late=0 spin=300 hist=11410,63,32,11,4,1,0,0 fs= fhist= tfm= ttn= tcnt= pdoff=0000 pdtime_us=77373304773
+  ISP i2c-2 0x11 출력 1280x720 · ISP 출력 60.0 fps · 주기 59.9 fps · MAX_FPS 30.0 · ERROR 0x0000
+  ISP i2c-2 0x12 출력 1280x720 · ISP 출력 60.0 fps · 주기 60.0 fps · MAX_FPS 30.0 · ERROR 0x0000
+  ISP i2c-1 0x11 출력 1280x720 · ISP 출력 60.0 fps · 주기 60.0 fps · MAX_FPS 30.0 · ERROR 0x0000
+  ISP i2c-1 0x12 출력 1280x720 · ISP 출력 60.0 fps · 주기 60.0 fps · MAX_FPS 30.0 · ERROR 0x0000
+  TRIG PH60 ch0 bus=2 ap=0x11 0x6112=0x0000 0x6116=0x0000
+  TRIG PH60 ch1 bus=2 ap=0x12 0x6112=0x0000 0x6116=0x0000
+  TRIG PH60 ch2 bus=1 ap=0x11 0x6112=0x0000 0x6116=0x0000
+  TRIG PH60 ch3 bus=1 ap=0x12 0x6112=0x0000 0x6116=0x0000
+  EXPO PH60 s1 ch0 bus=2 ap=0x11 ae_ctrl=0x0299 행=1242 라인=8.044us 노출=9991us 상한=33333us 0x500c=10000 ISP노출=9991 이득=4.19x
+  EXPO PH60 s1 ch1 bus=2 ap=0x12 ae_ctrl=0x0299 행=1242 라인=8.044us 노출=9991us 상한=33333us 0x500c=10000 ISP노출=9991 이득=3.67x
+  EXPO PH60 s1 ch2 bus=1 ap=0x11 ae_ctrl=0x0299 행=1242 라인=8.044us 노출=9991us 상한=33333us 0x500c=10000 ISP노출=9991 이득=2.58x
+  EXPO PH60 s1 ch3 bus=1 ap=0x12 ae_ctrl=0x0299 행=1242 라인=8.044us 노출=9991us 상한=33333us 0x500c=10000 ISP노출=9991 이득=1.88x
+  준비 bus2: state=CONSUMED generation=456665675881959 epoch=2 mode=dual-wide table=dual width=2560 height=720 fps=60 code=0x2006 enable=3 crop_enable=0 errno=0 worker_errno=0 lease=0 match=1
+  준비 bus1: state=CONSUMED generation=456665675881959 epoch=2 mode=dual-wide table=dual width=2560 height=720 fps=60 code=0x2006 enable=3 crop_enable=0 errno=0 worker_errno=0 lease=0 match=1
+  M kmsg since=57945.70s 경고=0
+  M4 kmsg since=57945.70s capped=0 outside=8 overmax=0
+  #AGE pid=109545 경과=265s 지금 pid=[109545] 실행=ef7c5bd4cbed05d2
+  #IRQ20 인코더 240.2/s 변환(G2D) 360.4/s
+  소스 csi1: 받음 14398 건너뜀 3 (240006666 us)
+  소스 csi0: 받음 14397 건너뜀 4 (240007882 us)
+  → csi1: 건너뜀 비율 0.021% (3 / 14401) · 받은 율 59.99 fps
+  → csi0: 건너뜀 비율 0.028% (4 / 14401) · 받은 율 59.99 fps
+  BENCH PH60#1 fork=0.689 0.374 0.322 mem=0.155 0.001 0.151 comp=0.904 0.880 0.001 cur=1600000
+  BENCH PH60#2 fork=0.749 0.354 0.391 mem=0.150 0.001 0.148 comp=0.882 0.878 0.001 cur=1600000
+  BENCH PH60#3 fork=0.690 0.362 0.343 mem=0.159 0.005 0.152 comp=0.893 0.874 0.008 cur=1600000
+  V PH60 01:15:15 pkg=1.0.0.13 boot=a35e06a3 up=58276s lifecycle=ACTIVE 재부팅키=false cam-operate=active
+  V PH60 앱 pid=109545 경과=292s 실행=ef7c5bd4cbed05d2 파일=7416ba3fe646140b 추적 인자=1
+  V PH60 구성 isi=[cantops,imx8mp-isi-ext cantops,imx8mn-isi-ext ] max9296=2.12 src=A533DCF9DA5C6F81E61F1D6 옵션파일=없음
+  V PH60 설정 파일=[1280,720,60,"h265",[true,true,true,true],[[0,0],[0,0],[0,0],[0,0]],[2048,1024],10000,true] 내용=82f954ebadfe2f8a
+  V PH60 실행 사본=[1280,720,60,"h265",[true,true,true,true],[[0,0],[0,0],[0,0],[0,0]],[2048,1024],10000,true] 내용=1b03f9a54c76a57b
+  V PH60 Q PH60 csi0=119.9 csi1=119.9 enc=240.1 isi0=60.0 isi1=60.0  err0=0 err1=0 des0312=00/00 app_age=301s lifecycle=ACTIVE hs_now= | 
+  V PH60 SEQ 기동=2026-12-14 01:09:46 모드=2560x720@60 계획=camera_hard_reset 첫준비=o 첫검사=통과 순서=o 매개변수csi_rate=10 덮어쓰기줄=0
+  V PH60 상태 파일=[{"b":"gstreamer","id":"ch0","s":"OK","c":"NONE"},{"b":"recording","id":"ch0","s":"OK","c":"NONE"},{"b":"gstreamer","id":"ch1","s":"OK","c":"NONE"},{"b":"recording","id":"ch1","s":"OK","c":"NONE"},{"b":"gstreamer","id":"ch2","s":"OK","c":"NONE"},{"b":"recording","id":"ch2","s":"OK","c":"NONE"},{"b":"gstreamer","id":"ch3","s":"OK","c":"NONE"},{"b":"recording","id":"ch3","s":"OK","c":"NONE"}]
+  V PH60 SEG ch0 codec=hevc profile=Main 1280x720 avg=60/1 frames=3600 dur=60.000000 size=15400586 닫힌 지 26초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V PH60 SEG ch1 codec=hevc profile=Main 1280x720 avg=60/1 frames=3600 dur=60.000000 size=15389375 닫힌 지 25초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V PH60 SEG ch2 codec=hevc profile=Main 1280x720 avg=60/1 frames=3600 dur=60.000000 size=15382486 닫힌 지 25초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V PH60 SEG ch3 codec=hevc profile=Main 1280x720 avg=60/1 frames=3600 dur=60.000000 size=15369926 닫힌 지 25초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V PH60 SEGSET 묶음=20261214_011400 채널=4 코덱=hevc,hevc,hevc,hevc
+  J168 PH60 pid=109545 log_level=5 copy_on=2 ignored=0 cap_copy=0 check_ok=4 check_failed=0 skipped=0 neg=0 arg= 
+  J168L PH60       1 ch0 g2d crop check ok: 64 sample pixels match (x=1280, 1280x720)
+  J168L PH60       1 ch1 g2d crop check ok: 64 sample pixels match (x=0, 1280x720)
+  J168L PH60       1 ch2 g2d crop check ok: 64 sample pixels match (x=1280, 1280x720)
+  J168L PH60       1 ch3 g2d crop check ok: 64 sample pixels match (x=0, 1280x720)
+  J168L PH60       1 csi0 g2d_copy ON: camera YUY2 labelled RGB16, the G2D batch copies without colour conversion
+  J168L PH60       1 csi1 g2d_copy ON: camera YUY2 labelled RGB16, the G2D batch copies without colour conversion
+  SEGF PH60 ch0 15297172 /mnt/sd_cam/VD3001_20261214_011300-ch0.mp4
+  SEGF PH60 ch1 15369989 /mnt/sd_cam/VD3001_20261214_011300-ch1.mp4
+  SEGF PH60 ch2 15365092 /mnt/sd_cam/VD3001_20261214_011300-ch2.mp4
+  SEGF PH60 ch3 15374664 /mnt/sd_cam/VD3001_20261214_011300-ch3.mp4
+  GCV run=true file=null filled=0
+  exe=ef7c5bd4cbed05d2 trace=1 gc=0
+RESULT PH60 PSET=p720 h265 1280x720@60 2048kbps ae=on 추적=240 ISI가림=- 앱=prod up=y 유효=y 경고=0 x500c=[ch0=10000 ch1=10000 ch2=10000 ch3=10000] capped=0 outside=8 log_level=5 copy_on=2 ignored=0 cap_copy=0 check_ok=4 check_failed=0 skipped=0 neg=0 arg= 10:15:33
+
+#### PH80 · 4채널 1280x720 80fps · h265 · 2048 kbps · 자동 노출 on · 추적 240초 · ISI 가림 - · 앱 prod ef7c5bd4cbed05d2 (10:15:33)
+  wrap on: 앱=prod exec /root/camtest/rel1009/gsprod1013/gstApp "$@" --v4l2-sync-trace-sec 240 --channel-sync-trace-sec 240
+  cfgm: [1280,720,80,"h265",[true,true,true,true],[[0,0],[0,0],[0,0],[0,0]],[2048,1024],10000,true] 노출2=10000 bps0=[2048,2048,2048,2048] ae=[true,true,true,true] 내용=53d0394e169bfe1e
+[01:15:47] stop rc=0 took=6s active=inactive apps=[]
+  rc=0 : modprobe max9296
+  start rc=0
+[01:18:05] after start active=active
+  준비됨: 앱 pid 139881 경과=80초 CSI(초당)=32e40000.csi=161 32e50000.csi=161  (4초 기다림, 마지막 대기 이유: 없음)
+  M state 적재 ver=2.12 src=A533DCF9DA5C6F81E61F1D6 | 파일=acf487c3c32b63ec src=A533DCF9DA5C6F81E61F1D6 | opt=560dd38299a58ace
+  CLKREC PH80-a tis=1200000 3341826 1600000 1917347 1800000 587818 temp=61000 cool=0 dram=1000000000
+  DRVREC PH80-a up=58472.65 ver=2.12 fm=Y tn=Y cnt=7096 late=0 spin=300 hist=7072,14,4,3,5,0,0,0 fs= fhist= tfm= ttn= tcnt= pdoff=0000 pdtime_us=77593189072
+  BRK PH80-1 창 60.2초 | 보드 바쁨 26.8% (user 12.4 · nice 0.0 · system 12.5 · irq 1.3 · softirq 0.6) | 입출력 대기 0.8
+  BRK PH80-1 상주 프로세스(자기+자식): gstApp 13.49(+0.00) · chk_cam_operate 0.74(+4.58) · wifilog.sh 0.14(+1.41) · BG_Check_for_pi 0.11(+1.24) · vcm 1.02(+0.02) · wifi_checker.sh 0.10(+0.89) · chk_disk_io.sh 0.03(+0.66) · cron 0.00(+0.32) · ord 0.06(+0.25) · automnt_sd_for_ 0.04(+0.22) · automnt_sd 0.05(+0.16) · bgscan_polling. 0.00(+0.12)
+  BRK PH80-1 커널 스레드 합 1.23% · 상위: max9296_fsync(1개) 0.59 · galcore_deamon(2개) 0.36 · kworker(26개) 0.15 · rcu_preempt(1개) 0.04 · kswapd0(1개) 0.03 · max9296_enable_(2개) 0.03 · ksoftirqd(4개) 0.01 · jbd2(2개) 0.01 · khugepaged(1개) 0.00
+  BRK PH80-1 나눔: 프로세스 자기 17.5 (그중 커널 스레드 1.2) + 자식 누적 10.1 + 창 안 새 프로세스 0.0(10개) + irq 1.3 + softirq 0.6 = 29.5, 바쁨과 차이 -2.7
+  BRK PH80-1 서비스(cgroup): cam-operate 20.71 · cis 2.70 · rc-local 0.84 · cron 0.31 · ord-operate 0.30 · sd-mount 0.25 · systemd-udevd 0.12 · redis-server 0.11 · vsd-operate 0.10 · user.slice 0.07
+  BRK PH80-1 인터럽트/초: IPI0 interrupts 3133 · 11 arch_timer 3046 · 81 galcore:2d 480 · IPI1 interrupts 470 · 79 hx280enc 320 · 60 32e40000.csi 160 · 61 32e50000.csi 160 · IPI5 interrupts 98
+  BRK PH80-1 softirq/초: TIMER 120 · NET_TX 0 · NET_RX 0 · BLOCK 9 · TASKLET 22 · SCHED 571 · RCU 668
+  BRKSUM PH80-1 busy=26.79 user=12.42 sys=12.47 irq=1.33 sirq=0.57 app=13.49 mon=6.18 vcm=1.04 cis=2.70 meas=0.07 othsvc=2.14 kthr=1.23 rest=-1.95 isi_irq=160
+  BRK PH80-2 창 60.1초 | 보드 바쁨 26.9% (user 12.7 · nice 0.0 · system 12.3 · irq 1.3 · softirq 0.6) | 입출력 대기 0.9
+  BRK PH80-2 상주 프로세스(자기+자식): gstApp 13.41(+0.00) · chk_cam_operate 0.73(+4.52) · wifilog.sh 0.14(+1.39) · BG_Check_for_pi 0.10(+1.14) · wifi_checker.sh 0.10(+1.00) · vcm 1.02(+0.03) · chk_disk_io.sh 0.02(+0.66) · cron 0.00(+0.29) · ord 0.06(+0.22) · automnt_sd_for_ 0.04(+0.22) · automnt_sd 0.05(+0.17) · redis-server 0.11(+0.00)
+  BRK PH80-2 커널 스레드 합 1.24% · 상위: max9296_fsync(1개) 0.59 · galcore_deamon(2개) 0.37 · kworker(25개) 0.15 · kswapd0(1개) 0.04 · rcu_preempt(1개) 0.03 · max9296_enable_(2개) 0.03 · ksoftirqd(4개) 0.01 · kcompactd0(1개) 0.00 · jbd2(2개) 0.00
+  BRK PH80-2 나눔: 프로세스 자기 17.4 (그중 커널 스레드 1.2) + 자식 누적 9.9 + 창 안 새 프로세스 0.0(12개) + irq 1.3 + softirq 0.6 = 29.1, 바쁨과 차이 -2.3
+  BRK PH80-2 서비스(cgroup): cam-operate 20.52 · cis 2.79 · rc-local 0.82 · cron 0.28 · ord-operate 0.27 · sd-mount 0.25 · redis-server 0.11 · systemd-udevd 0.10 · vsd-operate 0.10 · systemd-journald 0.04
+  BRK PH80-2 인터럽트/초: IPI0 interrupts 3132 · 11 arch_timer 3028 · 81 galcore:2d 480 · IPI1 interrupts 469 · 79 hx280enc 320 · 60 32e40000.csi 160 · 61 32e50000.csi 160 · IPI5 interrupts 98
+  BRK PH80-2 softirq/초: TIMER 114 · NET_TX 0 · NET_RX 0 · BLOCK 9 · TASKLET 19 · SCHED 563 · RCU 654
+  BRKSUM PH80-2 busy=26.85 user=12.66 sys=12.32 irq=1.32 sirq=0.55 app=13.41 mon=6.06 vcm=1.05 cis=2.79 meas=0.04 othsvc=2.04 kthr=1.24 rest=-1.64 isi_irq=160
+  CLKREC PH80-b tis=1200000 3341826 1600000 1929581 1800000 587818 temp=63000 cool=0 dram=1000000000
+  DRVREC PH80-b up=58595.02 ver=2.12 fm=Y tn=Y cnt=16886 late=0 spin=300 hist=16823,26,13,14,12,0,0,0 fs= fhist= tfm= ttn= tcnt= pdoff=0000 pdtime_us=77619813954
+  ISP i2c-2 0x11 출력 1280x720 · ISP 출력 80.2 fps · 주기 80.0 fps · MAX_FPS 30.0 · ERROR 0x0000
+  ISP i2c-2 0x12 출력 1280x720 · ISP 출력 79.7 fps · 주기 79.9 fps · MAX_FPS 30.0 · ERROR 0x0000
+  ISP i2c-1 0x11 출력 1280x720 · ISP 출력 80.3 fps · 주기 80.0 fps · MAX_FPS 30.0 · ERROR 0x0000
+  ISP i2c-1 0x12 출력 1280x720 · ISP 출력 80.3 fps · 주기 80.0 fps · MAX_FPS 30.0 · ERROR 0x0000
+  TRIG PH80 ch0 bus=2 ap=0x11 0x6112=0x0000 0x6116=0x0000
+  TRIG PH80 ch1 bus=2 ap=0x12 0x6112=0x0000 0x6116=0x0000
+  TRIG PH80 ch2 bus=1 ap=0x11 0x6112=0x0000 0x6116=0x0000
+  TRIG PH80 ch3 bus=1 ap=0x12 0x6112=0x0000 0x6116=0x0000
+  EXPO PH80 s1 ch0 bus=2 ap=0x11 ae_ctrl=0x0299 행=1242 라인=8.044us 노출=9991us 상한=33333us 0x500c=10000 ISP노출=9991 이득=4.34x
+  EXPO PH80 s1 ch1 bus=2 ap=0x12 ae_ctrl=0x0299 행=1242 라인=8.044us 노출=9991us 상한=33333us 0x500c=10000 ISP노출=9991 이득=3.44x
+  EXPO PH80 s1 ch2 bus=1 ap=0x11 ae_ctrl=0x0299 행=1242 라인=8.044us 노출=9991us 상한=33333us 0x500c=10000 ISP노출=9991 이득=2.42x
+  EXPO PH80 s1 ch3 bus=1 ap=0x12 ae_ctrl=0x0299 행=1242 라인=8.044us 노출=9991us 상한=33333us 0x500c=10000 ISP노출=9991 이득=1.75x
+  준비 bus2: state=CONSUMED generation=588775583968227 epoch=2 mode=dual-wide table=dual width=2560 height=720 fps=80 code=0x2006 enable=3 crop_enable=0 errno=0 worker_errno=0 lease=0 match=1
+  준비 bus1: state=CONSUMED generation=588775583968227 epoch=2 mode=dual-wide table=dual width=2560 height=720 fps=80 code=0x2006 enable=3 crop_enable=0 errno=0 worker_errno=0 lease=0 match=1
+  M kmsg since=58329.27s 경고=12
+  M kmsg [I2C:2][max9296.c:7267] sysfs_prepare_store mode=2560x720 fps=80 max_fps=60 over mode max; prepare requested (not validated, actual rate may be lower)
+  M kmsg [I2C:1][max9296.c:7267] sysfs_prepare_store mode=2560x720 fps=80 max_fps=60 over mode max; prepare requested (not validated, actual rate may be lower)
+  M kmsg [I2C:1][max9296.c:2354] max9296_configure_shared_fsync_locked peer mode=2560x720 fps=80 max_fps=60 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:2][max9296.c:2354] max9296_configure_shared_fsync_locked peer mode=2560x720 fps=80 max_fps=60 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:1][max9296.c:4678] max9296_s_frame_interval mode=2560x720 fps=80 max_fps=60 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:2][max9296.c:4678] max9296_s_frame_interval mode=2560x720 fps=80 max_fps=60 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:1][max9296.c:2669] max9296_set_fmt mode=2560x720 fps=80 max_fps=60 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:2][max9296.c:2669] max9296_set_fmt mode=2560x720 fps=80 max_fps=60 over mode max; proceeding (not validated, actual rate may be lower)
+  M4 kmsg since=58329.27s capped=0 outside=8 overmax=12
+  #AGE pid=139881 경과=262s 지금 pid=[139881] 실행=ef7c5bd4cbed05d2
+  #IRQ20 인코더 320.3/s 변환(G2D) 480.8/s
+  소스 csi0: 받음 19177 건너뜀 23 (240000169 us)
+  소스 csi1: 받음 19175 건너뜀 26 (240012819 us)
+  → csi0: 건너뜀 비율 0.120% (23 / 19200) · 받은 율 79.90 fps
+  → csi1: 건너뜀 비율 0.135% (26 / 19201) · 받은 율 79.89 fps
+  BENCH PH80#1 fork=0.883 0.414 0.449 mem=0.167 0.009 0.155 comp=0.885 0.873 0.008 cur=1600000
+  BENCH PH80#2 fork=0.854 0.357 0.496 mem=0.181 0.004 0.173 comp=0.884 0.869 0.008 cur=1600000
+  BENCH PH80#3 fork=0.859 0.402 0.465 mem=0.175 0.001 0.167 comp=0.884 0.875 0.005 cur=1600000
+  V PH80 01:21:37 pkg=1.0.0.13 boot=a35e06a3 up=58657s lifecycle=ACTIVE 재부팅키=false cam-operate=active
+  V PH80 앱 pid=139881 경과=291s 실행=ef7c5bd4cbed05d2 파일=7416ba3fe646140b 추적 인자=1
+  V PH80 구성 isi=[cantops,imx8mp-isi-ext cantops,imx8mn-isi-ext ] max9296=2.12 src=A533DCF9DA5C6F81E61F1D6 옵션파일=없음
+  V PH80 설정 파일=[1280,720,80,"h265",[true,true,true,true],[[0,0],[0,0],[0,0],[0,0]],[2048,1024],10000,true] 내용=53d0394e169bfe1e
+  V PH80 실행 사본=[1280,720,80,"h265",[true,true,true,true],[[0,0],[0,0],[0,0],[0,0]],[2048,1024],10000,true] 내용=41d08f76d0c78f08
+  V PH80 Q PH80 csi0=159.9 csi1=159.9 enc=320.3 isi0=80.1 isi1=80.1  err0=0 err1=0 des0312=00/00 app_age=299s lifecycle=ACTIVE hs_now= | 
+  V PH80 SEQ 기동=2026-12-14 01:16:09 모드=2560x720@80 계획=camera_hard_reset 첫준비=o 첫검사=통과 순서=o 매개변수csi_rate=10 덮어쓰기줄=0
+  V PH80 상태 파일=[{"b":"gstreamer","id":"ch0","s":"OK","c":"NONE"},{"b":"recording","id":"ch0","s":"OK","c":"NONE"},{"b":"gstreamer","id":"ch1","s":"OK","c":"NONE"},{"b":"recording","id":"ch1","s":"OK","c":"NONE"},{"b":"gstreamer","id":"ch2","s":"OK","c":"NONE"},{"b":"recording","id":"ch2","s":"OK","c":"NONE"},{"b":"gstreamer","id":"ch3","s":"OK","c":"NONE"},{"b":"recording","id":"ch3","s":"OK","c":"NONE"}]
+  V PH80 SEG ch0 codec=hevc profile=Main 1280x720 avg=80/1 frames=4800 dur=60.000000 size=15472827 닫힌 지 48초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V PH80 SEG ch1 codec=hevc profile=Main 1280x720 avg=80/1 frames=4800 dur=60.000000 size=15491446 닫힌 지 48초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V PH80 SEG ch2 codec=hevc profile=Main 1280x720 avg=80/1 frames=4800 dur=60.000000 size=15497499 닫힌 지 47초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V PH80 SEG ch3 codec=hevc profile=Main 1280x720 avg=80/1 frames=4800 dur=60.000000 size=15484582 닫힌 지 47초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V PH80 SEGSET 묶음=20261214_012000 채널=4 코덱=hevc,hevc,hevc,hevc
+  J168 PH80 pid=139881 log_level=5 copy_on=2 ignored=0 cap_copy=0 check_ok=4 check_failed=0 skipped=0 neg=0 arg=g2dCopy:1 
+  J168L PH80       1 ch0 g2d crop check ok: 64 sample pixels match (x=1280, 1280x720)
+  J168L PH80       1 ch1 g2d crop check ok: 64 sample pixels match (x=0, 1280x720)
+  J168L PH80       1 ch2 g2d crop check ok: 64 sample pixels match (x=1280, 1280x720)
+  J168L PH80       1 ch3 g2d crop check ok: 64 sample pixels match (x=0, 1280x720)
+  J168L PH80       1 csi0 g2d_copy ON: camera YUY2 labelled RGB16, the G2D batch copies without colour conversion
+  J168L PH80       1 csi1 g2d_copy ON: camera YUY2 labelled RGB16, the G2D batch copies without colour conversion
+  SEGF PH80 ch0 15379121 /mnt/sd_cam/VD3001_20261214_011900-ch0.mp4
+  SEGF PH80 ch1 15354723 /mnt/sd_cam/VD3001_20261214_011900-ch1.mp4
+  SEGF PH80 ch2 15354919 /mnt/sd_cam/VD3001_20261214_011900-ch2.mp4
+  SEGF PH80 ch3 15363711 /mnt/sd_cam/VD3001_20261214_011900-ch3.mp4
+  GCV run=true file=null filled=1
+  exe=ef7c5bd4cbed05d2 trace=1 gc=0
+RESULT PH80 PSET=p720 h265 1280x720@80 2048kbps ae=on 추적=240 ISI가림=- 앱=prod up=y 유효=y 경고=12 x500c=[ch0=10000 ch1=10000 ch2=10000 ch3=10000] capped=0 outside=8 log_level=5 copy_on=2 ignored=0 cap_copy=0 check_ok=4 check_failed=0 skipped=0 neg=0 arg=g2dCopy:1 10:21:56
+
+#### PH100 · 4채널 1280x720 100fps · h265 · 2048 kbps · 자동 노출 on · 추적 240초 · ISI 가림 - · 앱 prod ef7c5bd4cbed05d2 (10:21:56)
+  wrap on: 앱=prod exec /root/camtest/rel1009/gsprod1013/gstApp "$@" --v4l2-sync-trace-sec 240 --channel-sync-trace-sec 240
+  cfgm: [1280,720,100,"h265",[true,true,true,true],[[0,0],[0,0],[0,0],[0,0]],[2048,1024],10000,true] 노출2=10000 bps0=[2048,2048,2048,2048] ae=[true,true,true,true] 내용=50d358c696cea5e0
+[01:22:12] stop rc=0 took=6s active=inactive apps=[]
+  rc=0 : modprobe max9296
+  start rc=0
+[01:24:17] after start active=active
+  준비됨: 앱 pid 175171 경과=65초 CSI(초당)=32e40000.csi=201 32e50000.csi=201  (39초 기다림, 마지막 대기 이유: 앱 경과 53초)
+  M state 적재 ver=2.12 src=A533DCF9DA5C6F81E61F1D6 | 파일=acf487c3c32b63ec src=A533DCF9DA5C6F81E61F1D6 | opt=560dd38299a58ace
+  CLKREC PH100-a tis=1200000 3341826 1600000 1958133 1800000 587818 temp=64000 cool=0 dram=1000000000
+  DRVREC PH100-a up=58880.63 ver=2.12 fm=Y tn=Y cnt=7314 late=0 spin=300 hist=7301,12,2,1,0,0,0,0 fs= fhist= tfm= ttn= tcnt= pdoff=0000 pdtime_us=77839612869
+  BRK PH100-1 창 60.2초 | 보드 바쁨 33.6% (user 17.8 · nice 0.0 · system 13.3 · irq 1.9 · softirq 0.8) | 입출력 대기 0.9
+  BRK PH100-1 상주 프로세스(자기+자식): gstApp 20.88(+0.00) · chk_cam_operate 0.84(+5.09) · wifilog.sh 0.18(+1.78) · BG_Check_for_pi 0.14(+1.48) · vcm 1.41(+0.03) · wifi_checker.sh 0.13(+1.11) · chk_disk_io.sh 0.03(+0.81) · ord 0.08(+0.28) · automnt_sd_for_ 0.04(+0.26) · cron 0.00(+0.30) · automnt_sd 0.07(+0.20) · bgscan_polling. 0.00(+0.16)
+  BRK PH100-1 커널 스레드 합 1.70% · 상위: max9296_fsync(1개) 0.77 · galcore_deamon(2개) 0.58 · kworker(25개) 0.20 · kswapd0(1개) 0.04 · max9296_enable_(2개) 0.04 · rcu_preempt(1개) 0.04 · ksoftirqd(4개) 0.01 · jbd2(2개) 0.01 · migration(4개) 0.00 · khugepaged(1개) 0.00
+  BRK PH100-1 나눔: 프로세스 자기 26.1 (그중 커널 스레드 1.7) + 자식 누적 11.7 + 창 안 새 프로세스 0.0(12개) + irq 1.9 + softirq 0.8 = 40.5, 바쁨과 차이 -6.8
+  BRK PH100-1 서비스(cgroup): cam-operate 27.91 · cis 3.25 · rc-local 1.00 · ord-operate 0.33 · sd-mount 0.30 · cron 0.28 · redis-server 0.14 · systemd-udevd 0.12 · vsd-operate 0.12 · user.slice 0.08
+  BRK PH100-1 인터럽트/초: IPI0 interrupts 3593 · 11 arch_timer 3008 · 81 galcore:2d 598 · IPI1 interrupts 565 · 79 hx280enc 400 · 60 32e40000.csi 200 · 61 32e50000.csi 200 · 56 32e00000.isi 100
+  BRK PH100-1 softirq/초: TIMER 118 · NET_TX 0 · NET_RX 0 · BLOCK 8 · TASKLET 19 · SCHED 575 · RCU 661
+  BRKSUM PH100-1 busy=33.63 user=17.75 sys=13.27 irq=1.85 sirq=0.76 app=20.88 mon=5.59 vcm=1.44 cis=3.25 meas=0.08 othsvc=2.41 kthr=1.70 rest=-4.33 isi_irq=200
+  BRK PH100-2 창 60.3초 | 보드 바쁨 34.0% (user 18.2 · nice 0.0 · system 13.2 · irq 1.9 · softirq 0.8) | 입출력 대기 0.9
+  BRK PH100-2 상주 프로세스(자기+자식): gstApp 20.90(+0.00) · chk_cam_operate 0.82(+5.08) · wifilog.sh 0.18(+1.77) · BG_Check_for_pi 0.14(+1.50) · vcm 1.42(+0.04) · wifi_checker.sh 0.13(+1.27) · chk_disk_io.sh 0.03(+0.77) · ord 0.08(+0.31) · automnt_sd_for_ 0.05(+0.27) · cron 0.00(+0.30) · automnt_sd 0.07(+0.20) · bgscan_polling. 0.00(+0.16)
+  BRK PH100-2 커널 스레드 합 1.68% · 상위: max9296_fsync(1개) 0.77 · galcore_deamon(2개) 0.57 · kworker(28개) 0.18 · kswapd0(1개) 0.05 · rcu_preempt(1개) 0.04 · max9296_enable_(2개) 0.04 · ksoftirqd(4개) 0.02 · jbd2(2개) 0.01 · khugepaged(1개) 0.00
+  BRK PH100-2 나눔: 프로세스 자기 26.1 (그중 커널 스레드 1.7) + 자식 누적 11.9 + 창 안 새 프로세스 0.0(14개) + irq 1.9 + softirq 0.8 = 40.6, 바쁨과 차이 -6.6
+  BRK PH100-2 서비스(cgroup): cam-operate 27.98 · cis 3.40 · rc-local 0.96 · ord-operate 0.36 · sd-mount 0.30 · cron 0.28 · redis-server 0.14 · systemd-udevd 0.13 · vsd-operate 0.12 · user.slice 0.08
+  BRK PH100-2 인터럽트/초: IPI0 interrupts 3603 · 11 arch_timer 3009 · 81 galcore:2d 598 · IPI1 interrupts 556 · 79 hx280enc 400 · 60 32e40000.csi 200 · 61 32e50000.csi 200 · 56 32e00000.isi 100
+  BRK PH100-2 softirq/초: TIMER 117 · NET_TX 0 · NET_RX 1 · BLOCK 9 · TASKLET 18 · SCHED 577 · RCU 662
+  BRKSUM PH100-2 busy=34.00 user=18.17 sys=13.22 irq=1.86 sirq=0.75 app=20.90 mon=5.63 vcm=1.45 cis=3.40 meas=0.08 othsvc=2.40 kthr=1.68 rest=-4.15 isi_irq=200
+  CLKREC PH100-b tis=1200000 3341826 1600000 1970438 1800000 587818 temp=65000 cool=0 dram=1000000000
+  DRVREC PH100-b up=59003.66 ver=2.12 fm=Y tn=Y cnt=19617 late=0 spin=300 hist=19595,20,3,1,0,0,0,0 fs= fhist= tfm= ttn= tcnt= pdoff=0000 pdtime_us=77857369553
+  ISP i2c-2 0x11 출력 1280x720 · ISP 출력 99.9 fps · 주기 99.9 fps · MAX_FPS 30.0 · ERROR 0x0000
+  ISP i2c-2 0x12 출력 1280x720 · ISP 출력 99.8 fps · 주기 100.2 fps · MAX_FPS 30.0 · ERROR 0x0000
+  ISP i2c-1 0x11 출력 1280x720 · ISP 출력 99.8 fps · 주기 100.0 fps · MAX_FPS 30.0 · ERROR 0x0000
+  ISP i2c-1 0x12 출력 1280x720 · ISP 출력 99.7 fps · 주기 100.0 fps · MAX_FPS 30.0 · ERROR 0x0000
+  TRIG PH100 ch0 bus=2 ap=0x11 0x6112=0x0000 0x6116=0x0000
+  TRIG PH100 ch1 bus=2 ap=0x12 0x6112=0x0000 0x6116=0x0000
+  TRIG PH100 ch2 bus=1 ap=0x11 0x6112=0x0000 0x6116=0x0000
+  TRIG PH100 ch3 bus=1 ap=0x12 0x6112=0x0000 0x6116=0x0000
+  EXPO PH100 s1 ch0 bus=2 ap=0x11 ae_ctrl=0x0299 행=994 라인=8.044us 노출=7996us 상한=33333us 0x500c=8000 ISP노출=7996 이득=5.33x
+  EXPO PH100 s1 ch1 bus=2 ap=0x12 ae_ctrl=0x0299 행=994 라인=8.044us 노출=7996us 상한=33333us 0x500c=8000 ISP노출=7996 이득=4.13x
+  EXPO PH100 s1 ch2 bus=1 ap=0x11 ae_ctrl=0x0299 행=994 라인=8.044us 노출=7996us 상한=33333us 0x500c=8000 ISP노출=7996 이득=3.11x
+  EXPO PH100 s1 ch3 bus=1 ap=0x12 ae_ctrl=0x0299 행=994 라인=8.044us 노출=7996us 상한=33333us 0x500c=8000 ISP노출=7996 이득=2.21x
+  준비 bus2: state=CONSUMED generation=731431274008055 epoch=2 mode=dual-wide table=dual width=2560 height=720 fps=100 code=0x2006 enable=3 crop_enable=0 errno=0 worker_errno=0 lease=0 match=1
+  준비 bus1: state=CONSUMED generation=731431274008055 epoch=2 mode=dual-wide table=dual width=2560 height=720 fps=100 code=0x2006 enable=3 crop_enable=0 errno=0 worker_errno=0 lease=0 match=1
+  M kmsg since=58714.85s 경고=19
+  M kmsg [I2C:1][max9296.c:7267] sysfs_prepare_store mode=2560x720 fps=100 max_fps=60 over mode max; prepare requested (not validated, actual rate may be lower)
+  M kmsg [I2C:1][max9296.c:2354] max9296_configure_shared_fsync_locked peer mode=2560x720 fps=100 max_fps=60 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:2][max9296.c:2354] max9296_configure_shared_fsync_locked peer mode=2560x720 fps=100 max_fps=60 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:1][max9296.c:4678] max9296_s_frame_interval mode=2560x720 fps=100 max_fps=60 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:1][max9296.c:2669] max9296_set_fmt mode=2560x720 fps=100 max_fps=60 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:2][max9296.c:7267] sysfs_prepare_store mode=2560x720 fps=100 max_fps=60 over mode max; prepare requested (not validated, actual rate may be lower)
+  M kmsg [I2C:2][max9296.c:4678] max9296_s_frame_interval mode=2560x720 fps=100 max_fps=60 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:2][max9296.c:2669] max9296_set_fmt mode=2560x720 fps=100 max_fps=60 over mode max; proceeding (not validated, actual rate may be lower)
+  M4 kmsg since=58714.85s capped=6 outside=12 overmax=19
+  M4 kmsg [I2C:1][max9296.c:3453] exposure seed capped channel=dual-pair fps=100 requested=10000 applied=8000 cap_percent=80
+  M4 kmsg [I2C:2][max9296.c:3453] exposure seed capped channel=dual-pair fps=100 requested=10000 applied=8000 cap_percent=80
+  #AGE pid=175171 경과=263s 지금 pid=[175171] 실행=ef7c5bd4cbed05d2
+  #IRQ20 인코더 400.4/s 변환(G2D) 600.3/s
+  소스 csi1: 받음 23694 건너뜀 305 (240000004 us)
+  소스 csi0: 받음 23708 건너뜀 292 (240009435 us)
+  → csi1: 건너뜀 비율 1.271% (305 / 23999) · 받은 율 98.72 fps
+  → csi0: 건너뜀 비율 1.217% (292 / 24000) · 받은 율 98.78 fps
+  BENCH PH100#1 fork=1.114 0.359 0.721 mem=0.221 0.001 0.212 comp=0.897 0.882 0.001 cur=1600000
+  BENCH PH100#2 fork=1.118 0.424 0.661 mem=0.176 0.001 0.165 comp=0.897 0.877 0.005 cur=1600000
+  BENCH PH100#3 fork=1.126 0.411 0.693 mem=0.211 0.005 0.204 comp=0.896 0.872 0.012 cur=1600000
+  V PH100 01:28:41 pkg=1.0.0.13 boot=a35e06a3 up=59082s lifecycle=ACTIVE 재부팅키=false cam-operate=active
+  V PH100 앱 pid=175171 경과=292s 실행=ef7c5bd4cbed05d2 파일=7416ba3fe646140b 추적 인자=1
+  V PH100 구성 isi=[cantops,imx8mp-isi-ext cantops,imx8mn-isi-ext ] max9296=2.12 src=A533DCF9DA5C6F81E61F1D6 옵션파일=없음
+  V PH100 설정 파일=[1280,720,100,"h265",[true,true,true,true],[[0,0],[0,0],[0,0],[0,0]],[2048,1024],10000,true] 내용=50d358c696cea5e0
+  V PH100 실행 사본=[1280,720,100,"h265",[true,true,true,true],[[0,0],[0,0],[0,0],[0,0]],[2048,1024],10000,true] 내용=56f6acb756553930
+  V PH100 Q PH100 csi0=200.1 csi1=199.9 enc=400.4 isi0=100.0 isi1=99.8  err0=0 err1=0 des0312=00/00 app_age=302s lifecycle=ACTIVE hs_now= | 
+  V PH100 SEQ 기동=2026-12-14 01:22:35 모드=2560x720@100 계획=camera_hard_reset 첫준비=X 첫검사=[ch0,ch1] 순서=XFmo 매개변수csi_rate=10 덮어쓰기줄=0
+  V PH100 상태 파일=[{"b":"gstreamer","id":"ch0","s":"OK","c":"NONE"},{"b":"recording","id":"ch0","s":"OK","c":"NONE"},{"b":"gstreamer","id":"ch1","s":"OK","c":"NONE"},{"b":"recording","id":"ch1","s":"OK","c":"NONE"},{"b":"gstreamer","id":"ch2","s":"OK","c":"NONE"},{"b":"recording","id":"ch2","s":"OK","c":"NONE"},{"b":"gstreamer","id":"ch3","s":"OK","c":"NONE"},{"b":"recording","id":"ch3","s":"OK","c":"NONE"}]
+  V PH100 SEG ch0 codec=hevc profile=Main 1280x720 avg=100/1 frames=6000 dur=60.000000 size=15381897 닫힌 지 53초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V PH100 SEG ch1 codec=hevc profile=Main 1280x720 avg=100/1 frames=6000 dur=60.000000 size=15371551 닫힌 지 53초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V PH100 SEG ch2 codec=hevc profile=Main 1280x720 avg=100/1 frames=6000 dur=60.000000 size=15365663 닫힌 지 53초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V PH100 SEG ch3 codec=hevc profile=Main 1280x720 avg=100/1 frames=6000 dur=60.000000 size=15395131 닫힌 지 53초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V PH100 SEGSET 묶음=20261214_012700 채널=4 코덱=hevc,hevc,hevc,hevc
+  J168 PH100 pid=175171 log_level=5 copy_on=2 ignored=0 cap_copy=0 check_ok=4 check_failed=0 skipped=0 neg=0 arg=g2dCopy:1 
+  J168L PH100       1 ch0 g2d crop check ok: 64 sample pixels match (x=1280, 1280x720)
+  J168L PH100       1 ch1 g2d crop check ok: 64 sample pixels match (x=0, 1280x720)
+  J168L PH100       1 ch2 g2d crop check ok: 64 sample pixels match (x=1280, 1280x720)
+  J168L PH100       1 ch3 g2d crop check ok: 64 sample pixels match (x=0, 1280x720)
+  J168L PH100       1 csi0 g2d_copy ON: camera YUY2 labelled RGB16, the G2D batch copies without colour conversion
+  J168L PH100       1 csi1 g2d_copy ON: camera YUY2 labelled RGB16, the G2D batch copies without colour conversion
+  SEGF PH100 ch0 15401724 /mnt/sd_cam/VD3001_20261214_012600-ch0.mp4
+  SEGF PH100 ch1 15380287 /mnt/sd_cam/VD3001_20261214_012600-ch1.mp4
+  SEGF PH100 ch2 15390172 /mnt/sd_cam/VD3001_20261214_012600-ch2.mp4
+  SEGF PH100 ch3 15370377 /mnt/sd_cam/VD3001_20261214_012600-ch3.mp4
+  GCV run=true file=null filled=0
+  exe=ef7c5bd4cbed05d2 trace=1 gc=0
+RESULT PH100 PSET=p720 h265 1280x720@100 2048kbps ae=on 추적=240 ISI가림=- 앱=prod up=y 유효=y 경고=19 x500c=[ch0=8000 ch1=8000 ch2=8000 ch3=8000] capped=6 outside=12 log_level=5 copy_on=2 ignored=0 cap_copy=0 check_ok=4 check_failed=0 skipped=0 neg=0 arg=g2dCopy:1 10:29:04
+
+#### PH110 · 4채널 1280x720 110fps · h265 · 2048 kbps · 자동 노출 on · 추적 240초 · ISI 가림 - · 앱 prod ef7c5bd4cbed05d2 (10:29:04)
+  wrap on: 앱=prod exec /root/camtest/rel1009/gsprod1013/gstApp "$@" --v4l2-sync-trace-sec 240 --channel-sync-trace-sec 240
+  cfgm: [1280,720,110,"h265",[true,true,true,true],[[0,0],[0,0],[0,0],[0,0]],[2048,1024],10000,true] 노출2=10000 bps0=[2048,2048,2048,2048] ae=[true,true,true,true] 내용=1c5e00eaf719b5d5
+[01:29:24] stop rc=0 took=8s active=inactive apps=[]
+  rc=0 : modprobe max9296
+  start rc=0
+[01:32:34] after start active=active
+  준비됨: 앱 pid 236894 경과=62초 CSI(초당)=32e40000.csi=55 32e50000.csi=111  (308초 기다림, 마지막 대기 이유: 앱 경과 50초)
+  M state 적재 ver=2.12 src=A533DCF9DA5C6F81E61F1D6 | 파일=acf487c3c32b63ec src=A533DCF9DA5C6F81E61F1D6 | opt=560dd38299a58ace
+  CLKREC PH110-a tis=1200000 3341826 1600000 2034716 1800000 587818 temp=63000 cool=0 dram=1000000000
+  DRVREC PH110-a up=59646.34 ver=2.12 fm=Y tn=Y cnt=7701 late=0 spin=300 hist=7620,48,27,3,3,2,0,0 fs= fhist= tfm= ttn= tcnt= pdoff=0000 pdtime_us=78348536981
+  BRK PH110-1 창 60.1초 | 보드 바쁨 22.0% (user 11.0 · nice 0.0 · system 9.6 · irq 1.0 · softirq 0.4) | 입출력 대기 0.8
+  BRK PH110-1 상주 프로세스(자기+자식): gstApp 10.03(+0.00) · chk_cam_operate 0.64(+3.99) · wifilog.sh 0.11(+1.21) · BG_Check_for_pi 0.08(+0.93) · wifi_checker.sh 0.08(+0.86) · vcm 0.79(+0.02) · chk_disk_io.sh 0.02(+0.56) · ord 0.05(+0.19) · cron 0.00(+0.22) · automnt_sd_for_ 0.03(+0.18) · automnt_sd 0.04(+0.14) · systemd-udevd 0.01(+0.08)
+  BRK PH110-1 커널 스레드 합 1.10% · 상위: max9296_fsync(1개) 0.80 · kworker(31개) 0.13 · galcore_deamon(2개) 0.05 · kswapd0(1개) 0.04 · rcu_preempt(1개) 0.04 · max9296_enable_(2개) 0.03 · ksoftirqd(4개) 0.01 · jbd2(2개) 0.00
+  BRK PH110-1 나눔: 프로세스 자기 13.4 (그중 커널 스레드 1.1) + 자식 누적 8.5 + 창 안 새 프로세스 0.0(10개) + irq 1.0 + softirq 0.4 = 23.3, 바쁨과 차이 -1.3
+  BRK PH110-1 서비스(cgroup): cam-operate 16.38 · cis 2.43 · rc-local 0.70 · ord-operate 0.24 · cron 0.22 · sd-mount 0.21 · systemd-udevd 0.10 · redis-server 0.09 · vsd-operate 0.08 · user.slice 0.03
+  BRK PH110-1 인터럽트/초: 11 arch_timer 3067 · IPI0 interrupts 2552 · 79 hx280enc 447 · IPI1 interrupts 198 · 60 32e40000.csi 100 · IPI5 interrupts 97 · 61 32e50000.csi 92 · 14 timer@306a0000 71
+  BRK PH110-1 softirq/초: TIMER 110 · NET_TX 0 · NET_RX 0 · BLOCK 8 · TASKLET 18 · SCHED 524 · RCU 621
+  BRKSUM PH110-1 busy=22.01 user=11.02 sys=9.62 irq=0.95 sirq=0.41 app=10.03 mon=5.54 vcm=0.81 cis=2.43 meas=0.03 othsvc=1.71 kthr=1.10 rest=-1.01 isi_irq=82
+  BRK PH110-2 창 60.2초 | 보드 바쁨 25.9% (user 13.2 · nice 0.0 · system 11.1 · irq 1.1 · softirq 0.5) | 입출력 대기 0.8
+  BRK PH110-2 상주 프로세스(자기+자식): gstApp 12.38(+0.00) · chk_cam_operate 0.70(+4.42) · wifilog.sh 0.12(+1.27) · BG_Check_for_pi 0.10(+1.11) · vcm 0.93(+0.03) · wifi_checker.sh 0.09(+0.80) · chk_disk_io.sh 0.02(+0.55) · ord 0.06(+0.22) · cron 0.00(+0.24) · automnt_sd_for_ 0.03(+0.19) · automnt_sd 0.05(+0.15) · systemd-udevd 0.02(+0.08)
+  BRK PH110-2 커널 스레드 합 1.24% · 상위: max9296_fsync(1개) 0.80 · galcore_deamon(2개) 0.18 · kworker(30개) 0.13 · rcu_preempt(1개) 0.03 · max9296_enable_(2개) 0.03 · kswapd0(1개) 0.03 · ksoftirqd(4개) 0.01 · jbd2(2개) 0.01 · khugepaged(1개) 0.00
+  BRK PH110-2 나눔: 프로세스 자기 16.2 (그중 커널 스레드 1.2) + 자식 누적 9.2 + 창 안 새 프로세스 0.0(14개) + irq 1.1 + softirq 0.5 = 27.0, 바쁨과 차이 -1.1
+  BRK PH110-2 서비스(cgroup): cam-operate 19.52 · cis 2.44 · rc-local 0.71 · ord-operate 0.28 · cron 0.24 · sd-mount 0.21 · redis-server 0.10 · systemd-udevd 0.10 · vsd-operate 0.08 · user.slice 0.04
+  BRK PH110-2 인터럽트/초: 11 arch_timer 3078 · IPI0 interrupts 2951 · 79 hx280enc 446 · IPI1 interrupts 246 · 81 galcore:2d 184 · 60 32e40000.csi 105 · IPI5 interrupts 97 · 61 32e50000.csi 96
+  BRK PH110-2 softirq/초: TIMER 113 · NET_TX 0 · NET_RX 1 · BLOCK 9 · TASKLET 20 · SCHED 549 · RCU 643
+  BRKSUM PH110-2 busy=25.87 user=13.17 sys=11.09 irq=1.13 sirq=0.49 app=12.38 mon=6.18 vcm=0.96 cis=2.44 meas=0.04 othsvc=1.82 kthr=1.24 rest=-0.82 isi_irq=91
+  CLKREC PH110-b tis=1200000 3341826 1600000 2046937 1800000 587818 temp=64000 cool=0 dram=1000000000
+  DRVREC PH110-b up=59768.57 ver=2.12 fm=Y tn=Y cnt=21148 late=0 spin=300 hist=20926,129,68,14,9,4,0,0 fs= fhist= tfm= ttn= tcnt= pdoff=0000 pdtime_us=78387339871
+  ISP i2c-2 0x11 출력 1280x720 · ISP 출력 55.4 fps · 주기 112.1 fps · MAX_FPS 30.0 · ERROR 0x0000
+  ISP i2c-2 0x12 출력 1280x720 · ISP 출력 55.5 fps · 주기 109.9 fps · MAX_FPS 30.0 · ERROR 0x0000
+  ISP i2c-1 0x11 출력 1280x720 · ISP 출력 55.1 fps · 주기 107.3 fps · MAX_FPS 30.0 · ERROR 0x0000
+  ISP i2c-1 0x12 출력 1280x720 · ISP 출력 55.5 fps · 주기 109.4 fps · MAX_FPS 30.0 · ERROR 0x0000
+  TRIG PH110 ch0 bus=2 ap=0x11 0x6112=0x0000 0x6116=0x0000
+  TRIG PH110 ch1 bus=2 ap=0x12 0x6112=0x0000 0x6116=0x0000
+  TRIG PH110 ch2 bus=1 ap=0x11 0x6112=0x0000 0x6116=0x0000
+  TRIG PH110 ch3 bus=1 ap=0x12 0x6112=0x0000 0x6116=0x0000
+  EXPO PH110 s1 ch0 bus=2 ap=0x11 ae_ctrl=0x0299 행=903 라인=8.044us 노출=7264us 상한=33333us 0x500c=7273 ISP노출=7264 이득=3.25x
+  EXPO PH110 s1 ch1 bus=2 ap=0x12 ae_ctrl=0x0299 행=903 라인=8.044us 노출=7264us 상한=33333us 0x500c=7273 ISP노출=7264 이득=2.44x
+  EXPO PH110 s1 ch2 bus=1 ap=0x11 ae_ctrl=0x0299 행=903 라인=8.044us 노출=7264us 상한=33333us 0x500c=7273 ISP노출=7264 이득=1.68x
+  EXPO PH110 s1 ch3 bus=1 ap=0x12 ae_ctrl=0x0299 행=903 라인=8.044us 노출=7264us 상한=33333us 0x500c=7273 ISP노출=7264 이득=1.68x
+  준비 bus2: state=CONSUMED generation=1032946584294874 epoch=2 mode=dual-wide table=dual width=2560 height=720 fps=110 code=0x2006 enable=3 crop_enable=0 errno=0 worker_errno=0 lease=0 match=1
+  준비 bus1: state=CONSUMED generation=1032946584294874 epoch=2 mode=dual-wide table=dual width=2560 height=720 fps=110 code=0x2006 enable=3 crop_enable=0 errno=0 worker_errno=0 lease=0 match=1
+  M kmsg since=59147.04s 경고=30
+  M kmsg [I2C:1][max9296.c:4678] max9296_s_frame_interval mode=2560x720 fps=110 max_fps=60 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:2][max9296.c:2354] max9296_configure_shared_fsync_locked peer mode=2560x720 fps=110 max_fps=60 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:1][max9296.c:2669] max9296_set_fmt mode=2560x720 fps=110 max_fps=60 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:1][max9296.c:7267] sysfs_prepare_store mode=2560x720 fps=110 max_fps=60 over mode max; prepare requested (not validated, actual rate may be lower)
+  M kmsg [I2C:2][max9296.c:7267] sysfs_prepare_store mode=2560x720 fps=110 max_fps=60 over mode max; prepare requested (not validated, actual rate may be lower)
+  M kmsg [I2C:1][max9296.c:2354] max9296_configure_shared_fsync_locked peer mode=2560x720 fps=110 max_fps=60 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:2][max9296.c:4678] max9296_s_frame_interval mode=2560x720 fps=110 max_fps=60 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:2][max9296.c:2669] max9296_set_fmt mode=2560x720 fps=110 max_fps=60 over mode max; proceeding (not validated, actual rate may be lower)
+  M4 kmsg since=59147.04s capped=9 outside=18 overmax=30
+  M4 kmsg [I2C:1][max9296.c:3453] exposure seed capped channel=dual-pair fps=110 requested=10000 applied=7273 cap_percent=80
+  M4 kmsg [I2C:2][max9296.c:3453] exposure seed capped channel=dual-pair fps=110 requested=10000 applied=7273 cap_percent=80
+  #AGE pid=236894 경과=266s 지금 pid=[236894] 실행=ef7c5bd4cbed05d2
+  #IRQ20 인코더 383.3/s 변환(G2D) 241.7/s
+  소스 csi0: 받음 5242 건너뜀 4994 (240068873 us)
+  소스 csi1: 받음 6234 건너뜀 4151 (240470828 us)
+  → csi0: 건너뜀 비율 48.789% (4994 / 10236) · 받은 율 21.84 fps
+  → csi1: 건너뜀 비율 39.971% (4151 / 10385) · 받은 율 25.92 fps
+  BENCH PH110#1 fork=0.672 0.364 0.314 mem=0.157 0.001 0.151 comp=0.890 0.881 0.001 cur=1600000
+  BENCH PH110#2 fork=0.667 0.360 0.318 mem=0.153 0.000 0.151 comp=0.887 0.876 0.004 cur=1600000
+  BENCH PH110#3 fork=0.679 0.369 0.325 mem=0.155 0.000 0.149 comp=0.885 0.877 0.004 cur=1600000
+  V PH110 01:41:31 pkg=1.0.0.13 boot=a35e06a3 up=59852s lifecycle=ACTIVE 재부팅키=false cam-operate=active
+  V PH110 앱 pid=236894 경과=293s 실행=ef7c5bd4cbed05d2 파일=7416ba3fe646140b 추적 인자=1
+  V PH110 구성 isi=[cantops,imx8mp-isi-ext cantops,imx8mn-isi-ext ] max9296=2.12 src=A533DCF9DA5C6F81E61F1D6 옵션파일=없음
+  V PH110 설정 파일=[1280,720,110,"h265",[true,true,true,true],[[0,0],[0,0],[0,0],[0,0]],[2048,1024],10000,true] 내용=1c5e00eaf719b5d5
+  V PH110 실행 사본=[1280,720,110,"h265",[true,true,true,true],[[0,0],[0,0],[0,0],[0,0]],[2048,1024],10000,true] 내용=8419397263edd565
+  V PH110 Q PH110 csi0=96.0 csi1=109.2 enc=509.9 isi0=41.0 isi1=54.0  err0=0 err1=0 des0312=33/33 app_age=302s lifecycle=ACTIVE hs_now= | 
+  V PH110 SEQ 기동=2026-12-14 01:29:47 모드=2560x720@110 계획=camera_hard_reset 첫준비=X 첫검사=[ch0,ch1] 순서=XFmXFhXFFFFgsFmo 매개변수csi_rate=10 덮어쓰기줄=0
+  V PH110 상태 파일=[{"b":"gstreamer","id":"ch0","s":"OK","c":"NONE"},{"b":"recording","id":"ch0","s":"OK","c":"NONE"},{"b":"gstreamer","id":"ch1","s":"OK","c":"NONE"},{"b":"recording","id":"ch1","s":"OK","c":"NONE"},{"b":"gstreamer","id":"ch2","s":"OK","c":"NONE"},{"b":"recording","id":"ch2","s":"OK","c":"NONE"},{"b":"gstreamer","id":"ch3","s":"OK","c":"NONE"},{"b":"recording","id":"ch3","s":"OK","c":"NONE"}]
+  V PH110 SEG ch0 codec=hevc profile=Main 1280x720 avg=110/1 frames=6600 dur=60.000000 size=15557136 닫힌 지 42초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V PH110 SEG ch1 codec=hevc profile=Main 1280x720 avg=110/1 frames=6600 dur=60.000000 size=15478590 닫힌 지 42초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V PH110 SEG ch2 codec=hevc profile=Main 1280x720 avg=110/1 frames=6600 dur=60.000000 size=15527538 닫힌 지 42초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V PH110 SEG ch3 codec=hevc profile=Main 1280x720 avg=110/1 frames=6600 dur=60.000000 size=15618706 닫힌 지 41초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V PH110 SEGSET 묶음=20261214_014000 채널=4 코덱=hevc,hevc,hevc,hevc
+  J168 PH110 pid=236894 log_level=5 copy_on=2 ignored=0 cap_copy=0 check_ok=4 check_failed=0 skipped=0 neg=0 arg= 
+  J168L PH110       1 ch0 g2d crop check ok: 64 sample pixels match (x=1280, 1280x720)
+  J168L PH110       1 ch1 g2d crop check ok: 64 sample pixels match (x=0, 1280x720)
+  J168L PH110       1 ch2 g2d crop check ok: 64 sample pixels match (x=1280, 1280x720)
+  J168L PH110       1 ch3 g2d crop check ok: 64 sample pixels match (x=0, 1280x720)
+  J168L PH110       1 csi0 g2d_copy ON: camera YUY2 labelled RGB16, the G2D batch copies without colour conversion
+  J168L PH110       1 csi1 g2d_copy ON: camera YUY2 labelled RGB16, the G2D batch copies without colour conversion
+  SEGF PH110 ch0 15284440 /mnt/sd_cam/VD3001_20261214_013900-ch0.mp4
+  SEGF PH110 ch1 15226109 /mnt/sd_cam/VD3001_20261214_013900-ch1.mp4
+  SEGF PH110 ch2 15245267 /mnt/sd_cam/VD3001_20261214_013900-ch2.mp4
+  SEGF PH110 ch3 15230275 /mnt/sd_cam/VD3001_20261214_013900-ch3.mp4
+  GCV run=true file=null filled=0
+  exe=ef7c5bd4cbed05d2 trace=1 gc=0
+RESULT PH110 PSET=p720 h265 1280x720@110 2048kbps ae=on 추적=240 ISI가림=- 앱=prod up=y 유효=y 경고=30 x500c=[ch0=7273 ch1=7273 ch2=7273 ch3=7273] capped=9 outside=18 log_level=5 copy_on=2 ignored=0 cap_copy=0 check_ok=4 check_failed=0 skipped=0 neg=0 arg= 10:41:49
+
+#### PH120 · 4채널 1280x720 120fps · h265 · 2048 kbps · 자동 노출 on · 추적 240초 · ISI 가림 - · 앱 prod ef7c5bd4cbed05d2 (10:41:49)
+  wrap on: 앱=prod exec /root/camtest/rel1009/gsprod1013/gstApp "$@" --v4l2-sync-trace-sec 240 --channel-sync-trace-sec 240
+  cfgm: [1280,720,120,"h265",[true,true,true,true],[[0,0],[0,0],[0,0],[0,0]],[2048,1024],10000,true] 노출2=10000 bps0=[2048,2048,2048,2048] ae=[true,true,true,true] 내용=faf82b7022f0f59d
+[01:42:05] stop rc=0 took=7s active=inactive apps=[]
+  rc=0 : modprobe max9296
+  start rc=0
+[01:43:25] after start active=active
+  준비됨: 앱 pid 271438 경과=63초 CSI(초당)=32e40000.csi=121 32e50000.csi=121  (83초 기다림, 마지막 대기 이유: 앱 경과 52초)
+  M state 적재 ver=2.12 src=A533DCF9DA5C6F81E61F1D6 | 파일=acf487c3c32b63ec src=A533DCF9DA5C6F81E61F1D6 | opt=560dd38299a58ace
+  CLKREC PH120-a tis=1200000 3341826 1600000 2077261 1800000 587818 temp=64000 cool=0 dram=1000000000
+  DRVREC PH120-a up=60071.84 ver=2.12 fm=Y tn=Y cnt=12346 late=1 spin=300 hist=12164,107,43,19,14,0,0,1 fs= fhist= tfm= ttn= tcnt= pdoff=0000 pdtime_us=78614842370
+  BRK PH120-1 창 60.2초 | 보드 바쁨 31.0% (user 16.0 · nice 0.0 · system 13.1 · irq 1.4 · softirq 0.6) | 입출력 대기 1.9
+  BRK PH120-1 상주 프로세스(자기+자식): gstApp 16.54(+0.00) · chk_cam_operate 0.75(+4.59) · wifilog.sh 0.14(+1.43) · BG_Check_for_pi 0.12(+1.26) · vcm 1.17(+0.03) · wifi_checker.sh 0.11(+1.04) · chk_disk_io.sh 0.02(+0.66) · ord 0.06(+0.22) · automnt_sd_for_ 0.04(+0.22) · cron 0.00(+0.26) · automnt_sd 0.05(+0.17) · redis-server 0.12(+0.00)
+  BRK PH120-1 커널 스레드 합 1.56% · 상위: max9296_fsync(1개) 0.88 · galcore_deamon(2개) 0.34 · kworker(30개) 0.19 · rcu_preempt(1개) 0.03 · kswapd0(1개) 0.03 · max9296_enable_(2개) 0.03 · ksoftirqd(4개) 0.02 · khugepaged(1개) 0.02 · jbd2(2개) 0.01 · migration(4개) 0.00
+  BRK PH120-1 나눔: 프로세스 자기 21.0 (그중 커널 스레드 1.6) + 자식 누적 10.2 + 창 안 새 프로세스 0.0(10개) + irq 1.4 + softirq 0.6 = 33.2, 바쁨과 차이 -2.2
+  BRK PH120-1 서비스(cgroup): cam-operate 23.95 · cis 2.89 · rc-local 0.82 · ord-operate 0.29 · cron 0.26 · sd-mount 0.25 · redis-server 0.12 · systemd-udevd 0.11 · vsd-operate 0.10 · systemd-journald 0.05
+  BRK PH120-1 인터럽트/초: IPI0 interrupts 3464 · 11 arch_timer 3087 · 79 hx280enc 480 · IPI1 interrupts 409 · 81 galcore:2d 359 · 60 32e40000.csi 120 · 61 32e50000.csi 120 · IPI5 interrupts 98
+  BRK PH120-1 softirq/초: TIMER 116 · NET_TX 0 · NET_RX 0 · BLOCK 12 · TASKLET 19 · SCHED 582 · RCU 663
+  BRKSUM PH120-1 busy=31.02 user=15.97 sys=13.05 irq=1.42 sirq=0.58 app=16.54 mon=6.23 vcm=1.19 cis=2.89 meas=0.04 othsvc=2.06 kthr=1.56 rest=-1.48 isi_irq=120
+  BRK PH120-2 창 60.2초 | 보드 바쁨 30.6% (user 16.2 · nice 0.0 · system 12.4 · irq 1.4 · softirq 0.6) | 입출력 대기 0.7
+  BRK PH120-2 상주 프로세스(자기+자식): gstApp 16.33(+0.00) · chk_cam_operate 0.70(+4.31) · wifilog.sh 0.13(+1.39) · BG_Check_for_pi 0.10(+1.18) · vcm 1.14(+0.03) · wifi_checker.sh 0.10(+0.88) · chk_disk_io.sh 0.02(+0.66) · ord 0.06(+0.25) · cron 0.00(+0.26) · automnt_sd_for_ 0.04(+0.21) · automnt_sd 0.05(+0.17) · bgscan_polling. 0.00(+0.12)
+  BRK PH120-2 커널 스레드 합 1.50% · 상위: max9296_fsync(1개) 0.88 · galcore_deamon(2개) 0.34 · kworker(29개) 0.15 · kswapd0(1개) 0.04 · rcu_preempt(1개) 0.03 · max9296_enable_(2개) 0.03 · ksoftirqd(4개) 0.01 · jbd2(2개) 0.01 · khugepaged(1개) 0.00
+  BRK PH120-2 나눔: 프로세스 자기 20.7 (그중 커널 스레드 1.5) + 자식 누적 9.7 + 창 안 새 프로세스 0.0(9개) + irq 1.4 + softirq 0.6 = 32.3, 바쁨과 차이 -1.7
+  BRK PH120-2 서비스(cgroup): cam-operate 23.48 · cis 2.70 · rc-local 0.84 · ord-operate 0.30 · sd-mount 0.25 · cron 0.25 · redis-server 0.12 · systemd-udevd 0.11 · vsd-operate 0.10 · user.slice 0.07
+  BRK PH120-2 인터럽트/초: IPI0 interrupts 3449 · 11 arch_timer 3088 · 79 hx280enc 480 · IPI1 interrupts 405 · 81 galcore:2d 358 · 60 32e40000.csi 120 · 61 32e50000.csi 120 · IPI5 interrupts 98
+  BRK PH120-2 softirq/초: TIMER 116 · NET_TX 0 · NET_RX 0 · BLOCK 9 · TASKLET 18 · SCHED 581 · RCU 651
+  BRKSUM PH120-2 busy=30.60 user=16.23 sys=12.42 irq=1.39 sirq=0.56 app=16.33 mon=5.99 vcm=1.16 cis=2.70 meas=0.07 othsvc=2.07 kthr=1.50 rest=-1.17 isi_irq=120
+  CLKREC PH120-b tis=1200000 3341826 1600000 2089520 1800000 587818 temp=65000 cool=0 dram=1000000000
+  DRVREC PH120-b up=60194.43 ver=2.12 fm=Y tn=Y cnt=27057 late=1 spin=300 hist=26681,219,93,39,27,0,0,1 fs= fhist= tfm= ttn= tcnt= pdoff=0000 pdtime_us=78638864904
+  ISP i2c-2 0x11 출력 1280x720 · ISP 출력 60.0 fps · 주기 60.0 fps · MAX_FPS 30.0 · ERROR 0x0000
+  ISP i2c-2 0x12 출력 1280x720 · ISP 출력 60.0 fps · 주기 60.2 fps · MAX_FPS 30.0 · ERROR 0x0000
+  ISP i2c-1 0x11 출력 1280x720 · ISP 출력 59.4 fps · 주기 60.1 fps · MAX_FPS 30.0 · ERROR 0x0000
+  ISP i2c-1 0x12 출력 1280x720 · ISP 출력 59.9 fps · 주기 59.8 fps · MAX_FPS 30.0 · ERROR 0x0000
+  TRIG PH120 ch0 bus=2 ap=0x11 0x6112=0x0000 0x6116=0x0000
+  TRIG PH120 ch1 bus=2 ap=0x12 0x6112=0x0000 0x6116=0x0000
+  TRIG PH120 ch2 bus=1 ap=0x11 0x6112=0x0000 0x6116=0x0000
+  TRIG PH120 ch3 bus=1 ap=0x12 0x6112=0x0000 0x6116=0x0000
+  EXPO PH120 s1 ch0 bus=2 ap=0x11 ae_ctrl=0x0299 행=828 라인=8.044us 노출=6661us 상한=33333us 0x500c=6667 ISP노출=6660 이득=6.32x
+  EXPO PH120 s1 ch1 bus=2 ap=0x12 ae_ctrl=0x0299 행=828 라인=8.044us 노출=6661us 상한=33333us 0x500c=6667 ISP노출=6660 이득=5.41x
+  EXPO PH120 s1 ch2 bus=1 ap=0x11 ae_ctrl=0x0299 행=828 라인=8.044us 노출=6661us 상한=33333us 0x500c=6667 ISP노출=6660 이득=3.99x
+  EXPO PH120 s1 ch3 bus=1 ap=0x12 ae_ctrl=0x0299 행=828 라인=8.044us 노출=6661us 상한=33333us 0x500c=6667 ISP노출=6660 이득=2.78x
+  준비 bus2: state=CONSUMED generation=1161967112871873 epoch=2 mode=dual-wide table=dual width=2560 height=720 fps=120 code=0x2006 enable=3 crop_enable=0 errno=0 worker_errno=0 lease=0 match=1
+  준비 bus1: state=CONSUMED generation=1161967112871873 epoch=2 mode=dual-wide table=dual width=2560 height=720 fps=120 code=0x2006 enable=3 crop_enable=0 errno=0 worker_errno=0 lease=0 match=1
+  M kmsg since=59907.75s 경고=20
+  M kmsg [I2C:2][max9296.c:7267] sysfs_prepare_store mode=2560x720 fps=120 max_fps=60 over mode max; prepare requested (not validated, actual rate may be lower)
+  M kmsg [I2C:1][max9296.c:7267] sysfs_prepare_store mode=2560x720 fps=120 max_fps=60 over mode max; prepare requested (not validated, actual rate may be lower)
+  M kmsg [I2C:1][max9296.c:2354] max9296_configure_shared_fsync_locked peer mode=2560x720 fps=120 max_fps=60 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:2][max9296.c:2354] max9296_configure_shared_fsync_locked peer mode=2560x720 fps=120 max_fps=60 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:1][max9296.c:4678] max9296_s_frame_interval mode=2560x720 fps=120 max_fps=60 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:2][max9296.c:4678] max9296_s_frame_interval mode=2560x720 fps=120 max_fps=60 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:1][max9296.c:2669] max9296_set_fmt mode=2560x720 fps=120 max_fps=60 over mode max; proceeding (not validated, actual rate may be lower)
+  M kmsg [I2C:2][max9296.c:2669] max9296_set_fmt mode=2560x720 fps=120 max_fps=60 over mode max; proceeding (not validated, actual rate may be lower)
+  M4 kmsg since=59907.75s capped=6 outside=12 overmax=20
+  M4 kmsg [I2C:1][max9296.c:3453] exposure seed capped channel=dual-pair fps=120 requested=10000 applied=6667 cap_percent=80
+  M4 kmsg [I2C:2][max9296.c:3453] exposure seed capped channel=dual-pair fps=120 requested=10000 applied=6667 cap_percent=80
+  #AGE pid=271438 경과=266s 지금 pid=[271438] 실행=ef7c5bd4cbed05d2
+  #IRQ20 인코더 480.6/s 변환(G2D) 360.4/s
+  소스 csi1: 받음 12005 건너뜀 2386 (240015917 us)
+  소스 csi0: 받음 11893 건너뜀 2497 (240015924 us)
+  → csi1: 건너뜀 비율 16.580% (2386 / 14391) · 받은 율 50.02 fps
+  → csi0: 건너뜀 비율 17.352% (2497 / 14390) · 받은 율 49.55 fps
+  BENCH PH120#1 fork=0.859 0.402 0.457 mem=0.179 0.001 0.169 comp=0.891 0.876 0.005 cur=1600000
+  BENCH PH120#2 fork=0.857 0.394 0.455 mem=0.176 0.005 0.169 comp=0.886 0.877 0.004 cur=1600000
+  BENCH PH120#3 fork=0.865 0.355 0.507 mem=0.172 0.001 0.168 comp=0.886 0.877 0.004 cur=1600000
+  V PH120 01:48:36 pkg=1.0.0.13 boot=a35e06a3 up=60277s lifecycle=ACTIVE 재부팅키=false cam-operate=active
+  V PH120 앱 pid=271438 경과=294s 실행=ef7c5bd4cbed05d2 파일=7416ba3fe646140b 추적 인자=1
+  V PH120 구성 isi=[cantops,imx8mp-isi-ext cantops,imx8mn-isi-ext ] max9296=2.12 src=A533DCF9DA5C6F81E61F1D6 옵션파일=없음
+  V PH120 설정 파일=[1280,720,120,"h265",[true,true,true,true],[[0,0],[0,0],[0,0],[0,0]],[2048,1024],10000,true] 내용=faf82b7022f0f59d
+  V PH120 실행 사본=[1280,720,120,"h265",[true,true,true,true],[[0,0],[0,0],[0,0],[0,0]],[2048,1024],10000,true] 내용=2083a3595ffc6b21
+  V PH120 Q PH120 csi0=120.1 csi1=120.1 enc=486.5 isi0=60.1 isi1=60.1  err0=0 err1=0 des0312=00/00 app_age=303s lifecycle=ACTIVE hs_now= | 
+  V PH120 SEQ 기동=2026-12-14 01:42:28 모드=2560x720@120 계획=camera_hard_reset 첫준비=o 첫검사=[ch0,ch1] 순서=oFgr 매개변수csi_rate=10 덮어쓰기줄=0
+  V PH120 상태 파일=[{"b":"gstreamer","id":"ch0","s":"OK","c":"NONE"},{"b":"recording","id":"ch0","s":"OK","c":"NONE"},{"b":"gstreamer","id":"ch1","s":"OK","c":"NONE"},{"b":"recording","id":"ch1","s":"OK","c":"NONE"},{"b":"gstreamer","id":"ch2","s":"OK","c":"NONE"},{"b":"recording","id":"ch2","s":"OK","c":"NONE"},{"b":"gstreamer","id":"ch3","s":"OK","c":"NONE"},{"b":"recording","id":"ch3","s":"OK","c":"NONE"}]
+  V PH120 SEG ch0 codec=hevc profile=Main 1280x720 avg=120/1 frames=7200 dur=60.000000 size=15380093 닫힌 지 48초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V PH120 SEG ch1 codec=hevc profile=Main 1280x720 avg=120/1 frames=7200 dur=60.000000 size=15383239 닫힌 지 48초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V PH120 SEG ch2 codec=hevc profile=Main 1280x720 avg=120/1 frames=7200 dur=60.000000 size=15378612 닫힌 지 47초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V PH120 SEG ch3 codec=hevc profile=Main 1280x720 avg=120/1 frames=7200 dur=60.000000 size=15374299 닫힌 지 47초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V PH120 SEGSET 묶음=20261214_014700 채널=4 코덱=hevc,hevc,hevc,hevc
+  J168 PH120 pid=271438 log_level=5 copy_on=0 ignored=0 cap_copy=0 check_ok=4 check_failed=0 skipped=0 neg=0 arg= 
+  J168L PH120       1 ch0 g2d crop check ok: 64 sample pixels match (x=1280, 1280x720)
+  J168L PH120       1 ch1 g2d crop check ok: 64 sample pixels match (x=0, 1280x720)
+  J168L PH120       1 ch2 g2d crop check ok: 64 sample pixels match (x=1280, 1280x720)
+  J168L PH120       1 ch3 g2d crop check ok: 64 sample pixels match (x=0, 1280x720)
+  SEGF PH120 ch0 15406602 /mnt/sd_cam/VD3001_20261214_014600-ch0.mp4
+  SEGF PH120 ch1 15404823 /mnt/sd_cam/VD3001_20261214_014600-ch1.mp4
+  SEGF PH120 ch2 15393561 /mnt/sd_cam/VD3001_20261214_014600-ch2.mp4
+  SEGF PH120 ch3 15404967 /mnt/sd_cam/VD3001_20261214_014600-ch3.mp4
+  GCV run=true file=null filled=0
+  exe=ef7c5bd4cbed05d2 trace=1 gc=0
+RESULT PH120 PSET=p720 h265 1280x720@120 2048kbps ae=on 추적=240 ISI가림=- 앱=prod up=y 유효=n(g2d_copy ON 로그가 없다) 경고=20 x500c=[ch0=6667 ch1=6667 ch2=6667 ch3=6667] capped=6 outside=12 log_level=5 copy_on=0 ignored=0 cap_copy=0 check_ok=4 check_failed=0 skipped=0 neg=0 arg= 10:48:56
+
+## 되돌리기 (10:48:56)
+  CLK free cpus=0 1 2 3 gov=ondemand min=1200000 max=1800000 cur=1800000
+  IDLE on pdoff=0000
+  wrap off: 파일=ef7c5bd4cbed05d2 (제품 판 ef7c5bd4cbed05d2)
+  rbkey: 재부팅키=true
+ALLDONE 2026-12-14 10:49:00

@@ -30,11 +30,22 @@
  * The driver never writes R0x201C and
  * tests/max9296_360p_zoom_exposure_test.py pins it automatic, so a
  * qualification build always sees 11.867 us -- faster than 14.80, so the 60
- * fps ceiling below holds with more margin, not less.  See
+ * fps ceiling measured on that firmware held with more margin, not less.  See
  * docs/exposure-limits.md section 2.3.)
  * Board measurement recorded 1280x720 delivering 54.0-55.5 fps
  * at a 60 fps request with no firmware, driver or DTS change, so the previous
- * 30 fps ceiling was a driver-side limit rather than a hardware one.  1080p is
+ * 30 fps ceiling was a driver-side limit rather than a hardware one.
+ * Those 720p figures predate the AP1302 firmware the package ships since
+ * 1.0.0.13 (450c).  Re-measured on .4 on 2026-12-14 (#133) with that package:
+ * 4 channels as two 2560x720 pairs, H.265 2048 kbps, auto exposure, one 240 s
+ * app trace per point.  60 / 80 / 90 / 95 / 100 fps requests delivered 59.99 /
+ * 79.9 / 89.7 / 94.4 / 98.7 fps, skipping 0.03 / 0.14 / 0.30 / 0.68 / 1.27 %
+ * (the worse port), and the sensor side produced the full requested count up
+ * to 100.  At 110 and 120 the sensor side produced half the request or less,
+ * with auto exposure and with 2000 us manual exposure alike, so the ceiling
+ * is 100.  The ISP reports an 8.044 us 720p line time on that firmware; over
+ * the 1080-line window that is about 8.7 ms, close to the 9.09 ms period of
+ * 110 fps (an estimate, not measured).  1080p is
  * different and keeps 30: its 26.27 us line time cannot read a frame inside a
  * 60 fps trigger period, so the AP1302 falls back to integer trigger division
  * and gets worse (40 -> 19.9, 60 -> 19.8 fps).  Lifting that needs a vendor
@@ -46,7 +57,7 @@
  * preview path stays gated on the 640x360 output size, so HD does not inherit
  * it.  The exposure-write safety limit stays 30 fps for every mode. */
 #ifndef MAX9296_HD_MAX_FPS
-#define MAX9296_HD_MAX_FPS 60U
+#define MAX9296_HD_MAX_FPS 100U
 #endif
 
 /* Hard request ceiling for every mode: the AR0234 rating, 120 fps per

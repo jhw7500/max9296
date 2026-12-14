@@ -1,0 +1,50 @@
+{"command":"board with","coordinates":{"holder":{"board_id":"pim","holder_id":"<holder>","session":"<session>","mode":"exclusive","purpose":"max9296#133 확인: 설치된 설정 복귀","acquired_at":"2026-12-14T10:56:08.324Z","granted_until":"2026-12-14T11:26:08.324Z","liveness_tracked":true},"shortened":false,"evicted_expired":[],"cross_session":false}}
+### 마무리 시작 2026-12-14 19:56:08 KST · 보드 .4
+  보드 도구 해시: cc91445ea628f9cb 3a94a295b9bd478a 0a22b0fc22845f79 ce9be960aaed53c1 1c36e85834535f42 39e211bf58dc2eba 0e448c477d6ec24c 
+  ISP 도구: /root/camtest/fwtest/r-fwx.sh
+  wrap off: 이미 제품 판 파일=ef7c5bd4cbed05d2
+  rbkey: 재부팅키=true
+  cfg orig: [1920,1080,15,"h265",[false,true,false,true],[[0,0],[0,0],[0,0],[0,0]],[2048,1024],5000,true] 내용=d9b7f38b7287ebd3
+  DIFF 경로 187 → 187개, 값이 다른 경로 0개
+  설정 파일 바이트 해시: d97a702252a9517e (기대 bk13 d97a702252a9517e)
+[10:56:29] stop rc=0 took=8s active=inactive apps=[]
+  start rc=0
+[10:58:59] after start active=active
+  준비됨: 앱 pid 1805667 경과=70초 CSI(초당)=32e40000.csi=30 32e50000.csi=30  (3초 기다림, 마지막 대기 이유: 없음)
+  V final 11:00:18 pkg=1.0.0.13 boot=bacaa517 up=25302s lifecycle=ACTIVE 재부팅키=true cam-operate=active
+  V final 앱 pid=1805667 경과=149s 실행=ef7c5bd4cbed05d2 파일=ef7c5bd4cbed05d2 추적 인자=0
+  V final 구성 isi=[cantops,imx8mp-isi-ext cantops,imx8mn-isi-ext ] max9296=2.12 src=BBAD9A7B96B91881E80785C 옵션파일=없음
+  V final 설정 파일=[1920,1080,15,"h265",[false,true,false,true],[[0,0],[0,0],[0,0],[0,0]],[2048,1024],5000,true] 내용=d9b7f38b7287ebd3
+  V final 실행 사본=[1920,1080,15,"h265",[false,true,false,true],[[0,0],[0,0],[0,0],[0,0]],[2048,1024],5000,true] 내용=aaac1daba0cb579f
+  V final Q final csi0=29.9 csi1=29.9 enc=29.9 isi0=14.9 isi1=14.9  err0=0 err1=0 des0312=00/00 app_age=156s lifecycle=ACTIVE hs_now= | 
+  V final SEQ 기동=2026-12-14 10:56:30 모드=1920x1080@15 계획=camera_hard_reset 첫준비=X 첫검사=[ch1] 순서=XFmo 매개변수csi_rate=10 덮어쓰기줄=0
+  V final 상태 파일=[{"b":"gstreamer","id":"ch1","s":"OK","c":"NONE"},{"b":"recording","id":"ch1","s":"OK","c":"NONE"},{"b":"gstreamer","id":"ch3","s":"OK","c":"NONE"},{"b":"recording","id":"ch3","s":"OK","c":"NONE"}]
+  V final SEG ch1 codec=hevc profile=Main 1920x1080 avg=15/1 frames=880 dur=58.666667 size=14999907 닫힌 지 27초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V final SEG ch3 codec=hevc profile=Main 1920x1080 avg=15/1 frames=880 dur=58.666667 size=14955580 닫힌 지 26초 rc=0 ffprobe: /usr/lib/libOpenCL.so.1: no version information available (required by 
+  V final SEGSET 묶음=20261214_105900 채널=2 코덱=hevc,hevc
+  M state 적재 ver=2.12 src=BBAD9A7B96B91881E80785C | 파일=560dd38299a58ace src=BBAD9A7B96B91881E80785C | opt=560dd38299a58ace | 보관=ed0f2e54bb6b55ec | 부팅 뒤 경고 누적=19
+  CLK fix cpus=0 1 2 3 gov=ondemand min=1600000 max=1600000 cur=1600000
+  CLKREC orig-a tis=1200000 1601160 1600000 704379 1800000 228724 temp=59000 cool=0 dram=1000000000
+  BRK orig-1 창 60.1초 | 보드 바쁨 9.8% (user 3.4 · nice 0.0 · system 5.7 · irq 0.5 · softirq 0.2) | 입출력 대기 0.5
+  BRK orig-1 상주 프로세스(자기+자식): chk_cam_operate 0.49(+2.95) · gstApp 1.22(+0.00) · wifilog.sh 0.10(+0.97) · BG_Check_for_pi 0.07(+0.86) · wifi_checker.sh 0.07(+0.63) · vcm 0.51(+0.02) · chk_disk_io.sh 0.01(+0.45) · ord 0.03(+0.16) · automnt_sd_for_ 0.03(+0.15) · automnt_sd 0.04(+0.12) · cron 0.00(+0.12) · systemd-udevd 0.01(+0.07)
+  BRK orig-1 커널 스레드 합 0.32% · 상위: kworker(28개) 0.10 · max9296_fsync(1개) 0.09 · rcu_preempt(1개) 0.08 · kswapd0(1개) 0.02 · max9296_enable_(2개) 0.02 · migration(4개) 0.00 · kcompactd0(1개) 0.00 · khugepaged(1개) 0.00 · jbd2(2개) 0.00
+  BRK orig-1 나눔: 프로세스 자기 3.2 (그중 커널 스레드 0.3) + 자식 누적 6.6 + 창 안 새 프로세스 0.0(12개) + irq 0.5 + softirq 0.2 = 10.6, 바쁨과 차이 -0.7
+  BRK orig-1 서비스(cgroup): cam-operate 6.10 · cis 1.91 · rc-local 0.56 · ord-operate 0.20 · sd-mount 0.17 · systemd-udevd 0.09 · redis-server 0.07 · cron 0.06 · vsd-operate 0.05 · containerd 0.03
+  BRK orig-1 인터럽트/초: 11 arch_timer 2574 · IPI0 interrupts 496 · 14 timer@306a0000 192 · IPI5 interrupts 97 · IPI1 interrupts 41 · IPI4 interrupts 31 · 60 32e40000.csi 30 · 61 32e50000.csi 30
+  BRK orig-1 softirq/초: TIMER 97 · NET_TX 0 · NET_RX 0 · BLOCK 8 · TASKLET 15 · SCHED 355 · RCU 478
+  BRKSUM orig-1 busy=9.84 user=3.44 sys=5.66 irq=0.50 sirq=0.24 app=1.22 mon=4.35 vcm=0.53 cis=1.91 meas=0.03 othsvc=1.27 kthr=0.32 rest=-0.53 isi_irq=30
+  BRK orig-2 창 60.1초 | 보드 바쁨 9.9% (user 3.5 · nice 0.0 · system 5.7 · irq 0.5 · softirq 0.2) | 입출력 대기 0.5
+  BRK orig-2 상주 프로세스(자기+자식): chk_cam_operate 0.50(+3.04) · gstApp 1.21(+0.00) · wifilog.sh 0.10(+0.97) · BG_Check_for_pi 0.07(+0.82) · wifi_checker.sh 0.07(+0.62) · vcm 0.51(+0.02) · chk_disk_io.sh 0.01(+0.45) · ord 0.04(+0.18) · cron 0.00(+0.17) · automnt_sd_for_ 0.03(+0.14) · automnt_sd 0.04(+0.11) · systemd-udevd 0.01(+0.08)
+  BRK orig-2 커널 스레드 합 0.34% · 상위: kworker(25개) 0.11 · rcu_preempt(1개) 0.10 · max9296_fsync(1개) 0.09 · max9296_enable_(2개) 0.03 · kswapd0(1개) 0.01 · ksoftirqd(4개) 0.01
+  BRK orig-2 나눔: 프로세스 자기 3.2 (그중 커널 스레드 0.3) + 자식 누적 6.7 + 창 안 새 프로세스 0.0(10개) + irq 0.5 + softirq 0.2 = 10.7, 바쁨과 차이 -0.8
+  BRK orig-2 서비스(cgroup): cam-operate 6.14 · cis 1.90 · rc-local 0.57 · ord-operate 0.21 · cron 0.17 · sd-mount 0.16 · systemd-udevd 0.09 · redis-server 0.07 · vsd-operate 0.05 · user.slice 0.03
+  BRK orig-2 인터럽트/초: 11 arch_timer 2581 · IPI0 interrupts 501 · 14 timer@306a0000 189 · IPI5 interrupts 97 · 244 lrdmwl_pcie 38 · IPI1 interrupts 38 · IPI4 interrupts 31 · 60 32e40000.csi 30
+  BRK orig-2 softirq/초: TIMER 99 · NET_TX 0 · NET_RX 0 · BLOCK 7 · TASKLET 21 · SCHED 351 · RCU 483
+  BRKSUM orig-2 busy=9.94 user=3.45 sys=5.73 irq=0.50 sirq=0.25 app=1.21 mon=4.40 vcm=0.53 cis=1.90 meas=0.03 othsvc=1.38 kthr=0.34 rest=-0.60 isi_irq=30
+  CLKREC orig-b tis=1200000 1601160 1600000 716529 1800000 228724 temp=58000 cool=0 dram=1000000000
+  BENCH orig#1 fork=0.558 0.322 0.249 mem=0.144 0.001 0.140 comp=0.884 0.874 0.004 cur=1600000
+  BENCH orig#2 fork=0.554 0.299 0.274 mem=0.141 0.001 0.140 comp=0.880 0.870 0.008 cur=1600000
+  BENCH orig#3 fork=0.512 0.310 0.226 mem=0.140 0.001 0.139 comp=0.882 0.866 0.012 cur=1600000
+  CLK free cpus=0 1 2 3 gov=ondemand min=1200000 max=1800000 cur=1200000
+RESULT z ok=y boot=bacaa517
+ALLDONE 2026-12-14 20:03:08

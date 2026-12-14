@@ -7,7 +7,7 @@
 #endif
 
 #ifndef MAX9296_HD_EXPECTED_MAX_FPS
-#define MAX9296_HD_EXPECTED_MAX_FPS 60U
+#define MAX9296_HD_EXPECTED_MAX_FPS 100U
 #endif
 
 static unsigned int checks;
@@ -184,6 +184,33 @@ static void test_fps_request_policy_is_exhaustive(void) {
   CHECK(max9296_fps_request_policy(0U, 0U) == MAX9296_FPS_REQUEST_REJECT);
 }
 
+/* #133: the 720p mode-table ceiling is where the over-mode-max warning
+ * starts.  Requests up to it are qualified, the rest up to the hard ceiling
+ * warn, and anything above that is rejected.  With the ceiling back at 60,
+ * 61..100 become warnings and this fails. */
+static void test_hd_request_window_follows_the_mode_table(void) {
+  static const unsigned int widths[] = {1280U, 2560U};
+  unsigned int index;
+  unsigned int fps;
+
+  for (index = 0; index < sizeof(widths) / sizeof(widths[0]); index++) {
+    unsigned int mode_max = max9296_mode_max_fps(widths[index], 720U);
+
+    CHECK(mode_max == MAX9296_HD_EXPECTED_MAX_FPS);
+    for (fps = 1U; fps <= MAX9296_FPS_HARD_MAX + 1U; fps++) {
+      enum max9296_fps_request_result expected;
+
+      if (fps > MAX9296_FPS_HARD_MAX)
+        expected = MAX9296_FPS_REQUEST_REJECT;
+      else if (fps > MAX9296_HD_EXPECTED_MAX_FPS)
+        expected = MAX9296_FPS_REQUEST_WARN;
+      else
+        expected = MAX9296_FPS_REQUEST_ALLOW;
+      CHECK(max9296_fps_request_policy(fps, mode_max) == expected);
+    }
+  }
+}
+
 static void test_full_fov_roi_is_normalized(void) {
   CHECK(MAX9296_PREVIEW_ROI_X0 == 0x0000U);
   CHECK(MAX9296_PREVIEW_ROI_Y0 == 0x0000U);
@@ -244,6 +271,7 @@ int main(void) {
   test_only_360p_exposes_the_high_fps_policy();
   test_high_fps_manual_exposure_warns_without_rejection();
   test_fps_request_policy_is_exhaustive();
+  test_hd_request_window_follows_the_mode_table();
   test_full_fov_roi_is_normalized();
 
   printf("max9296 360p policy: %u checks, %u failures -> %s\n", checks,

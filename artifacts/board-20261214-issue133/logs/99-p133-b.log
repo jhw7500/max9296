@@ -1,0 +1,238 @@
+{"command":"board with","coordinates":{"holder":{"board_id":"pim","holder_id":"<holder>","session":"<session>","mode":"exclusive","purpose":"max9296#133 확인: 720p100 기동 반복 10번(#133 시험 모듈, 재부팅 키 끔·되돌림)","acquired_at":"2026-12-14T10:17:51.156Z","granted_until":"2026-12-14T11:47:51.156Z","liveness_tracked":true},"shortened":false,"evicted_expired":[],"cross_session":false}}
+### #133 시험 모듈 4채널 720p100 기동 반복 시작 10번 2026-12-14 19:17:51 KST · 보드 .4
+  보드 도구 해시: cc91445ea628f9cb 3a94a295b9bd478a 0a22b0fc22845f79 ce9be960aaed53c1 1c36e85834535f42 39e211bf58dc2eba 0e448c477d6ec24c 
+  ISP 도구: /root/camtest/fwtest/r-fwx.sh
+  #124 도구 해시: 0b3accdce3860195 (호스트 0b3accdce3860195)
+  P b-start 10:17:56 pkg=1.0.0.13 dpkg상태=ii audit=0줄 cam-operate=active ord=active vsd=active 앱 pid=[1466145] 앱 파일=ef7c5bd4cbed05d2 update_edgeconf=bbcc8b9a2602 기준 설정=2dd591262a3a 재부팅키=true boot=bacaa517
+  M state 적재 ver=2.12 src=A533DCF9DA5C6F81E61F1D6 | 파일=55078c623db77593 src=A533DCF9DA5C6F81E61F1D6 | opt=560dd38299a58ace
+  PRE isi=cantops,imx8mp-isi-ext hs=40,40 rate=10 fw=v4l-ap1302-ar0234-450c.fw isiko=y
+  rbkey: 재부팅키=false
+  wrap off: 이미 제품 판 파일=ef7c5bd4cbed05d2
+
+### 4채널 720p100 기동 10번 (19:18:05) — 판정: 포트마다 CSI 160~399·ISI 80 이상·CSI 오류 0, 그리고 over mode max 0
+  cfgm: [1280,720,100,"h265",[true,true,true,true],[[0,0],[0,0],[0,0],[0,0]],[2048,1024],10000,true] 노출2=10000 bps0=[2048,2048,2048,2048] ae=[true,true,true,true] 내용=50d358c696cea5e0
+
+#### 시작 b100-1 (19:18:18)
+[10:18:27] stop rc=0 took=9s active=inactive apps=[]
+  catch launched
+  start rc=0
+  (300초 안에 준비 안 됨, 마지막 이유: 앱 경과 29초)
+  준비 n 대기 306s
+  VERDICT b100-1 fail first_part_up=22851.47 now=22854.63 got=[ch2 ch3 ]
+  REG des1 0331=0xa0 0320=0x2a des2 0331=0xa0 0320=0x2a 
+  JCHK JLINES 1272 file=/root/camtest/fhd60/jrn-b100-1.txt
+  JCHK Dec 14 10:25:35.345844 pim-camera-v016 root[1633516]: [CAM][cam_recovery_actions] action begin: module_reload request=<request-id>
+  JCHK Dec 14 10:25:41.442379 pim-camera-v016 gstApp[1634169]: [CFG][parser.cpp:1220] sync_config v4l2_trace_sec:0 v4l2_log_frames:0 channel_trace_sec:0 rtsp_trace_sec:0 stall_ch:-1 stall_after_sec:0 stall_duration_sec:0
+  JCHK Dec 14 10:25:44.616065 pim-camera-v016 root[1634585]: [CAM][cam_recovery_actions] action ok: module_reload request=<request-id>
+  JCHK Dec 14 10:26:08.847414 pim-camera-v016 root[1636887]: [CAM][cam_recovery_actions] action begin: gstapp_restart request=<request-id>
+  JCHK Dec 14 10:26:11.377342 pim-camera-v016 gstApp[1637155]: [CFG][parser.cpp:1220] sync_config v4l2_trace_sec:0 v4l2_log_frames:0 channel_trace_sec:0 rtsp_trace_sec:0 stall_ch:-1 stall_after_sec:0 stall_duration_sec:0
+  JCHK Dec 14 10:26:11.576692 pim-camera-v016 root[1637239]: [CAM][cam_recovery_actions] action ok: gstapp_restart request=<request-id>
+  JCHK Dec 14 10:26:41.254462 pim-camera-v016 root[1639833]: [RST][chk_cam_operate.sh:2132] mp4,srt file chk ok: en=[ch0,ch1,ch2,ch3] disc=[] chk=[ch0,ch1,ch2,ch3] srt=[ok]
+  지금 Q b100-1-a csi0=200.1 csi1=200.1 enc=400.0 isi0=100.1 isi1=100.1  err0=0 err1=0 des0312=00/00 app_age=37s lifecycle=ACTIVE hs_now= | 
+  지금 Q b100-1-b csi0=200.0 csi1=200.0 enc=400.6 isi0=100.0 isi1=100.0  err0=0 err1=0 des0312=00/00 app_age=44s lifecycle=ACTIVE hs_now= | 
+  J168 b100-1 pid=1637155 log_level=5 copy_on=2 ignored=0 cap_copy=0 check_ok=4 check_failed=0 skipped=0 neg=0 arg=g2dCopy:1 
+  M4 kmsg since=22792.44s capped=8 outside=17 overmax=0
+  M4 kmsg [I2C:1][max9296.c:3453] exposure seed capped channel=dual-pair fps=100 requested=10000 applied=8000 cap_percent=80
+  M4 kmsg [I2C:2][max9296.c:3453] exposure seed capped channel=dual-pair fps=100 requested=10000 applied=8000 cap_percent=80
+TRY b100-1 ready=n catch=fail clean0=y clean1=y both=n storm=n chk_fail=0 overmax=0 19:26:58
+
+#### 시작 b100-2 (19:26:58)
+[10:27:12] stop rc=0 took=13s active=inactive apps=[]
+  catch launched
+  start rc=0
+  준비됨: 앱 pid 1645841 경과=68초 CSI(초당)=32e40000.csi=198 32e50000.csi=197  (51초 기다림, 마지막 대기 이유: 앱 경과 56초)
+  준비 y 대기 51s
+  VERDICT b100-2 ok first_part_up=23375.31 now=23375.40 got=[ch0 ch1 ch2 ch3 ]
+  REG des1 0331=0xa0 0320=0x2a des2 0331=0xa0 0320=0x2a 
+  지금 Q b100-2-a csi0=199.2 csi1=199.2 enc=400.9 isi0=99.6 isi1=99.6  err0=0 err1=0 des0312=00/00 app_age=77s lifecycle=ACTIVE hs_now= | 
+  지금 Q b100-2-b csi0=200.1 csi1=200.1 enc=405.3 isi0=100.1 isi1=100.1  err0=0 err1=0 des0312=00/00 app_age=84s lifecycle=ACTIVE hs_now= | 
+  M4 kmsg since=23317.26s capped=4 outside=8 overmax=0
+  M4 kmsg [I2C:1][max9296.c:3453] exposure seed capped channel=dual-pair fps=100 requested=10000 applied=8000 cap_percent=80
+  M4 kmsg [I2C:2][max9296.c:3453] exposure seed capped channel=dual-pair fps=100 requested=10000 applied=8000 cap_percent=80
+TRY b100-2 ready=y catch=ok clean0=y clean1=y both=y storm=n chk_fail=0 overmax=0 19:29:19
+
+#### 시작 b100-3 (19:29:19)
+[10:29:32] stop rc=0 took=13s active=inactive apps=[]
+  catch launched
+  start rc=0
+  준비됨: 앱 pid 1667219 경과=69초 CSI(초당)=32e40000.csi=202 32e50000.csi=202  (51초 기다림, 마지막 대기 이유: 앱 경과 57초)
+  준비 y 대기 51s
+  VERDICT b100-3 fail first_part_up=23515.12 now=23518.27 got=[ch2 ch3 ]
+  REG des1 0331=0xa0 0320=0x2a des2 0331=0xa0 0320=0x2a 
+  JCHK JLINES 1501 file=/root/camtest/fhd60/jrn-b100-3.txt
+  JCHK Dec 14 10:30:44.227098 pim-camera-v016 root[1661298]: [CAM][cam_recovery_actions] action begin: module_reload request=<request-id>
+  JCHK Dec 14 10:30:50.323731 pim-camera-v016 gstApp[1661923]: [CFG][parser.cpp:1220] sync_config v4l2_trace_sec:0 v4l2_log_frames:0 channel_trace_sec:0 rtsp_trace_sec:0 stall_ch:-1 stall_after_sec:0 stall_duration_sec:0
+  JCHK Dec 14 10:30:53.481989 pim-camera-v016 root[1662301]: [CAM][cam_recovery_actions] action ok: module_reload request=<request-id>
+  JCHK Dec 14 10:31:17.154896 pim-camera-v016 root[1664506]: [RST][chk_cam_operate.sh:2065] mp4,srt file chk fail: en=[ch0,ch1,ch2,ch3] disc=[] chk=[ch0,ch1,ch2,ch3] miss=[ch0,ch1] srt=[ok] (retry=3 boot=0 total=3)
+  JCHK Dec 14 10:31:18.731986 pim-camera-v016 root[1664618]: [RST][chk_cam_operate.sh:300] isp evidence before file check failure request: ch0=STALL(0>0) ch1=STALL(0>0) not-streaming | ch2=ok(210>58) ch3=ok(210>58)
+  JCHK Dec 14 10:31:28.217969 pim-camera-v016 root[1665608]: [CAM][cam_recovery_actions] action begin: camera_hard_reset request=<request-id>
+  JCHK Dec 14 10:31:54.126696 pim-camera-v016 gstApp[1667219]: [CFG][parser.cpp:1220] sync_config v4l2_trace_sec:0 v4l2_log_frames:0 channel_trace_sec:0 rtsp_trace_sec:0 stall_ch:-1 stall_after_sec:0 stall_duration_sec:0
+  JCHK Dec 14 10:31:57.306930 pim-camera-v016 root[1667612]: [CAM][cam_recovery_actions] action ok: camera_hard_reset request=<request-id>
+  JCHK Dec 14 10:32:24.519928 pim-camera-v016 root[1670276]: [RST][chk_cam_operate.sh:2132] mp4,srt file chk ok: en=[ch0,ch1,ch2,ch3] disc=[] chk=[ch0,ch1,ch2,ch3] srt=[ok]
+  지금 Q b100-3-a csi0=200.1 csi1=200.1 enc=399.6 isi0=100.1 isi1=100.1  err0=0 err1=0 des0312=00/00 app_age=79s lifecycle=ACTIVE hs_now= | 
+  지금 Q b100-3-b csi0=200.2 csi1=200.2 enc=400.2 isi0=100.1 isi1=100.1  err0=0 err1=0 des0312=00/00 app_age=86s lifecycle=ACTIVE hs_now= | 
+  M4 kmsg since=23457.65s capped=8 outside=16 overmax=0
+  M4 kmsg [I2C:1][max9296.c:3453] exposure seed capped channel=dual-pair fps=100 requested=10000 applied=8000 cap_percent=80
+  M4 kmsg [I2C:2][max9296.c:3453] exposure seed capped channel=dual-pair fps=100 requested=10000 applied=8000 cap_percent=80
+TRY b100-3 ready=y catch=fail clean0=y clean1=y both=y storm=n chk_fail=1 overmax=0 19:33:20
+
+#### 시작 b100-4 (19:33:20)
+[10:33:29] stop rc=0 took=8s active=inactive apps=[]
+  catch launched
+  start rc=0
+  준비됨: 앱 pid 1683152 경과=60초 CSI(초당)=32e40000.csi=202 32e50000.csi=202  (39초 기다림, 마지막 대기 이유: 앱 경과 49초)
+  준비 y 대기 39s
+  VERDICT b100-4 fail first_part_up=23751.34 now=23754.50 got=[ch2 ch3 ]
+  REG des1 0331=0xa0 0320=0x2a des2 0331=0xa0 0320=0x2a 
+  JCHK JLINES 1432 file=/root/camtest/fhd60/jrn-b100-4.txt
+  JCHK Dec 14 10:34:06.098065 pim-camera-v016 root[1678397]: [CAM][cam_recovery_actions] action begin: module_reload request=<request-id>
+  JCHK Dec 14 10:34:10.205108 pim-camera-v016 gstApp[1678900]: [CFG][parser.cpp:1220] sync_config v4l2_trace_sec:0 v4l2_log_frames:0 channel_trace_sec:0 rtsp_trace_sec:0 stall_ch:-1 stall_after_sec:0 stall_duration_sec:0
+  JCHK Dec 14 10:34:13.343347 pim-camera-v016 root[1679345]: [CAM][cam_recovery_actions] action ok: module_reload request=<request-id>
+  JCHK Dec 14 10:34:30.840522 pim-camera-v016 root[1681219]: [RST][chk_cam_operate.sh:2065] mp4,srt file chk fail: en=[ch0,ch1,ch2,ch3] disc=[] chk=[ch0,ch1,ch2,ch3] miss=[ch0,ch1] srt=[ok] (retry=0 boot=0 total=0)
+  JCHK Dec 14 10:34:32.526289 pim-camera-v016 root[1681415]: [RST][chk_cam_operate.sh:300] isp evidence before file check failure request: ch0=STALL(0>0) ch1=STALL(0>0) not-streaming | ch2=ok(117>221) ch3=ok(117>221)
+  JCHK Dec 14 10:34:33.089103 pim-camera-v016 root[1681445]: [RST][chk_cam_operate.sh:256] skip gstapp_restart: gstApp pid=1678900 started with ch0,ch1 off by MAX9296 prepare failure, which only module_reload clears (retry=3 boot=0 total=3)
+  JCHK Dec 14 10:34:42.718428 pim-camera-v016 root[1682491]: [CAM][cam_recovery_actions] action begin: module_reload request=<request-id>
+  JCHK Dec 14 10:34:48.828978 pim-camera-v016 gstApp[1683152]: [CFG][parser.cpp:1220] sync_config v4l2_trace_sec:0 v4l2_log_frames:0 channel_trace_sec:0 rtsp_trace_sec:0 stall_ch:-1 stall_after_sec:0 stall_duration_sec:0
+  JCHK Dec 14 10:34:52.002112 pim-camera-v016 root[1683534]: [CAM][cam_recovery_actions] action ok: module_reload request=<request-id>
+  JCHK Dec 14 10:35:18.414524 pim-camera-v016 root[1685978]: [RST][chk_cam_operate.sh:2132] mp4,srt file chk ok: en=[ch0,ch1,ch2,ch3] disc=[] chk=[ch0,ch1,ch2,ch3] srt=[ok]
+  지금 Q b100-4-a csi0=200.1 csi1=200.1 enc=401.0 isi0=100.1 isi1=100.1  err0=0 err1=0 des0312=01/00 app_age=70s lifecycle=ACTIVE hs_now= | 
+  지금 Q b100-4-b csi0=199.7 csi1=199.7 enc=399.7 isi0=99.9 isi1=99.9  err0=0 err1=0 des0312=00/00 app_age=77s lifecycle=ACTIVE hs_now= | 
+  M4 kmsg since=23693.90s capped=6 outside=12 overmax=0
+  M4 kmsg [I2C:1][max9296.c:3453] exposure seed capped channel=dual-pair fps=100 requested=10000 applied=8000 cap_percent=80
+  M4 kmsg [I2C:2][max9296.c:3453] exposure seed capped channel=dual-pair fps=100 requested=10000 applied=8000 cap_percent=80
+TRY b100-4 ready=y catch=fail clean0=y clean1=y both=y storm=n chk_fail=1 overmax=0 19:36:06
+
+#### 시작 b100-5 (19:36:06)
+[10:36:15] stop rc=0 took=8s active=inactive apps=[]
+  catch launched
+  start rc=0
+  준비됨: 앱 pid 1699227 경과=65초 CSI(초당)=32e40000.csi=202 32e50000.csi=202  (39초 기다림, 마지막 대기 이유: 앱 경과 53초)
+  준비 y 대기 39s
+  VERDICT b100-5 fail first_part_up=23917.51 now=23920.66 got=[ch2 ch3 ]
+  REG des1 0331=0xa0 0320=0x2a des2 0331=0xa0 0320=0x2a 
+  JCHK JLINES 1357 file=/root/camtest/fhd60/jrn-b100-5.txt
+  JCHK Dec 14 10:36:56.262554 pim-camera-v016 gstApp[1693869]: [CFG][parser.cpp:1220] sync_config v4l2_trace_sec:0 v4l2_log_frames:0 channel_trace_sec:0 rtsp_trace_sec:0 stall_ch:-1 stall_after_sec:0 stall_duration_sec:0
+  JCHK Dec 14 10:36:59.426759 pim-camera-v016 root[1694319]: [CAM][cam_recovery_actions] action ok: module_reload request=<request-id>
+  JCHK Dec 14 10:37:25.933586 pim-camera-v016 root[1697441]: [RST][chk_cam_operate.sh:2065] mp4,srt file chk fail: en=[ch0,ch1,ch2,ch3] disc=[] chk=[ch0,ch1,ch2,ch3] miss=[ch0,ch1] srt=[ok] (retry=0 boot=0 total=0)
+  JCHK Dec 14 10:37:27.460441 pim-camera-v016 root[1697534]: [RST][chk_cam_operate.sh:300] isp evidence before file check failure request: ch0=STALL(0>0) ch1=STALL(0>0) not-streaming | ch2=ok(255>102) ch3=ok(253>101)
+  JCHK Dec 14 10:37:28.056082 pim-camera-v016 root[1697566]: [RST][chk_cam_operate.sh:256] skip gstapp_restart: gstApp pid=1693869 started with ch0,ch1 off by MAX9296 prepare failure, which only module_reload clears (retry=3 boot=0 total=3)
+  JCHK Dec 14 10:37:37.378203 pim-camera-v016 root[1698538]: [CAM][cam_recovery_actions] action begin: module_reload request=<request-id>
+  JCHK Dec 14 10:37:43.507313 pim-camera-v016 gstApp[1699227]: [CFG][parser.cpp:1220] sync_config v4l2_trace_sec:0 v4l2_log_frames:0 channel_trace_sec:0 rtsp_trace_sec:0 stall_ch:-1 stall_after_sec:0 stall_duration_sec:0
+  JCHK Dec 14 10:37:46.682079 pim-camera-v016 root[1699609]: [CAM][cam_recovery_actions] action ok: module_reload request=<request-id>
+  JCHK Dec 14 10:38:13.439289 pim-camera-v016 root[1702128]: [RST][chk_cam_operate.sh:2132] mp4,srt file chk ok: en=[ch0,ch1,ch2,ch3] disc=[] chk=[ch0,ch1,ch2,ch3] srt=[ok]
+  지금 Q b100-5-a csi0=200.0 csi1=200.0 enc=399.5 isi0=100.0 isi1=100.0  err0=0 err1=0 des0312=00/00 app_age=74s lifecycle=ACTIVE hs_now= | 
+  지금 Q b100-5-b csi0=198.3 csi1=198.3 enc=400.3 isi0=99.0 isi1=99.0  err0=0 err1=0 des0312=00/00 app_age=81s lifecycle=ACTIVE hs_now= | 
+  M4 kmsg since=23860.03s capped=6 outside=12 overmax=0
+  M4 kmsg [I2C:1][max9296.c:3453] exposure seed capped channel=dual-pair fps=100 requested=10000 applied=8000 cap_percent=80
+  M4 kmsg [I2C:2][max9296.c:3453] exposure seed capped channel=dual-pair fps=100 requested=10000 applied=8000 cap_percent=80
+TRY b100-5 ready=y catch=fail clean0=y clean1=y both=y storm=n chk_fail=1 overmax=0 19:39:05
+
+#### 시작 b100-6 (19:39:05)
+[10:39:13] stop rc=0 took=8s active=inactive apps=[]
+  catch launched
+  start rc=0
+  준비됨: 앱 pid 1715384 경과=68초 CSI(초당)=32e40000.csi=202 32e50000.csi=202  (39초 기다림, 마지막 대기 이유: 앱 경과 56초)
+  준비 y 대기 39s
+  VERDICT b100-6 fail first_part_up=24095.98 now=24099.13 got=[ch2 ch3 ]
+  REG des1 0331=0xa0 0320=0x2a des2 0331=0xa0 0320=0x2a 
+  JCHK JLINES 1218 file=/root/camtest/fhd60/jrn-b100-6.txt
+  JCHK Dec 14 10:40:23.743927 pim-camera-v016 root[1713682]: [RST][chk_cam_operate.sh:2065] mp4,srt file chk fail: en=[ch0,ch1,ch2,ch3] disc=[] chk=[ch0,ch1,ch2,ch3] miss=[ch0,ch1] srt=[ok] (retry=0 boot=0 total=0)
+  JCHK Dec 14 10:40:25.265790 pim-camera-v016 root[1713745]: [RST][chk_cam_operate.sh:300] isp evidence before file check failure request: ch0=STALL(0>0) ch1=STALL(0>0) not-streaming | ch2=ok(200>48) ch3=ok(198>46)
+  JCHK Dec 14 10:40:25.852262 pim-camera-v016 root[1713793]: [RST][chk_cam_operate.sh:256] skip gstapp_restart: gstApp pid=1710180 started with ch0,ch1 off by MAX9296 prepare failure, which only module_reload clears (retry=3 boot=0 total=3)
+  JCHK Dec 14 10:40:35.115989 pim-camera-v016 root[1714762]: [CAM][cam_recovery_actions] action begin: module_reload request=<request-id>
+  JCHK Dec 14 10:40:41.140517 pim-camera-v016 gstApp[1715384]: [CFG][parser.cpp:1220] sync_config v4l2_trace_sec:0 v4l2_log_frames:0 channel_trace_sec:0 rtsp_trace_sec:0 stall_ch:-1 stall_after_sec:0 stall_duration_sec:0
+  JCHK Dec 14 10:40:44.286157 pim-camera-v016 root[1715761]: [CAM][cam_recovery_actions] action ok: module_reload request=<request-id>
+  JCHK Dec 14 10:40:59.497012 pim-camera-v016 root[1717154]: [RST][chk_cam_operate.sh:2132] mp4,srt file chk ok: en=[ch0,ch1,ch2,ch3] disc=[] chk=[ch0,ch1,ch2,ch3] srt=[ok]
+  JCHK Dec 14 10:41:11.070746 pim-camera-v016 root[1718358]: [RST][chk_cam_operate.sh:2132] mp4,srt file chk ok: en=[ch0,ch1,ch2,ch3] disc=[] chk=[ch0,ch1,ch2,ch3] srt=[ok]
+  지금 Q b100-6-a csi0=200.2 csi1=200.2 enc=400.2 isi0=100.1 isi1=100.1  err0=0 err1=0 des0312=20/11 app_age=77s lifecycle=ACTIVE hs_now= | 
+  지금 Q b100-6-b csi0=200.0 csi1=200.0 enc=400.2 isi0=100.0 isi1=100.0  err0=0 err1=0 des0312=00/00 app_age=84s lifecycle=ACTIVE hs_now= | 
+  M4 kmsg since=24038.53s capped=6 outside=12 overmax=0
+  M4 kmsg [I2C:1][max9296.c:3453] exposure seed capped channel=dual-pair fps=100 requested=10000 applied=8000 cap_percent=80
+  M4 kmsg [I2C:2][max9296.c:3453] exposure seed capped channel=dual-pair fps=100 requested=10000 applied=8000 cap_percent=80
+TRY b100-6 ready=y catch=fail clean0=y clean1=y both=y storm=n chk_fail=1 overmax=0 19:42:06
+
+#### 시작 b100-7 (19:42:06)
+[10:42:20] stop rc=0 took=14s active=inactive apps=[]
+  catch launched
+  start rc=0
+  준비됨: 앱 pid 1726881 경과=71초 CSI(초당)=32e40000.csi=202 32e50000.csi=202  (4초 기다림, 마지막 대기 이유: 없음)
+  준비 y 대기 4s
+  VERDICT b100-7 ok first_part_up=24282.40 now=24282.49 got=[ch0 ch1 ch2 ch3 ]
+  REG des1 0331=0xa0 0320=0x2a des2 0331=0xa0 0320=0x2a 
+  지금 Q b100-7-a csi0=200.1 csi1=200.1 enc=400.4 isi0=100.0 isi1=100.0  err0=0 err1=0 des0312=00/00 app_age=80s lifecycle=ACTIVE hs_now= | 
+  지금 Q b100-7-b csi0=200.2 csi1=200.2 enc=400.5 isi0=100.1 isi1=100.1  err0=0 err1=0 des0312=00/00 app_age=87s lifecycle=ACTIVE hs_now= | 
+  M4 kmsg since=24224.94s capped=4 outside=8 overmax=0
+  M4 kmsg [I2C:1][max9296.c:3453] exposure seed capped channel=dual-pair fps=100 requested=10000 applied=8000 cap_percent=80
+  M4 kmsg [I2C:2][max9296.c:3453] exposure seed capped channel=dual-pair fps=100 requested=10000 applied=8000 cap_percent=80
+TRY b100-7 ready=y catch=ok clean0=y clean1=y both=y storm=n chk_fail=0 overmax=0 19:44:29
+
+#### 시작 b100-8 (19:44:29)
+[10:44:38] stop rc=0 took=7s active=inactive apps=[]
+  catch launched
+  start rc=0
+  준비됨: 앱 pid 1748623 경과=69초 CSI(초당)=32e40000.csi=202 32e50000.csi=202  (51초 기다림, 마지막 대기 이유: 앱 경과 57초)
+  준비 y 대기 51s
+  VERDICT b100-8 fail first_part_up=24420.31 now=24423.47 got=[ch2 ch3 ]
+  REG des1 0331=0xa0 0320=0x2a des2 0331=0xa0 0320=0x2a 
+  JCHK JLINES 1406 file=/root/camtest/fhd60/jrn-b100-8.txt
+  JCHK Dec 14 10:45:58.209931 pim-camera-v016 root[1743460]: [CAM][cam_recovery_actions] action ok: module_reload request=<request-id>
+  JCHK Dec 14 10:46:24.411684 pim-camera-v016 root[1745958]: [RST][chk_cam_operate.sh:2065] mp4,srt file chk fail: en=[ch0,ch1,ch2,ch3] disc=[] chk=[ch0,ch1,ch2,ch3] miss=[ch0,ch1] srt=[ok] (retry=3 boot=0 total=3)
+  JCHK Dec 14 10:46:25.934462 pim-camera-v016 root[1746020]: [RST][chk_cam_operate.sh:300] isp evidence before file check failure request: ch0=STALL(0>0) ch1=STALL(0>0) not-streaming | ch2=ok(223>71) ch3=ok(221>69)
+  JCHK Dec 14 10:46:35.254492 pim-camera-v016 root[1746986]: [CAM][cam_recovery_actions] action begin: camera_hard_reset request=<request-id>
+  JCHK Dec 14 10:47:01.120552 pim-camera-v016 gstApp[1748623]: [CFG][parser.cpp:1220] sync_config v4l2_trace_sec:0 v4l2_log_frames:0 channel_trace_sec:0 rtsp_trace_sec:0 stall_ch:-1 stall_after_sec:0 stall_duration_sec:0
+  JCHK Dec 14 10:47:04.288637 pim-camera-v016 root[1749066]: [CAM][cam_recovery_actions] action ok: camera_hard_reset request=<request-id>
+  JCHK Dec 14 10:47:30.544055 pim-camera-v016 root[1751578]: [RST][chk_cam_operate.sh:2132] mp4,srt file chk ok: en=[ch0,ch1,ch2,ch3] disc=[] chk=[ch0,ch1,ch2,ch3] srt=[ok]
+  JCHK Dec 14 10:48:13.550464 pim-camera-v016 root[1754914]: [RST][chk_cam_operate.sh:2132] mp4,srt file chk ok: en=[ch0,ch1,ch2,ch3] disc=[] chk=[ch0,ch1,ch2,ch3] srt=[ok]
+  지금 Q b100-8-a csi0=199.8 csi1=199.8 enc=402.1 isi0=99.9 isi1=99.9  err0=0 err1=0 des0312=00/00 app_age=79s lifecycle=ACTIVE hs_now= | 
+  지금 Q b100-8-b csi0=200.1 csi1=200.1 enc=400.0 isi0=100.0 isi1=100.0  err0=0 err1=0 des0312=00/00 app_age=86s lifecycle=ACTIVE hs_now= | 
+  M4 kmsg since=24362.84s capped=8 outside=16 overmax=0
+  M4 kmsg [I2C:1][max9296.c:3453] exposure seed capped channel=dual-pair fps=100 requested=10000 applied=8000 cap_percent=80
+  M4 kmsg [I2C:2][max9296.c:3453] exposure seed capped channel=dual-pair fps=100 requested=10000 applied=8000 cap_percent=80
+TRY b100-8 ready=y catch=fail clean0=y clean1=y both=y storm=n chk_fail=1 overmax=0 19:48:28
+
+#### 시작 b100-9 (19:48:28)
+[10:48:36] stop rc=0 took=8s active=inactive apps=[]
+  catch launched
+  start rc=0
+  준비됨: 앱 pid 1764539 경과=64초 CSI(초당)=32e40000.csi=201 32e50000.csi=201  (39초 기다림, 마지막 대기 이유: 앱 경과 52초)
+  준비 y 대기 39s
+  VERDICT b100-9 fail first_part_up=24658.69 now=24661.84 got=[ch2 ch3 ]
+  REG des1 0331=0xa0 0320=0x2a des2 0331=0xa0 0320=0x2a 
+  JCHK JLINES 1339 file=/root/camtest/fhd60/jrn-b100-9.txt
+  JCHK Dec 14 10:49:20.545824 pim-camera-v016 root[1760789]: [CAM][cam_recovery_actions] action ok: module_reload request=<request-id>
+  JCHK Dec 14 10:49:38.158038 pim-camera-v016 root[1762650]: [RST][chk_cam_operate.sh:2065] mp4,srt file chk fail: en=[ch0,ch1,ch2,ch3] disc=[] chk=[ch0,ch1,ch2,ch3] miss=[ch0,ch1] srt=[ok] (retry=0 boot=0 total=0)
+  JCHK Dec 14 10:49:39.804303 pim-camera-v016 root[1762836]: [RST][chk_cam_operate.sh:300] isp evidence before file check failure request: ch0=STALL(0>0) ch1=STALL(0>0) not-streaming | ch2=ok(132>236) ch3=ok(130>234)
+  JCHK Dec 14 10:49:40.389485 pim-camera-v016 root[1762894]: [RST][chk_cam_operate.sh:256] skip gstapp_restart: gstApp pid=1760353 started with ch0,ch1 off by MAX9296 prepare failure, which only module_reload clears (retry=3 boot=0 total=3)
+  JCHK Dec 14 10:49:49.703067 pim-camera-v016 root[1763891]: [CAM][cam_recovery_actions] action begin: module_reload request=<request-id>
+  JCHK Dec 14 10:49:55.769652 pim-camera-v016 gstApp[1764539]: [CFG][parser.cpp:1220] sync_config v4l2_trace_sec:0 v4l2_log_frames:0 channel_trace_sec:0 rtsp_trace_sec:0 stall_ch:-1 stall_after_sec:0 stall_duration_sec:0
+  JCHK Dec 14 10:49:58.917535 pim-camera-v016 root[1764923]: [CAM][cam_recovery_actions] action ok: module_reload request=<request-id>
+  JCHK Dec 14 10:50:25.445626 pim-camera-v016 root[1767453]: [RST][chk_cam_operate.sh:2132] mp4,srt file chk ok: en=[ch0,ch1,ch2,ch3] disc=[] chk=[ch0,ch1,ch2,ch3] srt=[ok]
+  지금 Q b100-9-a csi0=199.7 csi1=200.0 enc=400.4 isi0=99.9 isi1=99.9  err0=0 err1=0 des0312=00/00 app_age=73s lifecycle=ACTIVE hs_now= | 
+  지금 Q b100-9-b csi0=199.6 csi1=199.4 enc=405.7 isi0=99.8 isi1=99.8  err0=0 err1=0 des0312=00/00 app_age=80s lifecycle=ACTIVE hs_now= | 
+  M4 kmsg since=24601.27s capped=6 outside=12 overmax=0
+  M4 kmsg [I2C:1][max9296.c:3453] exposure seed capped channel=dual-pair fps=100 requested=10000 applied=8000 cap_percent=80
+  M4 kmsg [I2C:2][max9296.c:3453] exposure seed capped channel=dual-pair fps=100 requested=10000 applied=8000 cap_percent=80
+TRY b100-9 ready=y catch=fail clean0=y clean1=y both=y storm=n chk_fail=1 overmax=0 19:51:17
+
+#### 시작 b100-10 (19:51:17)
+[10:51:26] stop rc=0 took=8s active=inactive apps=[]
+  catch launched
+  start rc=0
+  준비됨: 앱 pid 1775943 경과=62초 CSI(초당)=32e40000.csi=201 32e50000.csi=201  (3초 기다림, 마지막 대기 이유: 없음)
+  준비 y 대기 3s
+  VERDICT b100-10 ok first_part_up=24828.42 now=24828.51 got=[ch0 ch1 ch2 ch3 ]
+  REG des1 0331=0xa0 0320=0x2a des2 0331=0xa0 0320=0x2a 
+  지금 Q b100-10-a csi0=200.0 csi1=200.0 enc=401.3 isi0=100.0 isi1=100.0  err0=0 err1=0 des0312=00/00 app_age=71s lifecycle=ACTIVE hs_now= | 
+  지금 Q b100-10-b csi0=199.9 csi1=199.9 enc=400.4 isi0=100.0 isi1=100.0  err0=0 err1=0 des0312=00/00 app_age=77s lifecycle=ACTIVE hs_now= | 
+  M4 kmsg since=24770.92s capped=4 outside=8 overmax=0
+  M4 kmsg [I2C:1][max9296.c:3453] exposure seed capped channel=dual-pair fps=100 requested=10000 applied=8000 cap_percent=80
+  M4 kmsg [I2C:2][max9296.c:3453] exposure seed capped channel=dual-pair fps=100 requested=10000 applied=8000 cap_percent=80
+TRY b100-10 ready=y catch=ok clean0=y clean1=y both=y storm=n chk_fail=0 overmax=0 19:53:25
+RESULT b100 n=10 both_clean=9 ready_fail=1 storm=0 chk_fail_runs=6 catch_ok=3 overmax_runs=0 overmax_unread=0
+ALLDONE 2026-12-14 19:53:25
+
+## 되돌리기 (19:53:25)
+  CLK free cpus=0 1 2 3 gov=ondemand min=1200000 max=1800000 cur=1600000
+  IDLE on pdoff=0000
+  wrap off: 이미 제품 판 파일=ef7c5bd4cbed05d2
+  rbkey: 재부팅키=true
