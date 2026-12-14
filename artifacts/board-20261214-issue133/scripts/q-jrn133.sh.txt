@@ -1,0 +1,11 @@
+#!/bin/bash
+# 읽기 전용(보드에서 돈다): #133 기동 반복 b100-1..10 의 저널 사본에서 첫 실패 종류를 가른다.
+# 준비 실패(-5 등)·시작 표지·검사 실패·복구 요청 이유만 짧게 찍는다.
+for i in 1 2 3 4 5 6 7 8 9 10; do
+  f=/root/camtest/fhd60/jrn-b100-$i.txt
+  echo "== b100-$i $( [ -f "$f" ] && wc -l < "$f" || echo 없음)"
+  [ -f "$f" ] || continue
+  grep -aE 'prepare (fail|failed|error)|errno|rc=-[0-9]+|request (accepted|created|queued)|reason=|file chk fail|start marker|STALL|not-streaming|action begin' "$f" \
+    | sed -E 's/^([A-Z][a-z]{2} [ 0-9]{2} [0-9:.]{8,15}) [^ ]+ /\1 /; s/request=[0-9a-f-]{36}//g; s/token=[^ ]+//g' \
+    | cut -c1-230 | head -12
+done
