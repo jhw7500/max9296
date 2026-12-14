@@ -1,0 +1,11 @@
+{"command":"board with","coordinates":{"holder":{"board_id":"pim","holder_id":"<holder>","session":"<session>","mode":"exclusive","purpose":"max9296#133 확인: #133 시험 모듈 설치(.4 modprobe 자리)","acquired_at":"2026-12-14T09:44:51.413Z","granted_until":"2026-12-14T09:59:51.413Z","liveness_tracked":true},"shortened":false,"evicted_expired":[],"cross_session":false}}
+### #133 시험 모듈 설치 2026-12-14 18:44:51 KST · 보드 .4
+  보드 도구 해시: cc91445ea628f9cb 3a94a295b9bd478a 0a22b0fc22845f79 ce9be960aaed53c1 1c36e85834535f42 39e211bf58dc2eba 0e448c477d6ec24c 
+  ISP 도구: /root/camtest/fwtest/r-fwx.sh
+  #124 도구 해시: 0b3accdce3860195 (호스트 0b3accdce3860195)
+  P i-start 09:44:55 pkg=1.0.0.13 dpkg상태=ii audit=0줄 cam-operate=active ord=active vsd=active 앱 pid=[145134] 앱 파일=ef7c5bd4cbed05d2 update_edgeconf=bbcc8b9a2602 기준 설정=2dd591262a3a 재부팅키=true boot=bacaa517
+  M state 적재 ver=2.12 src=BBAD9A7B96B91881E80785C | 파일=560dd38299a58ace src=BBAD9A7B96B91881E80785C | opt=560dd38299a58ace
+  M install 파일=55078c623db77593 src=A533DCF9DA5C6F81E61F1D6
+  M state 적재 ver=2.12 src=BBAD9A7B96B91881E80785C | 파일=55078c623db77593 src=A533DCF9DA5C6F81E61F1D6 | opt=560dd38299a58ace
+RESULT i ok=y
+ALLDONE 2026-12-14 18:44:57

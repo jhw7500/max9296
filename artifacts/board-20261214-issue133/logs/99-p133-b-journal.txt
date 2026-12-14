@@ -1,0 +1,94 @@
+== b100-1 1272
+Dec 14 10:25:35.345844 root[1633516]: [CAM][cam_recovery_actions] action begin: module_reload 
+Dec 14 10:25:41.445055 gstApp[1634169]: [MAX9296_CROP] csi=0 enable=0 slots=0x3 dz=100 ch0_center=32768/32768 ch1_center=32768/32768 stage=none error_idx=0 errno=0(none)
+Dec 14 10:25:41.445516 gstApp[1634169]: [MAX9296_CROP] csi=1 enable=0 slots=0x3 dz=100 ch2_center=32768/32768 ch3_center=32768/32768 stage=none error_idx=0 errno=0(none)
+Dec 14 10:25:48.608228 kernel: max9296 2-0048: AP1302 boot check failed: channel 1 stage pre_download addr 0x12 R0x2000 0x0000 errno -5
+Dec 14 10:25:48.624312 kernel: max9296 1-0048: AP1302 boot check failed: channel 2 stage pre_download addr 0x11 R0x2000 0x0000 (no read) errno -6
+Dec 14 10:25:53.676736 gstApp[1634169]: [MAX9296_PREPARE] generation=7030717656979867 CSI0 path=/sys/bus/i2c/devices/2-0048/prepare tuple=2560x720@100 enable=3 action=5 elapsed_ms=7158 primary_errno=-5 rollback_errno=0 before_stat
+Dec 14 10:25:53.676770 gstApp[1634169]: [MAX9296_PREPARE] generation=7030717656979867 CSI1 path=/sys/bus/i2c/devices/1-0048/prepare tuple=2560x720@100 enable=3 action=5 elapsed_ms=12229 primary_errno=-6 rollback_errno=0 before_sta
+Dec 14 10:26:08.847414 root[1636887]: [CAM][cam_recovery_actions] action begin: gstapp_restart 
+Dec 14 10:26:11.393935 gstApp[1637155]: [MAX9296_CROP] csi=0 enable=0 slots=0x3 dz=100 ch0_center=32768/32768 ch1_center=32768/32768 stage=none error_idx=0 errno=0(none)
+Dec 14 10:26:11.400347 gstApp[1637155]: [MAX9296_CROP] csi=1 enable=0 slots=0x3 dz=100 ch2_center=32768/32768 ch3_center=32768/32768 stage=none error_idx=0 errno=0(none)
+Dec 14 10:26:23.603328 gstApp[1637155]: [MAX9296_PREPARE] generation=7017106787882931 CSI0 path=/sys/bus/i2c/devices/2-0048/prepare tuple=2560x720@100 enable=3 action=4 elapsed_ms=12196 primary_errno=0 rollback_errno=0 before_stat
+Dec 14 10:26:23.603354 gstApp[1637155]: [MAX9296_PREPARE] generation=7017106787882931 CSI1 path=/sys/bus/i2c/devices/1-0048/prepare tuple=2560x720@100 enable=3 action=4 elapsed_ms=12195 primary_errno=0 rollback_errno=0 before_stat
+== b100-2 없음
+== b100-3 1501
+Dec 14 10:30:44.227098 root[1661298]: [CAM][cam_recovery_actions] action begin: module_reload 
+Dec 14 10:30:50.328103 gstApp[1661923]: [MAX9296_CROP] csi=0 enable=0 slots=0x3 dz=100 ch0_center=32768/32768 ch1_center=32768/32768 stage=none error_idx=0 errno=0(none)
+Dec 14 10:30:50.328677 gstApp[1661923]: [MAX9296_CROP] csi=1 enable=0 slots=0x3 dz=100 ch2_center=32768/32768 ch3_center=32768/32768 stage=none error_idx=0 errno=0(none)
+Dec 14 10:30:57.496179 kernel: max9296 2-0048: AP1302 boot check failed: channel 1 stage pre_download addr 0x12 R0x2000 0x0000 errno -5
+Dec 14 10:31:02.472475 gstApp[1661923]: [MAX9296_PREPARE] generation=7123205126436830 CSI0 path=/sys/bus/i2c/devices/2-0048/prepare tuple=2560x720@100 enable=3 action=5 elapsed_ms=7165 primary_errno=-5 rollback_errno=0 before_stat
+Dec 14 10:31:02.472500 gstApp[1661923]: [MAX9296_PREPARE] generation=7123205126436830 CSI1 path=/sys/bus/i2c/devices/1-0048/prepare tuple=2560x720@100 enable=3 action=4 elapsed_ms=12142 primary_errno=0 rollback_errno=0 before_stat
+Dec 14 10:31:02.473644 chk_cam_operate.sh[1661923]: 2026-12-14 10:31:02:472 gstApp: [emerg][MAX9296_PREPARE] CSI0 prepare failed (errno=-5 Input/output error): ch0 ch1 disabled, recording continues on the other CSI
+Dec 14 10:31:02.472614 gstApp[1661923]: [MAX9296_PREPARE] CSI0 prepare failed (errno=-5 Input/output error): ch0 ch1 disabled, recording continues on the other CSI
+Dec 14 10:31:17.154896 root[1664506]: [RST][chk_cam_operate.sh:2065] mp4,srt file chk fail: en=[ch0,ch1,ch2,ch3] disc=[] chk=[ch0,ch1,ch2,ch3] miss=[ch0,ch1] srt=[ok] (retry=3 boot=0 total=3)
+Dec 14 10:31:18.731986 root[1664618]: [RST][chk_cam_operate.sh:300] isp evidence before file check failure request: ch0=STALL(0>0) ch1=STALL(0>0) not-streaming | ch2=ok(210>58) ch3=ok(210>58)
+Dec 14 10:31:28.217969 root[1665608]: [CAM][cam_recovery_actions] action begin: camera_hard_reset 
+Dec 14 10:31:54.129770 gstApp[1667219]: [MAX9296_CROP] csi=0 enable=0 slots=0x3 dz=100 ch0_center=32768/32768 ch1_center=32768/32768 stage=none error_idx=0 errno=0(none)
+== b100-4 1432
+Dec 14 10:33:55.827848 root[1677425]: [CAM][cam_operate_control] plan: action=module_reload reason=projection unchanged
+Dec 14 10:34:06.098065 root[1678397]: [CAM][cam_recovery_actions] action begin: module_reload 
+Dec 14 10:34:10.207985 gstApp[1678900]: [MAX9296_CROP] csi=0 enable=0 slots=0x3 dz=100 ch0_center=32768/32768 ch1_center=32768/32768 stage=none error_idx=0 errno=0(none)
+Dec 14 10:34:10.208533 gstApp[1678900]: [MAX9296_CROP] csi=1 enable=0 slots=0x3 dz=100 ch2_center=32768/32768 ch3_center=32768/32768 stage=none error_idx=0 errno=0(none)
+Dec 14 10:34:17.384219 kernel: max9296 2-0048: AP1302 boot check failed: channel 1 stage pre_download addr 0x12 R0x2000 0x0000 errno -5
+Dec 14 10:34:22.359622 gstApp[1678900]: [MAX9296_PREPARE] generation=7190402202670935 CSI0 path=/sys/bus/i2c/devices/2-0048/prepare tuple=2560x720@100 enable=3 action=5 elapsed_ms=7171 primary_errno=-5 rollback_errno=0 before_stat
+Dec 14 10:34:22.359654 gstApp[1678900]: [MAX9296_PREPARE] generation=7190402202670935 CSI1 path=/sys/bus/i2c/devices/1-0048/prepare tuple=2560x720@100 enable=3 action=4 elapsed_ms=12149 primary_errno=0 rollback_errno=0 before_stat
+Dec 14 10:34:22.361162 chk_cam_operate.sh[1678900]: 2026-12-14 10:34:22:359 gstApp: [emerg][MAX9296_PREPARE] CSI0 prepare failed (errno=-5 Input/output error): ch0 ch1 disabled, recording continues on the other CSI
+Dec 14 10:34:22.359764 gstApp[1678900]: [MAX9296_PREPARE] CSI0 prepare failed (errno=-5 Input/output error): ch0 ch1 disabled, recording continues on the other CSI
+Dec 14 10:34:30.840522 root[1681219]: [RST][chk_cam_operate.sh:2065] mp4,srt file chk fail: en=[ch0,ch1,ch2,ch3] disc=[] chk=[ch0,ch1,ch2,ch3] miss=[ch0,ch1] srt=[ok] (retry=0 boot=0 total=0)
+Dec 14 10:34:32.526289 root[1681415]: [RST][chk_cam_operate.sh:300] isp evidence before file check failure request: ch0=STALL(0>0) ch1=STALL(0>0) not-streaming | ch2=ok(117>221) ch3=ok(117>221)
+Dec 14 10:34:33.089103 root[1681445]: [RST][chk_cam_operate.sh:256] skip gstapp_restart: gstApp pid=1678900 started with ch0,ch1 off by MAX9296 prepare failure, which only module_reload clears (retry=3 boot=0 total=3)
+== b100-5 1357
+Dec 14 10:36:56.267187 gstApp[1693869]: [MAX9296_CROP] csi=0 enable=0 slots=0x3 dz=100 ch0_center=32768/32768 ch1_center=32768/32768 stage=none error_idx=0 errno=0(none)
+Dec 14 10:36:56.267847 gstApp[1693869]: [MAX9296_CROP] csi=1 enable=0 slots=0x3 dz=100 ch2_center=32768/32768 ch3_center=32768/32768 stage=none error_idx=0 errno=0(none)
+Dec 14 10:37:03.454639 kernel: max9296 2-0048: AP1302 boot check failed: channel 1 stage pre_download addr 0x12 R0x2000 0x0000 errno -5
+Dec 14 10:37:08.395258 gstApp[1693869]: [MAX9296_PREPARE] generation=7262350048530237 CSI0 path=/sys/bus/i2c/devices/2-0048/prepare tuple=2560x720@100 enable=3 action=5 elapsed_ms=7184 primary_errno=-5 rollback_errno=0 before_stat
+Dec 14 10:37:08.395287 gstApp[1693869]: [MAX9296_PREPARE] generation=7262350048530237 CSI1 path=/sys/bus/i2c/devices/1-0048/prepare tuple=2560x720@100 enable=3 action=4 elapsed_ms=12126 primary_errno=0 rollback_errno=0 before_stat
+Dec 14 10:37:08.396666 chk_cam_operate.sh[1693869]: 2026-12-14 10:37:08:395 gstApp: [emerg][MAX9296_PREPARE] CSI0 prepare failed (errno=-5 Input/output error): ch0 ch1 disabled, recording continues on the other CSI
+Dec 14 10:37:08.395391 gstApp[1693869]: [MAX9296_PREPARE] CSI0 prepare failed (errno=-5 Input/output error): ch0 ch1 disabled, recording continues on the other CSI
+Dec 14 10:37:25.933586 root[1697441]: [RST][chk_cam_operate.sh:2065] mp4,srt file chk fail: en=[ch0,ch1,ch2,ch3] disc=[] chk=[ch0,ch1,ch2,ch3] miss=[ch0,ch1] srt=[ok] (retry=0 boot=0 total=0)
+Dec 14 10:37:27.460441 root[1697534]: [RST][chk_cam_operate.sh:300] isp evidence before file check failure request: ch0=STALL(0>0) ch1=STALL(0>0) not-streaming | ch2=ok(255>102) ch3=ok(253>101)
+Dec 14 10:37:28.056082 root[1697566]: [RST][chk_cam_operate.sh:256] skip gstapp_restart: gstApp pid=1693869 started with ch0,ch1 off by MAX9296 prepare failure, which only module_reload clears (retry=3 boot=0 total=3)
+Dec 14 10:37:37.378203 root[1698538]: [CAM][cam_recovery_actions] action begin: module_reload 
+Dec 14 10:37:43.519609 gstApp[1699227]: [MAX9296_CROP] csi=0 enable=0 slots=0x3 dz=100 ch0_center=32768/32768 ch1_center=32768/32768 stage=none error_idx=0 errno=0(none)
+== b100-6 1218
+Dec 14 10:40:01.768209 kernel: max9296 2-0048: AP1302 boot check failed: channel 1 stage pre_download addr 0x12 R0x2000 0x0000 errno -5
+Dec 14 10:40:06.760895 gstApp[1710180]: [MAX9296_PREPARE] generation=7333202047455536 CSI0 path=/sys/bus/i2c/devices/2-0048/prepare tuple=2560x720@100 enable=3 action=5 elapsed_ms=7186 primary_errno=-5 rollback_errno=0 before_stat
+Dec 14 10:40:06.761922 gstApp[1710180]: [MAX9296_PREPARE] generation=7333202047455536 CSI1 path=/sys/bus/i2c/devices/1-0048/prepare tuple=2560x720@100 enable=3 action=4 elapsed_ms=12180 primary_errno=0 rollback_errno=0 before_stat
+Dec 14 10:40:06.762319 gstApp[1710180]: [MAX9296_PREPARE] CSI0 prepare failed (errno=-5 Input/output error): ch0 ch1 disabled, recording continues on the other CSI
+Dec 14 10:40:06.762813 chk_cam_operate.sh[1710180]: 2026-12-14 10:40:06:762 gstApp: [emerg][MAX9296_PREPARE] CSI0 prepare failed (errno=-5 Input/output error): ch0 ch1 disabled, recording continues on the other CSI
+Dec 14 10:40:23.743927 root[1713682]: [RST][chk_cam_operate.sh:2065] mp4,srt file chk fail: en=[ch0,ch1,ch2,ch3] disc=[] chk=[ch0,ch1,ch2,ch3] miss=[ch0,ch1] srt=[ok] (retry=0 boot=0 total=0)
+Dec 14 10:40:25.265790 root[1713745]: [RST][chk_cam_operate.sh:300] isp evidence before file check failure request: ch0=STALL(0>0) ch1=STALL(0>0) not-streaming | ch2=ok(200>48) ch3=ok(198>46)
+Dec 14 10:40:25.852262 root[1713793]: [RST][chk_cam_operate.sh:256] skip gstapp_restart: gstApp pid=1710180 started with ch0,ch1 off by MAX9296 prepare failure, which only module_reload clears (retry=3 boot=0 total=3)
+Dec 14 10:40:35.115989 root[1714762]: [CAM][cam_recovery_actions] action begin: module_reload 
+Dec 14 10:40:41.143861 gstApp[1715384]: [MAX9296_CROP] csi=0 enable=0 slots=0x3 dz=100 ch0_center=32768/32768 ch1_center=32768/32768 stage=none error_idx=0 errno=0(none)
+Dec 14 10:40:41.144406 gstApp[1715384]: [MAX9296_CROP] csi=1 enable=0 slots=0x3 dz=100 ch2_center=32768/32768 ch3_center=32768/32768 stage=none error_idx=0 errno=0(none)
+Dec 14 10:40:53.331417 gstApp[1715384]: [MAX9296_PREPARE] generation=7381335067621834 CSI0 path=/sys/bus/i2c/devices/2-0048/prepare tuple=2560x720@100 enable=3 action=4 elapsed_ms=12185 primary_errno=0 rollback_errno=0 before_stat
+== b100-7 없음
+== b100-8 1406
+Dec 14 10:46:02.244203 kernel: max9296 2-0048: AP1302 boot check failed: channel 1 stage pre_download addr 0x12 R0x2000 0x0000 errno -5
+Dec 14 10:46:07.210825 gstApp[1743060]: [MAX9296_PREPARE] generation=7475502617185072 CSI0 path=/sys/bus/i2c/devices/2-0048/prepare tuple=2560x720@100 enable=3 action=5 elapsed_ms=7171 primary_errno=-5 rollback_errno=0 before_stat
+Dec 14 10:46:07.210859 gstApp[1743060]: [MAX9296_PREPARE] generation=7475502617185072 CSI1 path=/sys/bus/i2c/devices/1-0048/prepare tuple=2560x720@100 enable=3 action=4 elapsed_ms=12140 primary_errno=0 rollback_errno=0 before_stat
+Dec 14 10:46:07.212094 chk_cam_operate.sh[1743060]: 2026-12-14 10:46:07:211 gstApp: [emerg][MAX9296_PREPARE] CSI0 prepare failed (errno=-5 Input/output error): ch0 ch1 disabled, recording continues on the other CSI
+Dec 14 10:46:07.210980 gstApp[1743060]: [MAX9296_PREPARE] CSI0 prepare failed (errno=-5 Input/output error): ch0 ch1 disabled, recording continues on the other CSI
+Dec 14 10:46:24.411684 root[1745958]: [RST][chk_cam_operate.sh:2065] mp4,srt file chk fail: en=[ch0,ch1,ch2,ch3] disc=[] chk=[ch0,ch1,ch2,ch3] miss=[ch0,ch1] srt=[ok] (retry=3 boot=0 total=3)
+Dec 14 10:46:25.934462 root[1746020]: [RST][chk_cam_operate.sh:300] isp evidence before file check failure request: ch0=STALL(0>0) ch1=STALL(0>0) not-streaming | ch2=ok(223>71) ch3=ok(221>69)
+Dec 14 10:46:35.254492 root[1746986]: [CAM][cam_recovery_actions] action begin: camera_hard_reset 
+Dec 14 10:47:01.123620 gstApp[1748623]: [MAX9296_CROP] csi=0 enable=0 slots=0x3 dz=100 ch0_center=32768/32768 ch1_center=32768/32768 stage=none error_idx=0 errno=0(none)
+Dec 14 10:47:01.126862 gstApp[1748623]: [MAX9296_CROP] csi=1 enable=0 slots=0x3 dz=100 ch2_center=32768/32768 ch3_center=32768/32768 stage=none error_idx=0 errno=0(none)
+Dec 14 10:47:13.357795 gstApp[1748623]: [MAX9296_PREPARE] generation=7521511937752741 CSI0 path=/sys/bus/i2c/devices/2-0048/prepare tuple=2560x720@100 enable=3 action=4 elapsed_ms=12226 primary_errno=0 rollback_errno=0 before_stat
+Dec 14 10:47:13.357822 gstApp[1748623]: [MAX9296_PREPARE] generation=7521511937752741 CSI1 path=/sys/bus/i2c/devices/1-0048/prepare tuple=2560x720@100 enable=3 action=4 elapsed_ms=12193 primary_errno=0 rollback_errno=0 before_stat
+== b100-9 1339
+Dec 14 10:49:17.406781 gstApp[1760353]: [MAX9296_CROP] csi=1 enable=0 slots=0x3 dz=100 ch2_center=32768/32768 ch3_center=32768/32768 stage=none error_idx=0 errno=0(none)
+Dec 14 10:49:24.592750 kernel: max9296 2-0048: AP1302 boot check failed: channel 1 stage pre_download addr 0x12 R0x2000 0x0000 errno -5
+Dec 14 10:49:29.547889 gstApp[1760353]: [MAX9296_PREPARE] generation=7540485947219733 CSI0 path=/sys/bus/i2c/devices/2-0048/prepare tuple=2560x720@100 enable=3 action=5 elapsed_ms=7180 primary_errno=-5 rollback_errno=0 before_stat
+Dec 14 10:49:29.549277 chk_cam_operate.sh[1760353]: 2026-12-14 10:49:29:548 gstApp: [emerg][MAX9296_PREPARE] CSI0 prepare failed (errno=-5 Input/output error): ch0 ch1 disabled, recording continues on the other CSI
+Dec 14 10:49:29.547961 gstApp[1760353]: [MAX9296_PREPARE] generation=7540485947219733 CSI1 path=/sys/bus/i2c/devices/1-0048/prepare tuple=2560x720@100 enable=3 action=4 elapsed_ms=12136 primary_errno=0 rollback_errno=0 before_stat
+Dec 14 10:49:29.548069 gstApp[1760353]: [MAX9296_PREPARE] CSI0 prepare failed (errno=-5 Input/output error): ch0 ch1 disabled, recording continues on the other CSI
+Dec 14 10:49:38.158038 root[1762650]: [RST][chk_cam_operate.sh:2065] mp4,srt file chk fail: en=[ch0,ch1,ch2,ch3] disc=[] chk=[ch0,ch1,ch2,ch3] miss=[ch0,ch1] srt=[ok] (retry=0 boot=0 total=0)
+Dec 14 10:49:39.804303 root[1762836]: [RST][chk_cam_operate.sh:300] isp evidence before file check failure request: ch0=STALL(0>0) ch1=STALL(0>0) not-streaming | ch2=ok(132>236) ch3=ok(130>234)
+Dec 14 10:49:40.389485 root[1762894]: [RST][chk_cam_operate.sh:256] skip gstapp_restart: gstApp pid=1760353 started with ch0,ch1 off by MAX9296 prepare failure, which only module_reload clears (retry=3 boot=0 total=3)
+Dec 14 10:49:49.703067 root[1763891]: [CAM][cam_recovery_actions] action begin: module_reload 
+Dec 14 10:49:55.779882 gstApp[1764539]: [MAX9296_CROP] csi=0 enable=0 slots=0x3 dz=100 ch0_center=32768/32768 ch1_center=32768/32768 stage=none error_idx=0 errno=0(none)
+Dec 14 10:49:55.783547 gstApp[1764539]: [MAX9296_CROP] csi=1 enable=0 slots=0x3 dz=100 ch2_center=32768/32768 ch3_center=32768/32768 stage=none error_idx=0 errno=0(none)
+== b100-10 없음
