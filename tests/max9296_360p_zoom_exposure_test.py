@@ -209,8 +209,8 @@ def main() -> int:
         failures.append("FHD ordinary max_fps policy is missing")
     if source.count("MAX9296_DEFAULT_MAX_FPS,") < 3:
         failures.append("one or more FHD mode tables no longer cap at 30fps")
-    if "#define MAX9296_HD_MAX_FPS 60U" not in policy:
-        failures.append("default HD request limit is not the measured 60fps")
+    if "#define MAX9296_HD_MAX_FPS 100U" not in policy:
+        failures.append("default HD request limit is not the measured 100fps (#133)")
     if "#ifndef MAX9296_HD_MAX_FPS" not in policy:
         failures.append("special builds cannot override the default HD FPS limit")
     if "#define MAX9296_HD_MAX_FPS" in source:
