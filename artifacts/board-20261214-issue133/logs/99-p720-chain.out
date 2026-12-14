@@ -1,0 +1,10 @@
+CHAIN p720 시작 2026-12-14 10:08:50
+== 2026-12-14 10:08:50 시작: 4채널 720p fps 상한: #124 시험 모듈 설치(.4 modprobe 자리) (점유 15분, 로그 99-p720-i.log)
+== 2026-12-14 10:08:57 끝: rc=0 · RESULT i ok=y ALLDONE 2026-12-14 10:08:57 
+== 2026-12-14 10:08:57 시작: 4채널 720p fps 상한 측정: 60·80·100·110·120(#124 시험 모듈, 제품 앱, 래퍼·재부팅 키 되돌림) (점유 60분, 로그 99-p720-m.log)
+== 2026-12-14 10:49:00 끝: rc=0 · RESULT PH60 PSET=p720 h265 1280x720@60 2048kbps ae=on 추적=240 ISI가림=- 앱=prod up=y 유효=y 경고=0 x500c=[ch0=10000 ch1=10000 ch2=10000 ch3=10000] capped=0 outside=8 log_level=5 copy_on=2 ignored=0 cap_copy=0 check_ok=4 check_failed=0 skipped=0 neg=0 arg= 10:15:33 RESULT PH80 PSET=p720 h265 1280x720@80 2048kbps ae=on 추적=240 ISI가림=- 앱=prod up=y 유효=y 경고=12 x500c=[ch0=10000 ch1=10000 ch2=10000 ch3=10000] capped=0 outside=8 log_level=5 copy_on=2 ignored=0 cap_copy=0 check_ok=4 check_failed=0 skipped=0 neg=0 arg=g2dCopy:1 10:21:56 RESULT PH100 PSET=p720 h265 1280x720@100 2048kbps ae=on 추적=240 ISI가림=- 앱=prod up=y 유효=y 경고=19 x500c=[ch0=8000 ch1=8000 ch2=8000 ch3=8000] capped=6 outside=12 log_level=5 copy_on=2 ignored=0 cap_copy=0 check_ok=4 check_failed=0 skipped=0 neg=0 arg=g2dCopy:1 10:29:04 RESULT PH110 PSET=p720 h265 1280x720@110 2048kbps ae=on 추적=240 ISI가림=- 앱=prod up=y 유효=y 경고=30 x500c=[ch0=7273 ch1=7273 ch2=7273 ch3=7273] capped=9 outside=18 log_level=5 copy_on=2 ignored=0 cap_copy=0 check_ok=4 check_failed=0 skipped=0 neg=0 arg= 10:41:49 RESULT PH120 PSET=p720 h265 1280x720@120 2048kbps ae=on 추적=240 ISI가림=- 앱=prod up=y 유효=n(g2d_copy ON 로그가 없다) 경고=20 x500c=[ch0=6667 ch1=6667 ch2=6667 ch3=6667] capped=6 outside=12 log_level=5 copy_on=0 ignored=0 cap_copy=0 check_ok=4 check_failed=0 skipped=0 neg=0 arg= 10:48:56 ALLDONE 2026-12-14 10:49:00 
+== 2026-12-14 10:49:00 시작: 4채널 720p fps 상한: 제품 모듈 복원과 적재 확인 (점유 25분, 로그 99-p720-u.log)
+== 2026-12-14 10:52:57 끝: rc=0 · RESULT u ok=y ALLDONE 2026-12-14 10:52:57 
+== 2026-12-14 10:52:57 시작: 4채널 720p fps 상한: 설치된 설정 복귀 (점유 30분, 로그 99-p720-z.log)
+== 2026-12-14 10:59:47 끝: rc=0 · RESULT z ok=y boot=a35e06a3 ALLDONE 2026-12-14 10:59:47 
+ALLDONE-CHAIN 2026-12-14 10:59:47

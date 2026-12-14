@@ -1,0 +1,14 @@
+{"command":"board with","coordinates":{"holder":{"board_id":"pim","holder_id":"<holder>","session":"<session>","mode":"exclusive","purpose":"4채널 720p fps 상한: 제품 모듈 복원과 적재 확인","acquired_at":"2026-12-14T01:49:02.071Z","granted_until":"2026-12-14T02:14:02.071Z","liveness_tracked":true},"shortened":false,"evicted_expired":[],"cross_session":false}}
+### #124 제품 모듈 복원 2026-12-14 10:49:02 KST · 보드 .4
+  보드 도구 해시: cc91445ea628f9cb 3a94a295b9bd478a 0a22b0fc22845f79 ce9be960aaed53c1 1c36e85834535f42 39e211bf58dc2eba 0e448c477d6ec24c 
+  ISP 도구: /root/camtest/fwtest/r-fwx.sh
+  #124 도구 해시: 0b3accdce3860195 (호스트 0b3accdce3860195)
+  M restore 파일=560dd38299a58ace src=BBAD9A7B96B91881E80785C opt=560dd38299a58ace
+[01:49:13] stop rc=0 took=6s active=inactive apps=[]
+  rc=0 : modprobe max9296
+  start rc=0
+[01:52:06] after start active=active
+  준비됨: 앱 pid 311627 경과=67초 CSI(초당)=32e40000.csi=79 32e50000.csi=121  (49초 기다림, 마지막 대기 이유: 앱 경과 55초)
+  M state 적재 ver=2.12 src=BBAD9A7B96B91881E80785C | 파일=560dd38299a58ace src=BBAD9A7B96B91881E80785C | opt=560dd38299a58ace
+RESULT u ok=y
+ALLDONE 2026-12-14 10:52:57
