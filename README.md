@@ -125,7 +125,7 @@ bash tests/run_health_tests.sh
 
 | 테스트 | 방식 | 검증 대상 |
 |---|---|---|
-| `run_360p_policy_test.sh` | C 단위 테스트 | `max9296_360p_policy.h` 41 checks — 모드별 FPS 상한(360p 120 / HD 60 / FHD 30), 고속 수동 노출이 거부 없이 경고하는지, HD 상한 상향이 360p 고속 preview 경로로 새지 않는지, full-FOV ROI 정규화. 제한 빌드(`-DMAX9296_360P_MAX_FPS=30U -DMAX9296_HD_MAX_FPS=30U`)로 2차 컴파일까지 돈다 |
+| `run_360p_policy_test.sh` | C 단위 테스트 | `max9296_360p_policy.h` 41 checks — 모드별 FPS 상한(360p 120 / HD 100 / FHD 30), 고속 수동 노출이 거부 없이 경고하는지, HD 상한 상향이 360p 고속 preview 경로로 새지 않는지, full-FOV ROI 정규화. 제한 빌드(`-DMAX9296_360P_MAX_FPS=30U -DMAX9296_HD_MAX_FPS=30U`)로 2차 컴파일까지 돈다 |
 | `max9296_exposure_failure_test.py` | 실제 C 함수 추출·오류 주입 | 노출 쓰기 실패의 오류 반환·캐시 보존·스트림 유지, 재적용 실패 후 펌웨어 재초기화 없는 STREAMON 재시도 |
 | `max9296_cold_init_epoch_test.py` | 실제 prepare·레지스터 표 실행 | 세션 override 폐기·초기화 실패 뒤 같은 전원 주기의 콜드 초기화 차단, 전원 리셋 뒤 재시도 |
 | `max9296_isp_boot_test.py` | 실제 C 함수 추출 + **정적 소스 검사** | AP1302 기동 확인(#110)의 단계별 판정, 불일치 재읽기 예산, 두 ISP 모두 판정, 단일 모드 주소. 펌웨어 다운로드 전후 배치와 `health_raw` 무읽기 계약은 소스 구조로 고정한다. 실기 기동 타이밍은 보드 검증의 몫이다 |
